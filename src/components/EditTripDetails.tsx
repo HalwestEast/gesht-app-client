@@ -1,17 +1,17 @@
-import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer'
+import { MapsEditingIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { useNavigate } from '@tanstack/react-router'
+import { Button } from './ui/button'
+import { Textarea } from './ui/textarea'
+import { EditTags } from './EditTags'
+import { Badge } from './ui/badge'
+import type { Tag } from '@/hooks/api/getTagsQueryOptions'
+import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
+import { Input } from '@/components/ui/input'
+import { useDeleteTrip, useRemoveTrip } from '@/hooks/api/useDeleteTrip'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,17 +22,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Input } from '@/components/ui/input'
-import { Button } from './ui/button'
-import { PenIcon, PlusIcon } from 'lucide-react'
-import { MapsEditingIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Textarea } from './ui/textarea'
-import { useNavigate } from '@tanstack/react-router'
-import { useDeleteTrip, useRemoveTrip } from '@/hooks/api/useDeleteTrip'
-import type { Tag } from '@/hooks/api/getTagsQueryOptions'
-import { EditTags } from './EditTags'
-import { Badge } from './ui/badge'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
+
 type TripFormData = {
   title: string
   description: string
@@ -104,10 +104,9 @@ export function EditTripDetails({
     endDate: formatDateForInput(trip?.endDate),
   }
 
-  const form = useForm<TripFormData>({
+  const form = useForm({
     defaultValues: initialValues,
     onSubmit: ({ value }) => {
-      // Build object with only changed fields
       const changedFields: Partial<TripFormData> = {}
 
       if (value.title !== initialValues.title) {
@@ -126,7 +125,6 @@ export function EditTripDetails({
         changedFields.endDate = value.endDate
       }
 
-      // If nothing changed, just close the drawer
       if (Object.keys(changedFields).length === 0) {
         setIsDrawerOpen(false)
         return
@@ -241,7 +239,7 @@ export function EditTripDetails({
                       onChange={(e) => field.handleChange(e.target.value)}
                       onClick={(e) => {
                         // Force date picker to open on click
-                        e.currentTarget.showPicker?.()
+                        e.currentTarget.showPicker()
                       }}
                     />
                   </div>
@@ -261,7 +259,7 @@ export function EditTripDetails({
                       onChange={(e) => field.handleChange(e.target.value)}
                       onClick={(e) => {
                         // Force date picker to open on click
-                        e.currentTarget.showPicker?.()
+                        e.currentTarget.showPicker()
                       }}
                     />
                   </div>

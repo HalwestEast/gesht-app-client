@@ -27,8 +27,6 @@ import {
   FiX,
 } from 'react-icons/fi'
 
-// ── Field wrapper ────────────────────────────────────────────────────────────
-
 interface FieldProps {
   icon: React.ReactNode
   label: string
@@ -109,7 +107,9 @@ export function TripForm() {
 
   const selectedFriends = Array.from(selectedFriendIds)
     .map(
-      (id) => following?.find((f) => f.followingUser.id === id)?.followingUser,
+      (id) =>
+        following?.find((f) => f.followingUser.id === Number(id))
+          ?.followingUser,
     )
     .filter(Boolean)
 
@@ -282,7 +282,7 @@ export function TripForm() {
                           onClick={() =>
                             setSelectedFriendIds((prev) => {
                               const next = new Set(prev)
-                              next.delete(friend.id)
+                              next.delete(String(friend.id))
                               return next
                             })
                           }
@@ -366,16 +366,16 @@ function FriendsListDrawer({
           )}
           {following?.map((follow) => {
             const user = follow.followingUser
-            const checked = selectedUsers.has(user.id)
+            const checked = selectedUsers.has(String(user.id))
             return (
               <div
                 key={follow.id}
                 className={`flex items-center gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors ${checked ? 'bg-muted' : 'hover:bg-muted/50'}`}
-                onClick={() => handleToggle(user.id)}
+                onClick={() => handleToggle(String(user.id))}
               >
                 <Checkbox
                   checked={checked}
-                  onCheckedChange={() => handleToggle(user.id)}
+                  onCheckedChange={() => handleToggle(String(user.id))}
                 />
                 <Avatar className="w-8 h-8">
                   <AvatarImage alt={user.name} />

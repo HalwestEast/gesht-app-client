@@ -4,18 +4,15 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { useFollowing } from '@/hooks/api/useFollowing'
 import { useParams } from '@tanstack/react-router'
 import { useGetInviteUsers } from '@/hooks/api/useGetInviteUsers'
 import { useSendInvite } from '@/hooks/api/useSendInvite'
-import { FaUserPlus } from 'react-icons/fa'
 import { Badge } from './ui/badge'
 import {
   AlertDialog,
@@ -41,8 +38,6 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
   const removeMember = useRemoveMember()
   const {
     data: invitableUsers,
-    isLoading,
-    error,
   } = useGetInviteUsers(Number(id))
 
   const sendInvite = useSendInvite()

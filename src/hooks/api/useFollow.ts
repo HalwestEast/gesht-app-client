@@ -16,12 +16,16 @@ export function useFollowUser() {
     },
     onSuccess: (_, followUserId) => {
       // Optimistically update user list cache
-      queryClient.setQueryData<any>(['users', 'discover'], (oldData) => {
-        if (!oldData) return oldData
-        return oldData.map((user: any) =>
-          user.id === followUserId ? { ...user, isFollowing: true } : user,
-        )
-      })
+      queryClient.setQueryData<any>(
+        ['users', 'discover'],
+        (oldData: Array<any>) => {
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          if (!oldData) return oldData
+          return oldData.map((user: any) =>
+            user.id === followUserId ? { ...user, isFollowing: true } : user,
+          )
+        },
+      )
     },
   })
 }
@@ -41,12 +45,16 @@ export function useUnfollowUser() {
     },
     onSuccess: (_, unfollowUserId) => {
       // Optimistically update user list cache
-      queryClient.setQueryData<any>(['users', 'discover'], (oldData) => {
-        if (!oldData) return oldData
-        return oldData.map((user: any) =>
-          user.id === unfollowUserId ? { ...user, isFollowing: false } : user,
-        )
-      })
+      queryClient.setQueryData<any>(
+        ['users', 'discover'],
+        (oldData: Array<any>) => {
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+          if (!oldData) return oldData
+          return oldData.map((user: any) =>
+            user.id === unfollowUserId ? { ...user, isFollowing: false } : user,
+          )
+        },
+      )
     },
   })
 }

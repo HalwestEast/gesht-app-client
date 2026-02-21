@@ -1,14 +1,21 @@
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { IoIosArrowRoundBack, IoMdPin } from 'react-icons/io'
+import { useState } from 'react'
+import { Rating } from '@smastrom/react-rating'
+import {
+  ArrowLeft02Icon,
+  Calendar02Icon,
+  PinLocation02Icon,
+  PlusSignIcon,
+} from '@hugeicons/core-free-icons'
+import { MoreVertical } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useTrip } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
-import { useDeleteTrip } from '@/hooks/api/useDeleteTrip'
 
-import { useState } from 'react'
-import { Rating } from '@smastrom/react-rating'
 import '@smastrom/react-rating/style.css'
 
 import {
@@ -20,33 +27,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { toast } from 'sonner'
 import InviteUsersDrawer from '@/components/FollowingDrawer'
 import { Tags } from '@/components/Tags'
-import { PenIcon, PlusIcon, Star } from 'lucide-react'
 import { EditTripDetails } from '@/components/EditTripDetails'
-import { HugeiconsIcon } from '@hugeicons/react'
-import {
-  ArrowLeft02Icon,
-  Calendar02Icon,
-  LinkBackwardIcon,
-  PinLocation02Icon,
-  CrownIcon,
-  UserIcon,
-  PlusSignIcon,
-  LocationOffline03Icon,
-} from '@hugeicons/core-free-icons'
 import CommentsSection from '@/components/CommentsSection'
-import { useQuery } from '@tanstack/react-query'
-import { getTripCommentsQueryOptions } from '@/hooks/api/commentsQueryOptions'
+
 import { daysUntilStart } from '@/utils/daysUntilStart'
 import { getTripTagsQueryOptions } from '@/hooks/api/getTagsQueryOptions'
-import { EditTags } from '@/components/EditTags'
+
 import { useAddTripToDiary } from '@/hooks/api/useAddTripToDiary'
 import { useLeaveTrip } from '@/hooks/api/useLeaveTrip'
-import { MoreVertical } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -90,7 +80,7 @@ function RouteComponent() {
     if (addToDiaryMutation.isPending) return
 
     addToDiaryMutation.mutate({
-      tripId: trip.id,
+      tripId: Number(trip?.id),
       rating,
       notes,
     })
@@ -99,7 +89,7 @@ function RouteComponent() {
     setShowDiaryDialog(false)
   }
 
-  const { data: tags } = useQuery(getTripTagsQueryOptions(id))
+  const { data: tags } = useQuery(getTripTagsQueryOptions(Number(id)))
 
   const { auth } = Route.useRouteContext()
 
@@ -121,7 +111,7 @@ function RouteComponent() {
   }
 
   const handleRemoveFromDiary = () => {
-    if (!trip.diaryId) return
+    if (!trip?.diaryId) return
     removeFromDiary.mutate(
       { diaryId: trip.diaryId, tripId: trip.id },
       { onSuccess: () => router.navigate({ to: '/' }) },
@@ -287,13 +277,11 @@ function RouteComponent() {
                   {member.user.name}
                 </p>
 
-                {member.rating != null && (
-                  <Rating
-                    style={{ maxWidth: 100 }}
-                    value={member.rating}
-                    readOnly
-                  />
-                )}
+                <Rating
+                  style={{ maxWidth: 100 }}
+                  value={member.rating}
+                  readOnly
+                />
               </div>
 
               {member.role === 'admin' && (

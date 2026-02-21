@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FlashIcon } from '@hugeicons/core-free-icons'
 import { getActivityQueryOptions } from '@/hooks/api/useActivity'
 import { useInviteResponse } from '@/hooks/api/useInviteResponse'
 import { renderNotification } from '@/components/notifications/registry'
@@ -9,8 +11,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { FlashIcon } from '@hugeicons/core-free-icons'
 
 export const Route = createFileRoute('/(app)/activity')({
   component: RouteComponent,

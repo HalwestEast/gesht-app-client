@@ -41,7 +41,7 @@ export function useDeleteDiaryEntry() {
 
       return { previousEntry, previousTripDiary }
     },
-    onError: (err, { diaryId, tripId }, context) => {
+    onError: (_err, { diaryId, tripId }, context) => {
       if (context?.previousEntry) {
         queryClient.setQueryData(['diary', diaryId], context.previousEntry)
       }
@@ -52,7 +52,7 @@ export function useDeleteDiaryEntry() {
         )
       }
     },
-    onSuccess: (data, { diaryId, tripId }) => {
+    onSuccess: (_data, { diaryId, tripId }) => {
       queryClient.invalidateQueries({ queryKey: ['diary', diaryId] })
       queryClient.invalidateQueries({ queryKey: ['diary'] })
       if (tripId) {

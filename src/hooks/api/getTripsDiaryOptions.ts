@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { apiFetch } from '@/utils/apiClient'
 import type { Trip, TripsResponse } from '@/types/trip.types'
+import { apiFetch } from '@/utils/apiClient'
 
 /**
  * Fetch trips diary data.

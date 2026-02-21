@@ -1,4 +1,5 @@
 export interface TripUser {
+  avatarUrl: undefined
   id: number
   name: string
   email: string
@@ -22,6 +23,9 @@ export interface Trip {
   createdBy: number
   createdAt: string
   members: Array<TripMember>
+  isInDiary: boolean
+  diaryId: number
+  status: string
 }
 
 export interface TripsResponse {

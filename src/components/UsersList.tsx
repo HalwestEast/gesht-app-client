@@ -11,10 +11,7 @@ import { useUsers } from '@/hooks/api/useUsers'
 import { useFollowUser, useUnfollowUser } from '@/hooks/api/useFollow'
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,

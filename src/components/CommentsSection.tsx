@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Pencil, PlusIcon, Trash2, X } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Comment01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -21,15 +23,12 @@ import {
   getTripCommentsQueryOptions,
   updateTripCommentMutationOptions,
 } from '@/hooks/api/commentsQueryOptions'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Comment01Icon } from '@hugeicons/core-free-icons'
 import {
   Empty,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { MentionsInput, Mention } from 'react-mentions'
 
 interface Props {
   tripId: number
@@ -79,12 +78,6 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
     setNewComment('')
     setShowCommentBox(false)
   }
-
-  const users = [
-    { id: '1', display: 'Alice' },
-    { id: '2', display: 'Bob' },
-    { id: '3', display: 'Charlie' },
-  ]
 
   const handleStartEdit = (comment: any) => {
     setEditingId(comment.id)

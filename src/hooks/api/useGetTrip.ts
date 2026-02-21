@@ -13,6 +13,7 @@ export interface TripMember {
   id: number
   role: 'admin' | 'member'
   user: TripUser
+  rating: number
 }
 
 export interface Trip {
@@ -26,6 +27,8 @@ export interface Trip {
   status: string
   destination: string
   members: Array<TripMember>
+  isInDiary: boolean
+  diaryId: number
 }
 
 export interface TripsResponse {

@@ -37,7 +37,7 @@ export type UserEntity = {
 
 type NotificationBase = {
   id: number
-  recipientId: string
+  recipientId: number
   actor: ActorSummary
   isRead: boolean
   createdAt: string
@@ -97,4 +97,6 @@ export type NotificationRendererProps = {
   isPending?: boolean
 }
 
-export type NotificationRenderer = (props: NotificationRendererProps) => React.ReactNode
+export type NotificationRenderer = (
+  props: NotificationRendererProps,
+) => React.ReactNode

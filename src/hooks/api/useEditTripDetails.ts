@@ -28,8 +28,7 @@ export function useUpdateTrip() {
         body: JSON.stringify(body),
       })
     },
-    onSuccess: (data, variables) => {
-   
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['trip', variables.tripId] })
       queryClient.invalidateQueries({ queryKey: ['trips'] })
     },

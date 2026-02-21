@@ -1,13 +1,7 @@
-import { UsersList } from '@/components/UsersList'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { MapsIcon, PinLocation02Icon } from '@hugeicons/core-free-icons'
 import { useTrips } from '@/hooks/api/useTrips'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from '@/components/ui/item'
 import {
   Avatar,
   AvatarFallback,
@@ -17,8 +11,6 @@ import {
 } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { MapsIcon, PinLocation02Icon } from '@hugeicons/core-free-icons'
 import {
   Empty,
   EmptyHeader,
@@ -26,7 +18,6 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { daysUntilStart } from '@/utils/daysUntilStart'
-import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/(app)/')({
   component: App,
@@ -106,7 +97,7 @@ function App() {
                   )}
 
                   <div className="flex justify-end flex-1">
-                    {trip.members?.length > 0 && (
+                    {trip.members.length > 0 && (
                       <AvatarGroup>
                         {trip.members.slice(0, 3).map((member) => {
                           const user = member.user
@@ -124,6 +115,7 @@ function App() {
                               className="w-8 h-8 border ring-2 ring-background"
                             >
                               <AvatarImage
+                                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
                                 src={user.avatarUrl ?? undefined}
                                 alt={user.name}
                               />

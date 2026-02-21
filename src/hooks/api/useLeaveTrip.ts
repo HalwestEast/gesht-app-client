@@ -34,13 +34,13 @@ export function useLeaveTrip() {
 
       return { previousTrip }
     },
-    onError: (err, { tripId }, context) => {
+    onError: (_err, { tripId }, context) => {
       // Rollback to previous state on error
       if (context?.previousTrip) {
         queryClient.setQueryData(['trips', tripId], context.previousTrip)
       }
     },
-    onSuccess: (data, { tripId }) => {
+    onSuccess: (_data, { tripId }) => {
       // Invalidate and refetch trip data
       queryClient.invalidateQueries({ queryKey: ['trips', tripId] })
       queryClient.invalidateQueries({ queryKey: ['trips'] })

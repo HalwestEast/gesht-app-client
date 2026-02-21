@@ -48,7 +48,7 @@ export function useAddTripToDiary() {
       return { previousTrips }
     },
 
-    onError: (err, _variables, context) => {
+    onError: (_err, _variables, context) => {
       // Rollback if request fails
       if (context?.previousTrips) {
         queryClient.setQueryData(['trips'], context.previousTrips)

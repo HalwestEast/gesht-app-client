@@ -1,4 +1,6 @@
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { BookOpen, ChevronRight, LogOut, User, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -6,15 +8,6 @@ import { Separator } from '@/components/ui/separator'
 import { useSession } from '@/lib/auth-client'
 import { useAuth } from '@/context/AuthContext'
 import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
-import { useQuery } from '@tanstack/react-query'
-import {
-  User,
-  BookOpen,
-  Users,
-  MapPin,
-  LogOut,
-  ChevronRight,
-} from 'lucide-react'
 import { useFollowing } from '@/hooks/api/useFollowing'
 
 export const Route = createFileRoute('/(app)/account')({
@@ -61,7 +54,7 @@ function DiaryTab({
   isLoading,
   isError,
 }: {
-  tripsDiary: { tripId: number; tripName: string }[]
+  tripsDiary: Array<{ id: number; title: string }>
   isLoading: boolean
   isError: boolean
 }) {
@@ -99,12 +92,12 @@ function DiaryTab({
     <div className="border border-dashed rounded-lg divide-y divide-dashed">
       {tripsDiary.map((trip) => (
         <Link
-          key={trip.tripId}
+          key={trip.id}
           to="/trips/$id"
-          params={{ id: trip.tripId.toString() }}
+          params={{ id: trip.id.toString() }}
           className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors group"
         >
-          <span className="text-sm font-medium">{trip.tripName}</span>
+          <span className="text-sm font-medium">{trip.title}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
         </Link>
       ))}
@@ -123,7 +116,7 @@ function FriendsTab() {
 
         return (
           <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
-            <Avatar className="h-9 w-9 flex-shrink-0">
+            <Avatar className="h-9 w-9 shrink-0">
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
 
@@ -177,7 +170,7 @@ function RouteComponent() {
 
       {/* Tabs */}
       <Tabs defaultValue="profile">
-        <TabsList variant="line" className="w-full">
+        <TabsList className="w-full">
           <TabsTrigger value="profile" className="flex-1 gap-1.5">
             <User className="h-3.5 w-3.5" />
             Profile
