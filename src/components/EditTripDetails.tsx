@@ -155,7 +155,7 @@ export function EditTripDetails({
             <HugeiconsIcon size={'30'} icon={MapsEditingIcon} strokeWidth={2} />
           </Button>
         </DrawerTrigger>
-        <DrawerContent className="min-h-[90dvh] px-2">
+        <DrawerContent className="px-2">
           <DrawerHeader>
             <DrawerTitle>Edit Trip Details</DrawerTitle>
             <DrawerDescription>
