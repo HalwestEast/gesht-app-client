@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -36,6 +36,8 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
 
+  const router = useRouter()
+
   const { signUp } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,6 +45,7 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
 
     try {
       await signUp(email, name, password)
+      router.navigate({ to: '/' })
     } catch (err) {
       console.error('Login failed', err)
     }

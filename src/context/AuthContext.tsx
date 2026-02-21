@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect } from 'react'
-import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -41,8 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const session = (data as Session | null) ?? null
 
-  const router = useRouter()
-
   /* ---------------- Cross-tab logout sync ---------------- */
   useEffect(() => {
     const channel = new BroadcastChannel('auth')
@@ -76,7 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error
       await refetch()
       toast.success('Account created successfully!')
-      await router.navigate({ to: '/' })
     } catch (err: any) {
       toast.error(err.message || 'Sign up failed')
       throw err
