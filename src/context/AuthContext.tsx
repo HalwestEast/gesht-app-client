@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect } from 'react'
-import { redirect, useRouter } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
