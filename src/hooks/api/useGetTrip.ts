@@ -1,0 +1,68 @@
+import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@/utils/apiClient'
+
+export interface TripUser {
+  id: number
+  name: string
+  email: string
+  password?: string
+  createdAt: string
+}
+
+export interface TripMember {
+  id: number
+  role: 'admin' | 'member'
+  user: TripUser
+}
+
+export interface Trip {
+  id: number
+  title: string
+  description: string
+  startDate: string | null
+  endDate: string | null
+  createdBy: number
+  createdAt: string
+  status: string
+  destination: string
+  members: Array<TripMember>
+}
+
+export interface TripsResponse {
+  success: boolean
+  message: string
+  data: Array<Trip>
+}
+
+export interface TripResponse {
+  success: boolean
+  message: string
+  data: Trip
+}
+
+async function fetchTrips(): Promise<Array<Trip>> {
+  const res = await apiFetch<TripsResponse>('/api/trips/')
+  return res.data
+}
+
+async function fetchTrip(id: string): Promise<Trip> {
+  const res = await apiFetch<TripResponse>(`/api/trips/${id}`)
+  return res.data
+}
+
+export function useTrips() {
+  return useQuery({
+    queryKey: ['trips'],
+    queryFn: fetchTrips,
+    staleTime: 1000 * 60 * 5,
+  })
+}
+
+export function useTrip(id: string) {
+  return useQuery({
+    queryKey: ['trips', id],
+    queryFn: () => fetchTrip(id),
+    staleTime: 1000 * 60 * 5,
+    enabled: !!id,
+  })
+}
