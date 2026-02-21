@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -33,7 +32,7 @@ function LoginPage() {
 }
 
 function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
-  const router = useRouter()
+  const navigate = Route.useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -44,7 +43,7 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
 
     try {
       await login(email, password)
-      router.navigate({ to: '/' })
+      navigate({ to: '/' })
     } catch (err) {
       console.error('Login failed', err)
     }
