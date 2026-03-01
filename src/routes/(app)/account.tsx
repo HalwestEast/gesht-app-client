@@ -54,7 +54,7 @@ function DiaryTab({
   isLoading,
   isError,
 }: {
-  tripsDiary: Array<{ id: number; title: string }>
+  tripsDiary: Array<{ id: number; tripName: string }>
   isLoading: boolean
   isError: boolean
 }) {
