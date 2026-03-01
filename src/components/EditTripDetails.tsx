@@ -155,8 +155,8 @@ export function EditTripDetails({
             <HugeiconsIcon size={'30'} icon={MapsEditingIcon} strokeWidth={2} />
           </Button>
         </DrawerTrigger>
-        <DrawerContent className="px-2">
-          <DrawerHeader>
+        <DrawerContent className="max-h-[90dvh] flex flex-col">
+          <DrawerHeader className="flex-shrink-0">
             <DrawerTitle>Edit Trip Details</DrawerTitle>
             <DrawerDescription>
               Update your trip information below.
@@ -164,13 +164,14 @@ export function EditTripDetails({
           </DrawerHeader>
 
           <form
+            className="flex flex-col flex-1 min-h-0 overflow-hidden"
             onSubmit={(e) => {
               e.preventDefault()
               e.stopPropagation()
               form.handleSubmit()
             }}
           >
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-4 p-4 overflow-y-auto flex-1">
               <form.Field name="title">
                 {(field) => (
                   <div>
@@ -292,7 +293,7 @@ export function EditTripDetails({
                 </button>
               </div>
             </div>
-            <DrawerFooter>
+            <DrawerFooter className="flex-shrink-0">
               <Button type="submit" disabled={updateTrip.isPending}>
                 {updateTrip.isPending ? 'Saving...' : 'Save Changes'}
               </Button>
@@ -310,10 +311,6 @@ export function EditTripDetails({
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this trip?</AlertDialogTitle>
-                      {/* <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              account from our servers.
-            </AlertDialogDescription> */}
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>

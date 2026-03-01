@@ -97,7 +97,7 @@ function DiaryTab({
           params={{ id: trip.id.toString() }}
           className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors group"
         >
-          <span className="text-sm font-medium">{trip.title}</span>
+          <span className="text-sm font-medium">{trip.tripName}</span>
           <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
         </Link>
       ))}

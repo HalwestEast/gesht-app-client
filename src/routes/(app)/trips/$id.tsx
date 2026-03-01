@@ -277,11 +277,13 @@ function RouteComponent() {
                   {member.user.name}
                 </p>
 
-                <Rating
-                  style={{ maxWidth: 100 }}
-                  value={member.rating}
-                  readOnly
-                />
+                {member.rating && (
+                  <Rating
+                    style={{ maxWidth: 100 }}
+                    value={member.rating}
+                    readOnly
+                  />
+                )}
               </div>
 
               {member.role === 'admin' && (
@@ -410,7 +412,6 @@ export function AddToDiaryDialog({
   const [notes, setNotes] = useState('')
 
   const handleSubmit = () => {
-    console.log('Adding to diary:', { rating, notes })
     onSubmit(rating, notes)
     setRating(0)
     setNotes('')
@@ -431,14 +432,11 @@ export function AddToDiaryDialog({
         </DialogHeader>
 
         <div className="flex justify-center py-6">
-          <div className="space-y-2">
-            <Rating
-              value={rating}
-              onChange={setRating}
-              style={{ maxWidth: 250 }}
-              halfFillMode="svg"
-            />
-          </div>
+          <Rating
+            value={rating}
+            onChange={setRating}
+            style={{ maxWidth: 200 }}
+          />
         </div>
 
         <DialogFooter>
