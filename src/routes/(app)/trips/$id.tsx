@@ -11,6 +11,7 @@ import { MoreVertical } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
+
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useTrip } from '@/hooks/api/useGetTrip'
@@ -54,6 +55,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useDeleteDiaryEntry } from '@/hooks/api/useDeleteDiaryEntry'
+import { TripDetailsSkeleton } from '@/components/skeltons/TripDetailsSkelton'
 
 export const Route = createFileRoute('/(app)/trips/$id')({
   component: RouteComponent,
@@ -118,7 +120,7 @@ function RouteComponent() {
     )
   }
 
-  if (isLoading) return <div className="p-6">Loading…</div>
+  if (isLoading) return <TripDetailsSkeleton />
   if (error) return <div className="p-6 text-red-500">Error loading trip</div>
   if (!trip) return <div className="p-6">Trip not found</div>
 
@@ -132,11 +134,7 @@ function RouteComponent() {
           <HugeiconsIcon icon={ArrowLeft02Icon} />
         </button>
         {isTripCreator && !isInDiary && (
-          <EditTripDetails
-            isTripCreator={isTripCreator}
-            trip={trip}
-            tags={tags || []}
-          />
+          <EditTripDetails trip={trip} tags={tags || []} />
         )}
 
         {(!isTripCreator || isInDiary) && (

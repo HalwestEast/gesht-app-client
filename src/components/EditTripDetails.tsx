@@ -1,13 +1,14 @@
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { MapsEditingIcon } from '@hugeicons/core-free-icons'
+import { MapsEditingIcon, Trash } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
 import { EditTags } from './EditTags'
 import { Badge } from './ui/badge'
+import { ResponsiveModal } from './ResponsiveModal'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
 import { Input } from '@/components/ui/input'
@@ -22,16 +23,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer'
 
 type TripFormData = {
   title: string
@@ -43,20 +34,16 @@ type TripFormData = {
 
 export function EditTripDetails({
   trip,
-  isTripCreator,
   tags,
 }: {
   trip: any
-  isTripCreator: boolean
   tags: Array<Tag>
 }) {
   const updateTrip = useUpdateTrip()
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-
-  const [open, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [tagsOpen, setTagsOpen] = useState(false)
 
   const navigate = useNavigate()
-
   const deleteTrip = useDeleteTrip()
   const removeTrip = useRemoveTrip()
 
@@ -109,35 +96,26 @@ export function EditTripDetails({
     onSubmit: ({ value }) => {
       const changedFields: Partial<TripFormData> = {}
 
-      if (value.title !== initialValues.title) {
-        changedFields.title = value.title
-      }
-      if (value.description !== initialValues.description) {
+      if (value.title !== initialValues.title) changedFields.title = value.title
+      if (value.description !== initialValues.description)
         changedFields.description = value.description
-      }
-      if (value.destination !== initialValues.destination) {
+      if (value.destination !== initialValues.destination)
         changedFields.destination = value.destination
-      }
-      if (value.startDate !== initialValues.startDate) {
+      if (value.startDate !== initialValues.startDate)
         changedFields.startDate = value.startDate
-      }
-      if (value.endDate !== initialValues.endDate) {
+      if (value.endDate !== initialValues.endDate)
         changedFields.endDate = value.endDate
-      }
 
       if (Object.keys(changedFields).length === 0) {
-        setIsDrawerOpen(false)
+        setIsOpen(false)
         return
       }
 
       updateTrip.mutate(
-        {
-          tripId: trip.id,
-          body: changedFields,
-        },
+        { tripId: trip.id, body: changedFields },
         {
           onSuccess: () => {
-            setIsDrawerOpen(false)
+            setIsOpen(false)
             toast.success('Trip Details updated successfully', {
               position: 'top-center',
             })
@@ -147,191 +125,184 @@ export function EditTripDetails({
     },
   })
 
+  const formContent = (
+    <div className="flex flex-col gap-4">
+      <form.Field name="title">
+        {(field) => (
+          <div>
+            <label htmlFor="title" className="text-sm font-medium">
+              Title
+            </label>
+            <Input
+              id="title"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              placeholder="Trip title"
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="destination">
+        {(field) => (
+          <div>
+            <label htmlFor="destination" className="text-sm font-medium">
+              Destination
+            </label>
+            <Input
+              id="destination"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              placeholder="Where are you going?"
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="description">
+        {(field) => (
+          <div>
+            <label htmlFor="description" className="text-sm font-medium">
+              Description
+            </label>
+            <Textarea
+              id="description"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              placeholder="Describe your trip"
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="startDate">
+        {(field) => (
+          <div>
+            <label htmlFor="startDate" className="text-sm font-medium">
+              Start Date
+            </label>
+            <Input
+              id="startDate"
+              type="date"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onClick={(e) => e.currentTarget.showPicker()}
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="endDate">
+        {(field) => (
+          <div>
+            <label htmlFor="endDate" className="text-sm font-medium">
+              End Date
+            </label>
+            <Input
+              id="endDate"
+              type="date"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onClick={(e) => e.currentTarget.showPicker()}
+            />
+          </div>
+        )}
+      </form.Field>
+
+      <div className="border-t pt-4 mt-2">
+        <label className="text-sm font-medium mb-2 block">Tags</label>
+        <button
+          type="button"
+          onClick={() => setTagsOpen(true)}
+          className="w-full text-left"
+        >
+          <div className="flex flex-wrap gap-2 min-h-10 p-3 border rounded-md hover:bg-accent/50 transition-colors">
+            {tags && tags.length > 0 ? (
+              tags.map((tag) => (
+                <Badge
+                  key={tag.id}
+                  variant="secondary"
+                  className="rounded-full"
+                >
+                  {tag.name}
+                </Badge>
+              ))
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                Click to add tags...
+              </span>
+            )}
+          </div>
+        </button>
+      </div>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button variant="outline" size="icon">
+            <HugeiconsIcon icon={Trash} size={18} strokeWidth={2} />
+          </Button>
+        </AlertDialogTrigger>
+
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Are you sure you want to delete this trip?
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => handleDelete(trip.id, trip.status)}
+            >
+              Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+
+  const footerActions = [
+    {
+      label: updateTrip.isPending ? 'Saving...' : 'Save Changes',
+      onClick: () => form.handleSubmit(),
+    },
+  ]
+
   return (
     <div>
-      <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <DrawerTrigger asChild>
-          <Button size={'icon'} variant={'outline'} className="rounded-full">
-            <HugeiconsIcon size={'30'} icon={MapsEditingIcon} strokeWidth={2} />
+      <ResponsiveModal
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        trigger={
+          <Button size="icon" variant="outline" className="rounded-full">
+            <HugeiconsIcon size="30" icon={MapsEditingIcon} strokeWidth={2} />
           </Button>
-        </DrawerTrigger>
-        <DrawerContent className="max-h-[90dvh] flex flex-col">
-          <DrawerHeader className="flex-shrink-0">
-            <DrawerTitle>Edit Trip Details</DrawerTitle>
-            <DrawerDescription>
-              Update your trip information below.
-            </DrawerDescription>
-          </DrawerHeader>
+        }
+        title="Edit Trip Details"
+        description="Update your trip information below."
+        actions={footerActions}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            form.handleSubmit()
+          }}
+        >
+          {formContent}
+        </form>
+      </ResponsiveModal>
 
-          <form
-            className="flex flex-col flex-1 min-h-0 overflow-hidden"
-            onSubmit={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              form.handleSubmit()
-            }}
-          >
-            <div className="flex flex-col gap-4 p-4 overflow-y-auto flex-1">
-              <form.Field name="title">
-                {(field) => (
-                  <div>
-                    <label htmlFor="title" className="text-sm font-medium">
-                      Title
-                    </label>
-                    <Input
-                      id="title"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder="Trip title"
-                    />
-                  </div>
-                )}
-              </form.Field>
-              <form.Field name="destination">
-                {(field) => (
-                  <div>
-                    <label
-                      htmlFor="destination"
-                      className="text-sm font-medium"
-                    >
-                      Destination
-                    </label>
-                    <Input
-                      id="destination"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder="Where are you going?"
-                    />
-                  </div>
-                )}
-              </form.Field>
-              <form.Field name="description">
-                {(field) => (
-                  <div>
-                    <label
-                      htmlFor="description"
-                      className="text-sm font-medium"
-                    >
-                      Description
-                    </label>
-                    <Textarea
-                      id="description"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder="Describe your trip"
-                    />
-                  </div>
-                )}
-              </form.Field>
-              <form.Field name="startDate">
-                {(field) => (
-                  <div>
-                    <label htmlFor="startDate" className="text-sm font-medium">
-                      Start Date
-                    </label>
-                    <Input
-                      id="startDate"
-                      type="date"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      onClick={(e) => {
-                        // Force date picker to open on click
-                        e.currentTarget.showPicker()
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-              <form.Field name="endDate">
-                {(field) => (
-                  <div>
-                    <label htmlFor="endDate" className="text-sm font-medium">
-                      End Date
-                    </label>
-                    <Input
-                      id="endDate"
-                      type="date"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      onClick={(e) => {
-                        // Force date picker to open on click
-                        e.currentTarget.showPicker()
-                      }}
-                    />
-                  </div>
-                )}
-              </form.Field>
-              <div className="border-t pt-4 mt-2">
-                <label className="text-sm font-medium mb-2 block">Tags</label>
-                <button
-                  type="button"
-                  onClick={() => setOpen(true)}
-                  className="w-full text-left"
-                >
-                  <div className="flex flex-wrap gap-2 min-h-10 p-3 border rounded-md hover:bg-accent/50 transition-colors">
-                    {tags && tags.length > 0 ? (
-                      tags.map((tag) => (
-                        <Badge
-                          key={tag.id}
-                          variant="secondary"
-                          className="rounded-full"
-                        >
-                          {tag.name}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        Click to add tags...
-                      </span>
-                    )}
-                  </div>
-                </button>
-              </div>
-            </div>
-            <DrawerFooter className="flex-shrink-0">
-              <Button type="submit" disabled={updateTrip.isPending}>
-                {updateTrip.isPending ? 'Saving...' : 'Save Changes'}
-              </Button>
-              <DrawerClose asChild>
-                <Button variant="outline" type="button">
-                  Cancel
-                </Button>
-              </DrawerClose>
-
-              {isTripCreator && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant={'destructive'}>Delete</Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this trip?</AlertDialogTitle>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        disabled={deleteTrip.isPending}
-                        onClick={() => handleDelete(trip.id, trip.status)}
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-            </DrawerFooter>
-          </form>
-        </DrawerContent>
-      </Drawer>
       <EditTags
         tripId={Number(trip.id)}
-        open={open}
-        setOpen={setOpen}
+        open={tagsOpen}
+        setOpen={setTagsOpen}
         tags={tags}
       />
     </div>

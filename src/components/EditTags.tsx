@@ -132,10 +132,7 @@ export function EditTags({
 
         <DialogFooter>
           <Button onClick={handleSave} disabled={isPending}>
-            {isPending ? 'Saving...' : 'Save Tags'}
-          </Button>
-          <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {isPending ? 'Saving...' : 'Save'}
           </Button>
         </DialogFooter>
       </DialogContent>

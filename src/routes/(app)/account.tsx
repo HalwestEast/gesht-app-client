@@ -54,7 +54,7 @@ function DiaryTab({
   isLoading,
   isError,
 }: {
-  tripsDiary: Array<{ id: number; tripName: string }>
+  tripsDiary: Array<{ tripId: number; tripName: string }>
   isLoading: boolean
   isError: boolean
 }) {
@@ -92,9 +92,9 @@ function DiaryTab({
     <div className="border border-dashed rounded-lg divide-y divide-dashed">
       {tripsDiary.map((trip) => (
         <Link
-          key={trip.id}
+          key={trip.tripId}
           to="/trips/$id"
-          params={{ id: trip.id.toString() }}
+          params={{ id: trip.tripId.toString() }}
           className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors group"
         >
           <span className="text-sm font-medium">{trip.tripName}</span>

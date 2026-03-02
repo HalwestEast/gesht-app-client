@@ -18,6 +18,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { daysUntilStart } from '@/utils/daysUntilStart'
+import TripsSkeleton from '@/components/skeltons/TripsSkelton'
 
 export const Route = createFileRoute('/(app)/')({
   component: App,
@@ -26,7 +27,7 @@ export const Route = createFileRoute('/(app)/')({
 function App() {
   const { data: trips, isLoading, isError, error } = useTrips()
 
-  if (isLoading) return <p>Loading trips...</p>
+  if (isLoading) return <TripsSkeleton />
   if (isError) return <p>Error: {error.message}</p>
 
   if (!trips || trips.length === 0) {

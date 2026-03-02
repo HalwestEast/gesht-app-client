@@ -18,6 +18,7 @@ export interface TripMember {
 
 export interface Trip {
   id: number
+  tripId: number
   tripName: string
   description: string
   destination: string
