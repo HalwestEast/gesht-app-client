@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/utils/apiClient'
 
 export interface TripUser {
+  image: string | undefined
   id: number
   name: string
   email: string
@@ -17,6 +18,7 @@ export interface TripMember {
 }
 
 export interface Trip {
+  images: never[]
   id: number
   title: string
   description: string

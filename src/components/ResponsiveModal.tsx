@@ -72,7 +72,6 @@ export function ResponsiveModal({
   const [internalOpen, setInternalOpen] = useState(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
-  // Support both controlled and uncontrolled usage
   const isOpen = open ?? internalOpen
   const setIsOpen = onOpenChange ?? setInternalOpen
 
@@ -114,16 +113,16 @@ export function ResponsiveModal({
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
-      <DrawerContent>
+      <DrawerContent className="flex flex-col max-h-[90dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
 
-        <div className="px-4">{children}</div>
+        <div className="px-4 overflow-y-auto flex-1">{children}</div>
 
         {actions && actions.length > 0 && (
-          <DrawerFooter className="pt-2">
+          <DrawerFooter className="pt-2 flex-shrink-0">
             {actions.map((action) =>
               action.closes ? (
                 <DrawerClose key={action.label} asChild>

@@ -117,7 +117,7 @@ function App() {
                             >
                               <AvatarImage
                                 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                                src={user.avatarUrl ?? undefined}
+                                src={user.image ?? undefined}
                                 alt={user.name}
                               />
                               <AvatarFallback className="text-xs">

@@ -1,4 +1,5 @@
 export interface TripUser {
+  image: undefined
   avatarUrl: undefined
   id: number
   name: string

@@ -13,7 +13,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useTrip } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 
@@ -56,6 +56,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useDeleteDiaryEntry } from '@/hooks/api/useDeleteDiaryEntry'
 import { TripDetailsSkeleton } from '@/components/skeltons/TripDetailsSkelton'
+import { TripImages } from '@/components/TripImages'
 
 export const Route = createFileRoute('/(app)/trips/$id')({
   component: RouteComponent,
@@ -97,6 +98,9 @@ function RouteComponent() {
 
   const userId = auth.session?.user.id
   const isTripCreator = userId === trip?.createdBy
+  const isMember =
+    trip?.members.some((member) => String(member.user.id) === String(userId)) ??
+    false
 
   const isInDiary = trip?.isInDiary
 
@@ -245,6 +249,13 @@ function RouteComponent() {
         </div>
       </section>
 
+      <TripImages
+        tripId={trip.id}
+        images={trip.images}
+        isMember={isMember || isTripCreator}
+        isTripCreator={isTripCreator}
+      />
+
       {/* Members */}
       <section className="w-full rounded-2xl border border-dashed bg-background p-6 md:p-8">
         {/* Header */}
@@ -267,6 +278,7 @@ function RouteComponent() {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar className="h-9 w-9">
+                  <AvatarImage src={member.user.image} />
                   <AvatarFallback className="text-xs">
                     {member.user.name.slice(0, 2).toUpperCase()}
                   </AvatarFallback>

@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
-import { useSession } from '@/lib/auth-client'
+import { authClient } from '@/lib/auth-client'
 import { useAuth } from '@/context/AuthContext'
 import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
+import { ProfilePictureUpload } from '@/components/ImageUploader'
 
 export const Route = createFileRoute('/(app)/account')({
   component: RouteComponent,
@@ -24,7 +25,8 @@ function getInitials(name: string) {
 }
 
 // ── Profile ────────────────────────────────────────────────────────────────
-function ProfileTab({ user }: { user: ReturnType<typeof useSession>['data'] }) {
+function ProfileTab() {
+  const { data: user } = authClient.useSession()
   const name = user?.user.name ?? 'Traveller'
   const email = user?.user.email ?? '—'
   const image = user?.user.image ?? ''
@@ -44,6 +46,7 @@ function ProfileTab({ user }: { user: ReturnType<typeof useSession>['data'] }) {
       </div>
 
       <Separator className="border-dashed" />
+      <ProfilePictureUpload />
     </div>
   )
 }
@@ -135,7 +138,6 @@ function FriendsTab() {
 
 // ── Main ───────────────────────────────────────────────────────────────────
 function RouteComponent() {
-  const user = useSession()
   const router = useRouter()
   const { logout } = useAuth()
 
@@ -191,7 +193,7 @@ function RouteComponent() {
         </TabsList>
 
         <TabsContent value="profile" className="mt-4">
-          <ProfileTab user={user.data} />
+          <ProfileTab />
         </TabsContent>
 
         <TabsContent value="diary" className="mt-4">
