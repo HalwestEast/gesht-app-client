@@ -195,7 +195,13 @@ export function TripImages({
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive gap-2"
-                            onSelect={() => deleteImage.mutate(image.id)}
+                            onSelect={(e) => {
+                              e.preventDefault()
+                              setTimeout(
+                                () => deleteImage.mutate(image.id),
+                                100,
+                              )
+                            }}
                           >
                             <Trash2 className="h-3.5 w-3.5 text-destructive" />
                             Delete photo
