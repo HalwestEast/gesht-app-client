@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { MapsIcon, PinLocation02Icon } from '@hugeicons/core-free-icons'
-import { useTrips } from '@/hooks/api/useTrips'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import {
   Avatar,
   AvatarFallback,
@@ -19,18 +19,23 @@ import {
 } from '@/components/ui/empty'
 import { daysUntilStart } from '@/utils/daysUntilStart'
 import TripsSkeleton from '@/components/skeltons/TripsSkelton'
+import { useGetTripsQueryOptions } from '@/hooks/api/useGetTrip'
 
 export const Route = createFileRoute('/(app)/')({
   component: App,
+  pendingComponent: () => <TripsSkeleton />,
 })
 
 function App() {
-  const { data: trips, isLoading, isError, error } = useTrips()
+  const {
+    data: trips,
+    isError,
+    error,
+  } = useSuspenseQuery(useGetTripsQueryOptions())
 
-  if (isLoading) return <TripsSkeleton />
   if (isError) return <p>Error: {error.message}</p>
 
-  if (!trips || trips.length === 0) {
+  if (trips.length === 0) {
     return (
       <Empty className="border border-dashed">
         <EmptyHeader>

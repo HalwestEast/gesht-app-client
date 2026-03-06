@@ -8,13 +8,13 @@ import {
   PlusSignIcon,
 } from '@hugeicons/core-free-icons'
 import { MoreVertical } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { useTrip } from '@/hooks/api/useGetTrip'
+import { useTripQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 
 import '@smastrom/react-rating/style.css'
@@ -60,11 +60,12 @@ import { TripImages } from '@/components/TripImages'
 
 export const Route = createFileRoute('/(app)/trips/$id')({
   component: RouteComponent,
+  pendingComponent: () => <TripDetailsSkeleton />,
 })
 
 function RouteComponent() {
   const { id } = Route.useParams()
-  const { data: trip, isLoading, error } = useTrip(id)
+  const { data: trip, error } = useSuspenseQuery(useTripQueryOptions(id))
   const router = useRouter()
   const navigate = useNavigate()
 
@@ -83,7 +84,7 @@ function RouteComponent() {
     if (addToDiaryMutation.isPending) return
 
     addToDiaryMutation.mutate({
-      tripId: Number(trip?.id),
+      tripId: Number(trip.id),
       rating,
       notes,
     })
@@ -97,16 +98,16 @@ function RouteComponent() {
   const { auth } = Route.useRouteContext()
 
   const userId = auth.session?.user.id
-  const isTripCreator = userId === trip?.createdBy
-  const isMember =
-    trip?.members.some((member) => String(member.user.id) === String(userId)) ??
-    false
+  const isTripCreator = Number(userId) === trip.createdBy
+  const isMember = trip.members.some(
+    (member) => String(member.user.id) === String(userId),
+  )
 
-  const isInDiary = trip?.isInDiary
+  const isInDiary = trip.isInDiary
 
   const removeFromDiary = useDeleteDiaryEntry()
 
-  const days = daysUntilStart(trip?.startDate)
+  const days = daysUntilStart(trip.startDate)
 
   const handleBack = () => {
     if (router.history.canGoBack()) {
@@ -117,16 +118,14 @@ function RouteComponent() {
   }
 
   const handleRemoveFromDiary = () => {
-    if (!trip?.diaryId) return
+    if (!trip.diaryId) return
     removeFromDiary.mutate(
       { diaryId: trip.diaryId, tripId: trip.id },
       { onSuccess: () => router.navigate({ to: '/' }) },
     )
   }
 
-  if (isLoading) return <TripDetailsSkeleton />
   if (error) return <div className="p-6 text-red-500">Error loading trip</div>
-  if (!trip) return <div className="p-6">Trip not found</div>
 
   return (
     <div className="space-y-4">

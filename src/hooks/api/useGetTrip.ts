@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { apiFetch } from '@/utils/apiClient'
 
 export interface TripUser {
@@ -18,7 +18,7 @@ export interface TripMember {
 }
 
 export interface Trip {
-  images: never[]
+  images: Array<never>
   id: number
   title: string
   description: string
@@ -55,16 +55,16 @@ async function fetchTrip(id: string): Promise<Trip> {
   return res.data
 }
 
-export function useTrips() {
-  return useQuery({
+export function useGetTripsQueryOptions() {
+  return queryOptions({
     queryKey: ['trips'],
     queryFn: fetchTrips,
     staleTime: 1000 * 60 * 5,
   })
 }
 
-export function useTrip(id: string) {
-  return useQuery({
+export function useTripQueryOptions(id: string) {
+  return queryOptions({
     queryKey: ['trips', id],
     queryFn: () => fetchTrip(id),
     staleTime: 1000 * 60 * 5,

@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 import reportWebVitals from './reportWebVitals.ts'
+import { Spinner } from './components/ui/spinner.tsx'
 import { AuthProvider, useAuth } from '@/context/AuthContext.tsx'
 
 const queryClient = new QueryClient()
@@ -14,12 +15,17 @@ const router = createRouter({
   routeTree,
   context: {
     queryClient,
-    auth: undefined!, // placeholder (TanStack requires this)
+    auth: undefined!,
   },
   defaultPreload: 'intent',
   scrollRestoration: true,
   defaultStructuralSharing: true,
   defaultPreloadStaleTime: 0,
+  defaultPendingComponent: () => (
+    <div className="flex items-center justify-center h-screen">
+      <Spinner />
+    </div>
+  ),
 })
 
 declare module '@tanstack/react-router' {
@@ -32,11 +38,6 @@ declare module '@tanstack/react-router' {
 
 function InnerApp() {
   const auth = useAuth()
-
-  if (auth.isLoading) {
-    return <div>Loading...</div>
-  }
-
   return (
     <RouterProvider
       router={router}

@@ -6,13 +6,13 @@ import {
 } from '@tanstack/react-router'
 import {
   IoFlash,
-  IoMap,
-  IoSearch,
   IoFlashOutline,
+  IoMap,
   IoMapOutline,
+  IoSearch,
   IoSearchOutline,
 } from 'react-icons/io5'
-import { FaPlus, FaUserCircle, FaRegUserCircle } from 'react-icons/fa'
+import { FaPlus, FaRegUserCircle, FaUserCircle } from 'react-icons/fa'
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Container } from '@/components/Container'
