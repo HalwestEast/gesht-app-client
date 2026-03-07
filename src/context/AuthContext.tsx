@@ -22,11 +22,15 @@ type AuthContextType = {
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
-  signUp: (email: string, name: string, password: string) => Promise<void>
+  signUp: (
+    email: string,
+    name: string,
+    username: string,
+    password: string,
+  ) => Promise<void>
   logout: () => Promise<void>
   refreshSession: () => Promise<void>
 }
-
 /* ---------------- Context ---------------- */
 
 const AuthContext = createContext<AuthContextType | null>(null)
@@ -67,9 +71,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signUp = async (email: string, name: string, password: string) => {
+  const signUp = async (
+    email: string,
+    name: string,
+    username: string,
+    password: string,
+  ) => {
     try {
-      const { error } = await authClient.signUp.email({ email, name, password })
+      const { error } = await authClient.signUp.email({
+        email,
+        name,
+        password,
+        username,
+      })
       if (error) throw error
       await refetch()
       toast.success('Account created successfully!')

@@ -120,6 +120,7 @@ function FriendsTab() {
         return (
           <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
             <Avatar className="h-9 w-9 shrink-0">
+              {/* <AvatarImage src={follow.image} /> */}
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
 

@@ -98,7 +98,8 @@ function RouteComponent() {
   const { auth } = Route.useRouteContext()
 
   const userId = auth.session?.user.id
-  const isTripCreator = Number(userId) === trip.createdBy
+  const isTripCreator = String(userId) === String(trip.createdBy)
+
   const isMember = trip.members.some(
     (member) => String(member.user.id) === String(userId),
   )

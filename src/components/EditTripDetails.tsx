@@ -242,8 +242,9 @@ export function EditTripDetails({
       </div>
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="outline" size="icon">
-            <HugeiconsIcon icon={Trash} size={18} strokeWidth={2} />
+          <Button variant="outline" className="text-destructive mt-6">
+            <HugeiconsIcon icon={Trash} size={18} strokeWidth={2} /> Delete this
+            trip
           </Button>
         </AlertDialogTrigger>
 

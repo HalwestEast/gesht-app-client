@@ -36,6 +36,7 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
 
   const { signUp } = useAuth()
 
@@ -43,7 +44,7 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
     e.preventDefault()
 
     try {
-      await signUp(email, name, password)
+      await signUp(email, name, username, password)
       navigate({ to: '/' })
     } catch (err) {
       console.error('Login failed', err)
@@ -89,6 +90,18 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                   placeholder="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="username">Username</FieldLabel>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="johndoe"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   required
                 />
               </Field>
