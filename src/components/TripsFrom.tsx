@@ -84,11 +84,11 @@ export function TripForm() {
           }),
         })
 
-        toast.success('Trip planned.', { position: 'top-center' })
+        toast.success('Trip planned.', { position: 'bottom-center' })
         queryClient.invalidateQueries({ queryKey: ['trips'] })
         await navigate({ to: '/' })
       } catch {
-        toast.error('Failed to create trip.')
+        toast.error('Failed to create trip.', { position: 'bottom-center' })
       }
     },
     validators: {

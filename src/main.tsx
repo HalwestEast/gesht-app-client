@@ -68,7 +68,7 @@ if (rootElement && !rootElement.innerHTML) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <InnerApp />
-        <Toaster />
+        <Toaster position="bottom-center" className="pb-safe! mb-16!" />
       </AuthProvider>
     </QueryClientProvider>,
   )
