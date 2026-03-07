@@ -11,6 +11,7 @@ export type TripSummary = {
 export type ActorSummary = {
   id: string
   name: string | null
+  image: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -72,6 +73,12 @@ export type TripMemberJoinedNotification = NotificationBase & {
   entity: TripEntity | null
 }
 
+export type TripMemberLeftNotification = NotificationBase & {
+  type: 'trip_member_left'
+  entityType: 'trip'
+  entity: TripEntity | null
+}
+
 /** Catch-all for unknown/future notification types */
 export type UnknownNotification = NotificationBase & {
   type: string
@@ -85,6 +92,7 @@ export type Notification =
   | TripMemberRemovedNotification
   | TripMemberJoinedNotification
   | UnknownNotification
+  | TripMemberLeftNotification
 
 // ---------------------------------------------------------------------------
 // Renderer contract — used by the registry

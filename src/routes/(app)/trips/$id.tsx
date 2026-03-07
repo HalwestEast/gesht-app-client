@@ -14,7 +14,7 @@ import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { useTripQueryOptions } from '@/hooks/api/useGetTrip'
+import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 
 import '@smastrom/react-rating/style.css'
@@ -65,7 +65,7 @@ export const Route = createFileRoute('/(app)/trips/$id')({
 
 function RouteComponent() {
   const { id } = Route.useParams()
-  const { data: trip, error } = useSuspenseQuery(useTripQueryOptions(id))
+  const { data: trip, error } = useSuspenseQuery(useGetTripByIdQueryOptions(id))
   const router = useRouter()
   const navigate = useNavigate()
 

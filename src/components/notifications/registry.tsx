@@ -1,10 +1,13 @@
 // components/notifications/registry.tsx
 import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa'
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import type {
+  ActorSummary,
   NotificationRenderer,
   NotificationRendererProps,
   TripInviteNotification,
   TripMemberJoinedNotification,
+  TripMemberLeftNotification,
   TripMemberRemovedNotification,
   UserFollowNotification,
 } from '@/types/notifications.types'
@@ -15,6 +18,17 @@ import {
   ItemDescription,
   ItemTitle,
 } from '@/components/ui/item'
+import getInitials from '@/utils/getInitials'
+import { cn } from '@/lib/utils'
+
+function ActorAvatar({ actor }: { actor: ActorSummary }) {
+  return (
+    <Avatar className="size-8">
+      <AvatarImage src={actor.image ?? undefined} alt={actor.name ?? ''} />
+      <AvatarFallback>{getInitials(actor.name)}</AvatarFallback>
+    </Avatar>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Shared wrapper — handles the unread highlight so renderers don't repeat it
@@ -22,13 +36,16 @@ import {
 
 function NotificationItem({
   isRead,
+  actor,
   children,
 }: {
   isRead: boolean
+  actor: ActorSummary
   children: React.ReactNode
 }) {
   return (
-    <Item className={!isRead ? 'bg-accent/50' : ''}>
+    <Item className={cn('items-start', !isRead ? 'bg-accent/50' : '')}>
+      <ActorAvatar actor={actor} />
       <ItemContent>{children}</ItemContent>
     </Item>
   )
@@ -51,7 +68,7 @@ const TripInviteRenderer: NotificationRenderer = ({
   const status = entity.status ?? 'pending'
 
   return (
-    <NotificationItem isRead={isRead}>
+    <NotificationItem actor={actor} isRead={isRead}>
       <ItemTitle>
         {actor.name || 'Someone'} invited you to{' '}
         <span className="font-semibold">{entity.trip.title}</span>
@@ -101,10 +118,12 @@ const TripInviteRenderer: NotificationRenderer = ({
 const UserFollowRenderer: NotificationRenderer = ({ notification }) => {
   const { actor, createdAt, isRead } = notification as UserFollowNotification
   return (
-    <NotificationItem isRead={isRead}>
+    <NotificationItem actor={actor} isRead={isRead}>
       <ItemTitle>
-        <span className="font-semibold">{actor.name || 'Someone'}</span> started
-        following you
+        <div>
+          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
+          started following you
+        </div>
       </ItemTitle>
       <ItemDescription>
         {new Date(createdAt).toLocaleDateString()}
@@ -117,11 +136,13 @@ const TripMemberRemovedRenderer: NotificationRenderer = ({ notification }) => {
   const { actor, entity, createdAt, isRead } =
     notification as TripMemberRemovedNotification
   return (
-    <NotificationItem isRead={isRead}>
+    <NotificationItem actor={actor} isRead={isRead}>
       <ItemTitle>
-        <span className="font-semibold">{actor.name || 'Someone'}</span> removed
-        you from{' '}
-        <span className="font-semibold">{entity?.title ?? 'a trip'}</span>
+        <span>
+          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
+          removed you from{' '}
+          <span className="font-semibold">{entity?.title ?? 'a trip'}</span>
+        </span>
       </ItemTitle>
       <ItemDescription>
         {new Date(createdAt).toLocaleDateString()}
@@ -134,10 +155,31 @@ const TripMemberJoinedRenderer: NotificationRenderer = ({ notification }) => {
   const { actor, entity, createdAt, isRead } =
     notification as TripMemberJoinedNotification
   return (
-    <NotificationItem isRead={isRead}>
+    <NotificationItem actor={actor} isRead={isRead}>
       <ItemTitle>
-        <span className="font-semibold">{actor.name || 'Someone'}</span> joined{' '}
-        <span className="font-semibold">{entity?.title ?? 'your trip'}</span>
+        <span>
+          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
+          joined{' '}
+          <span className="font-semibold">{entity?.title ?? 'your trip'}</span>
+        </span>
+      </ItemTitle>
+      <ItemDescription>
+        {new Date(createdAt).toLocaleDateString()}
+      </ItemDescription>
+    </NotificationItem>
+  )
+}
+
+const TripMemberLeftRenderer: NotificationRenderer = ({ notification }) => {
+  const { actor, entity, createdAt, isRead } =
+    notification as TripMemberLeftNotification
+  return (
+    <NotificationItem actor={actor} isRead={isRead}>
+      <ItemTitle>
+        <span>
+          <span className="font-semibold">{actor.name || 'Someone'}</span> left{' '}
+          <span className="font-semibold">{entity?.title ?? 'your trip'}</span>
+        </span>
       </ItemTitle>
       <ItemDescription>
         {new Date(createdAt).toLocaleDateString()}
@@ -147,7 +189,7 @@ const TripMemberJoinedRenderer: NotificationRenderer = ({ notification }) => {
 }
 
 const FallbackRenderer: NotificationRenderer = ({ notification }) => (
-  <NotificationItem isRead={notification.isRead}>
+  <NotificationItem actor={notification.actor} isRead={notification.isRead}>
     <ItemTitle>New notification</ItemTitle>
   </NotificationItem>
 )
@@ -161,6 +203,7 @@ export const notificationRegistry: Record<string, NotificationRenderer> = {
   user_follow: UserFollowRenderer,
   trip_member_removed: TripMemberRemovedRenderer,
   trip_member_joined: TripMemberJoinedRenderer,
+  trip_member_left: TripMemberLeftRenderer,
 }
 
 export function renderNotification(

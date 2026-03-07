@@ -45,6 +45,14 @@ export interface TripResponse {
   data: Trip
 }
 
+export const tripKeys = {
+  all: ['trips'] as const,
+  lists: () => [...tripKeys.all, 'list'] as const,
+  list: () => [...tripKeys.lists()] as const,
+  details: () => [...tripKeys.all, 'detail'] as const,
+  detail: (id: string) => [...tripKeys.details(), id] as const,
+}
+
 async function fetchTrips(): Promise<Array<Trip>> {
   const res = await apiFetch<TripsResponse>('/api/trips/')
   return res.data
@@ -57,15 +65,15 @@ async function fetchTrip(id: string): Promise<Trip> {
 
 export function useGetTripsQueryOptions() {
   return queryOptions({
-    queryKey: ['trips'],
+    queryKey: tripKeys.list(),
     queryFn: fetchTrips,
     staleTime: 1000 * 60 * 5,
   })
 }
 
-export function useTripQueryOptions(id: string) {
+export function useGetTripByIdQueryOptions(id: string) {
   return queryOptions({
-    queryKey: ['trips', id],
+    queryKey: tripKeys.detail(id),
     queryFn: () => fetchTrip(id),
     staleTime: 1000 * 60 * 5,
     enabled: !!id,

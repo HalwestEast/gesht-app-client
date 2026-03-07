@@ -1,4 +1,5 @@
-export default function getInitials(name: string) {
+export default function getInitials(name: string | null): string {
+  if (!name) return '?'
   return name
     .split(' ')
     .map((n) => n[0])
