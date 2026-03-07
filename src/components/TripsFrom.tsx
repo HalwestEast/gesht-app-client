@@ -107,9 +107,7 @@ export function TripForm() {
 
   const selectedFriends = Array.from(selectedFriendIds)
     .map(
-      (id) =>
-        following?.find((f) => f.followingUser.id === Number(id))
-          ?.followingUser,
+      (id) => following?.find((f) => f.followingUser.id === id)?.followingUser,
     )
     .filter(Boolean)
 

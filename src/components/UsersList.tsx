@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FaUserPlus } from 'react-icons/fa6'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
@@ -19,7 +20,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
-import { FaUserPlus } from 'react-icons/fa6'
 import { useFindUserByUsername } from '@/hooks/api/useFindByUsername'
 
 export function UsersList() {
@@ -84,8 +84,7 @@ export function UsersList() {
           </p>
         )}
         {foundUser && (
-          <div className="mb-4">
-            <p className="text-xs text-muted-foreground mb-2">Result</p>
+          <div className="mb-4 p-4">
             <Item variant="outline" className="hover:bg-accent/40">
               <ItemContent>
                 <Avatar>

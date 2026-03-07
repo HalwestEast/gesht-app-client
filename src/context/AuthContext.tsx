@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, use, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -124,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 /* ---------------- Hook ---------------- */
 
 export function useAuth() {
-  const context = useContext(AuthContext)
+  const context = use(AuthContext)
 
   if (!context) {
     throw new Error('useAuth must be used within AuthProvider')

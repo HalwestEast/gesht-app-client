@@ -1,6 +1,14 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, ChevronRight, LogOut, User, Users } from 'lucide-react'
+import {
+  BookOpen,
+  ChevronRight,
+  LogOut,
+  User,
+  UserMinus,
+  Users,
+} from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -10,19 +18,22 @@ import { useAuth } from '@/context/AuthContext'
 import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
 import { ProfilePictureUpload } from '@/components/ImageUploader'
+import getInitials from '@/utils/getInitials'
+import { useUnfollowUser } from '@/hooks/api/useFollow'
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 export const Route = createFileRoute('/(app)/account')({
   component: RouteComponent,
 })
-
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2)
-}
 
 // ── Profile ────────────────────────────────────────────────────────────────
 function ProfileTab() {
@@ -111,29 +122,81 @@ function DiaryTab({
 // ── Friends ────────────────────────────────────────────────────────────────
 function FriendsTab() {
   const { data: following = [] } = useFollowing()
+  const { mutate: unfollow, isPending } = useUnfollowUser()
+
+  const [pendingUnfollow, setPendingUnfollow] = useState<{
+    id: string
+    name: string
+  } | null>(null)
+
+  const handleConfirmUnfollow = () => {
+    if (!pendingUnfollow) return
+    unfollow(pendingUnfollow.id, {
+      onSettled: () => setPendingUnfollow(null),
+    })
+  }
 
   return (
-    <div className="border border-dashed rounded-lg divide-y divide-dashed">
-      {following.map((follow) => {
-        const user = follow.followingUser
+    <>
+      <div className="border border-dashed rounded-lg divide-y divide-dashed">
+        {following.map((follow) => {
+          const user = follow.followingUser
 
-        return (
-          <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
-            <Avatar className="h-9 w-9 shrink-0">
-              {/* <AvatarImage src={follow.image} /> */}
-              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-            </Avatar>
+          return (
+            <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
+              <Avatar className="h-9 w-9 shrink-0">
+                <AvatarImage src={user.image} />
+                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+              </Avatar>
 
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user.name}</p>
-              <p className="text-xs text-muted-foreground truncate">
-                {user.email}
-              </p>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{user.name}</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {user.username}
+                </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {user.email}
+                </p>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                onClick={() =>
+                  setPendingUnfollow({ id: user.id, name: user.name })
+                }
+              >
+                <UserMinus className="h-4 w-4" />
+              </Button>
             </div>
-          </div>
-        )
-      })}
-    </div>
+          )
+        })}
+      </div>
+
+      <AlertDialog
+        open={!!pendingUnfollow}
+        onOpenChange={(open) => !open && setPendingUnfollow(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Unfollow {pendingUnfollow?.name}?
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleConfirmUnfollow}
+              disabled={isPending}
+            >
+              {isPending ? 'Unfollowing...' : 'Unfollow'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 

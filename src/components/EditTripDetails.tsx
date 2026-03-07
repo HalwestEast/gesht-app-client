@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { MapsEditingIcon, Trash } from '@hugeicons/core-free-icons'
+import { Delete02Icon, MapsEditingIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from './ui/button'
@@ -243,8 +243,8 @@ export function EditTripDetails({
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="outline" className="text-destructive mt-6">
-            <HugeiconsIcon icon={Trash} size={18} strokeWidth={2} /> Delete this
-            trip
+            <HugeiconsIcon icon={Delete02Icon} size={18} strokeWidth={2} />{' '}
+            Delete this trip
           </Button>
         </AlertDialogTrigger>
 
