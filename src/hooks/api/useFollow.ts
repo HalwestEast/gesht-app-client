@@ -8,7 +8,7 @@ export function useFollowUser() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (followUserId: number) => {
+    mutationFn: async (followUserId: string) => {
       return apiFetch('/api/users/follow', {
         method: 'POST',
         body: JSON.stringify({ followUserId }),
@@ -37,7 +37,7 @@ export function useUnfollowUser() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (unfollowUserId: number) => {
+    mutationFn: async (unfollowUserId: string) => {
       return apiFetch('/api/users/unfollow', {
         method: 'DELETE',
         body: JSON.stringify({ unfollowUserId: String(unfollowUserId) }),
