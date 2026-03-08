@@ -1,7 +1,13 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { MapsIcon, PinLocation02Icon } from '@hugeicons/core-free-icons'
+import {
+  ArrowRight02Icon,
+  Calendar02Icon,
+  MapsGlobal01Icon,
+  PinLocation02Icon,
+} from '@hugeicons/core-free-icons'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import {
   Avatar,
   AvatarFallback,
@@ -9,14 +15,6 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 import { daysUntilStart } from '@/utils/daysUntilStart'
 import TripsSkeleton from '@/components/skeltons/TripsSkelton'
 import { useGetTripsQueryOptions } from '@/hooks/api/useGetTrip'
@@ -26,180 +24,343 @@ export const Route = createFileRoute('/(app)/')({
   pendingComponent: () => <TripsSkeleton />,
 })
 
+/** Status config  */
+const statusConfig: Record<
+  string,
+  {
+    dot: string
+    badgeBg: string
+    badgeText: string
+    cardBg: string
+    cardBorder: string
+    cardShadow: string
+    daysColor: string
+    pulse: boolean
+    label: string
+  }
+> = {
+  ongoing: {
+    dot: 'bg-emerald-500',
+    badgeBg: 'bg-emerald-50',
+    badgeText: 'text-emerald-700',
+    cardBg: 'bg-emerald-50/50',
+    cardBorder: 'border-emerald-200/60',
+    cardShadow:
+      'shadow-[0_1px_4px_rgba(16,185,129,0.08),0_0_0_1px_rgba(16,185,129,0.06)]',
+    daysColor: 'text-emerald-600',
+    pulse: true,
+    label: 'Ongoing',
+  },
+  planning: {
+    dot: 'bg-amber-400',
+    badgeBg: 'bg-amber-50',
+    badgeText: 'text-amber-700',
+    cardBg: 'bg-amber-50/50',
+    cardBorder: 'border-amber-200/60',
+    cardShadow:
+      'shadow-[0_1px_4px_rgba(251,191,36,0.08),0_0_0_1px_rgba(251,191,36,0.06)]',
+    daysColor: 'text-amber-600',
+    pulse: false,
+    label: 'Planning',
+  },
+  completed: {
+    dot: 'bg-violet-500',
+    badgeBg: 'bg-violet-50',
+    badgeText: 'text-violet-700',
+    cardBg: 'bg-violet-50/40',
+    cardBorder: 'border-violet-200/60',
+    cardShadow:
+      'shadow-[0_1px_4px_rgba(139,92,246,0.08),0_0_0_1px_rgba(139,92,246,0.06)]',
+    daysColor: 'text-violet-600',
+    pulse: false,
+    label: 'Completed',
+  },
+  cancelled: {
+    dot: 'bg-red-400',
+    badgeBg: 'bg-red-50',
+    badgeText: 'text-red-700',
+    cardBg: 'bg-red-50/30',
+    cardBorder: 'border-red-200/60',
+    cardShadow:
+      'shadow-[0_1px_4px_rgba(248,113,113,0.08),0_0_0_1px_rgba(248,113,113,0.06)]',
+    daysColor: 'text-red-600',
+    pulse: false,
+    label: 'Cancelled',
+  },
+}
+
+const statusOrder = ['ongoing', 'planning', 'completed', 'cancelled']
+const filterOptions = ['All', 'Ongoing', 'Planning', 'Completed', 'Cancelled']
+
+/** StatusBadge */
+function StatusBadge({ status }: { status: string }) {
+  const c = statusConfig[status] ?? statusConfig.planning
+
+  return (
+    <div
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${c.badgeBg} ${c.badgeText}`}
+    >
+      {status === 'completed' ? (
+        <svg className="h-2 w-2 shrink-0" viewBox="0 0 12 12" fill="none">
+          <circle cx="6" cy="6" r="6" className="fill-violet-500" />
+          <path
+            d="M3.5 6l1.8 1.8 3.2-3.2"
+            stroke="white"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : (
+        <span className="relative flex h-2 w-2 shrink-0">
+          {c.pulse && (
+            <span
+              className={`animate-ping absolute inline-flex h-full w-full rounded-full ${c.dot} opacity-60`}
+            />
+          )}
+          <span
+            className={`relative inline-flex rounded-full h-2 w-2 ${c.dot}`}
+          />
+        </span>
+      )}
+      {c.label}
+    </div>
+  )
+}
+
+/** Trip card  */
+function TripCard({ trip }: { trip: any }) {
+  const days = daysUntilStart(trip.startDate)
+  const c = statusConfig[trip.status] ?? statusConfig.planning
+  const showDays = days !== null && days > 0
+
+  return (
+    <Link
+      className="block w-full"
+      to="/trips/$id"
+      params={{ id: trip.id.toString() }}
+    >
+      <div
+        className={`group w-full rounded-2xl border ${c.cardBorder} ${c.cardBg} ${c.cardShadow} p-5 hover:brightness-[0.98] transition-all`}
+      >
+        {/* Header */}
+        <div className="flex justify-between items-start gap-4">
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 className="text-base font-semibold tracking-tight truncate text-zinc-900">
+              {trip.title}
+            </h3>
+            {trip.destination && (
+              <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
+                <HugeiconsIcon
+                  icon={PinLocation02Icon}
+                  size={13}
+                  strokeWidth={2}
+                />
+                <span>{trip.destination}</span>
+              </div>
+            )}
+          </div>
+
+          {showDays ? (
+            <div
+              className={`shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/70 border ${c.cardBorder}`}
+            >
+              <span className="text-xs font-medium text-zinc-500">
+                Starts in
+              </span>
+              <span className={`text-xs font-bold text-zinc-800`}>{days}d</span>
+            </div>
+          ) : (
+            <StatusBadge status={trip.status} />
+          )}
+        </div>
+
+        {/* Description */}
+        {trip.description && (
+          <p className="mt-2.5 text-sm text-zinc-400 line-clamp-1">
+            {trip.description}
+          </p>
+        )}
+
+        {/* Footer */}
+        <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-white/70">
+          <div className="flex items-center gap-2 min-w-0">
+            {/* Date range */}
+            {trip.startDate && (
+              <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <HugeiconsIcon
+                  icon={Calendar02Icon}
+                  size={13}
+                  strokeWidth={2}
+                />
+                <span className="font-medium text-zinc-600">
+                  {new Date(trip.startDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </span>
+                {trip.endDate && (
+                  <>
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      size={11}
+                      strokeWidth={2}
+                      className="text-zinc-300"
+                    />
+                    <span className="font-medium text-zinc-600">
+                      {new Date(trip.endDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+
+            {showDays && <StatusBadge status={trip.status} />}
+          </div>
+
+          {/* Members */}
+          {trip.members.length > 0 && (
+            <AvatarGroup>
+              {trip.members.slice(0, 3).map((member: any) => {
+                const user = member.user
+                const initials = user.name
+                  ? user.name
+                      .split(' ')
+                      .map((n: string) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                  : '?'
+                return (
+                  <Avatar
+                    key={user.id}
+                    className="w-6 h-6 border-2 border-white"
+                  >
+                    <AvatarImage
+                      src={user.image ?? undefined}
+                      alt={user.name}
+                    />
+                    <AvatarFallback className="text-[10px]">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                )
+              })}
+              {trip.members.length > 3 && (
+                <AvatarGroupCount>+{trip.members.length - 3}</AvatarGroupCount>
+              )}
+            </AvatarGroup>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
 function App() {
   const {
     data: trips,
     isError,
     error,
   } = useSuspenseQuery(useGetTripsQueryOptions())
+  const [activeFilter, setActiveFilter] = useState('All')
 
   if (isError) return <p>Error: {error.message}</p>
 
   if (trips.length === 0) {
     return (
-      <Empty className="border border-dashed">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={MapsIcon} />
-          </EmptyMedia>
-          <EmptyTitle>No Trips</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+      <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+        <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-zinc-100">
+          <HugeiconsIcon
+            icon={MapsGlobal01Icon}
+            size={24}
+            strokeWidth={1.5}
+            className="text-zinc-400"
+          />
+        </div>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-zinc-800">No trips yet</p>
+          <p className="text-xs text-zinc-400 max-w-[200px]">
+            Your next adventure is one click away. Start planning!
+          </p>
+        </div>
+      </div>
     )
   }
+
+  const filteredTrips =
+    activeFilter === 'All'
+      ? trips
+      : trips.filter(
+          (t) => t.status.toLowerCase() === activeFilter.toLowerCase(),
+        )
+
+  const grouped = statusOrder.reduce<Record<string, typeof trips>>(
+    (acc, status) => {
+      const group = filteredTrips.filter((t) => t.status === status)
+      if (group.length > 0) acc[status] = group
+      return acc
+    },
+    {},
+  )
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-6 w-full">
-        {trips.map((trip) => {
-          const days = daysUntilStart(trip.startDate)
-
+    <div className="space-y-5">
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {filterOptions.map((filter) => {
+          const isActive = activeFilter === filter
           return (
-            <Link
-              key={trip.id}
-              className="block w-full"
-              to="/trips/$id"
-              params={{ id: trip.id.toString() }}
+            <button
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors border ${
+                isActive
+                  ? 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
+                  : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'
+              }`}
             >
-              <div className="group w-full rounded-2xl border border-border bg-background p-5 hover:shadow:sm">
-                {/* Header: Title + Status */}
-                <div className="flex justify-between items-start gap-4">
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="text-lg font-semibold tracking-tight truncate">
-                      {trip.title}
-                    </h3>
-
-                    {trip.destination && (
-                      <div className="flex items-center gap-2 text-muted-foreground text-sm font-medium truncate">
-                        <HugeiconsIcon
-                          icon={PinLocation02Icon}
-                          size={18}
-                          strokeWidth={2}
-                        />
-                        <span>{trip.destination}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <Badge variant="outline" className="capitalize shrink-0">
-                    {trip.status}
-                  </Badge>
-                </div>
-
-                {/* Description */}
-                {trip.description && (
-                  <p className="mt-3 text-sm text-muted-foreground line-clamp-2">
-                    {trip.description}
-                  </p>
-                )}
-
-                {/* Footer: Days + Members */}
-                <div className="flex justify-between items-center mt-4">
-                  {days !== null && days !== 0 && (
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Starts in {days} day{days !== 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex justify-end flex-1">
-                    {trip.members.length > 0 && (
-                      <AvatarGroup>
-                        {trip.members.slice(0, 3).map((member) => {
-                          const user = member.user
-                          const initials = user.name
-                            ? user.name
-                                .split(' ')
-                                .map((n) => n[0])
-                                .join('')
-                                .slice(0, 2)
-                            : '?'
-
-                          return (
-                            <Avatar
-                              key={user.id}
-                              className="w-8 h-8 border ring-2 ring-background"
-                            >
-                              <AvatarImage
-                                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-                                src={user.image ?? undefined}
-                                alt={user.name}
-                              />
-                              <AvatarFallback className="text-xs">
-                                {initials}
-                              </AvatarFallback>
-                            </Avatar>
-                          )
-                        })}
-
-                        {trip.members.length > 3 && (
-                          <AvatarGroupCount>
-                            +{trip.members.length - 3}
-                          </AvatarGroupCount>
-                        )}
-                      </AvatarGroup>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </Link>
+              {filter}
+            </button>
           )
         })}
       </div>
-    </div>
-  )
-}
 
-function ExampleWrapper({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div className="bg-background w-full">
-      <div
-        data-slot="example-wrapper"
-        className={cn(
-          'mx-auto grid min-h-screen w-full max-w-5xl min-w-0 content-center items-start gap-8 p-4 pt-2 sm:gap-12 sm:p-6 md:grid-cols-2 md:gap-8 lg:p-12 2xl:max-w-6xl',
-          className,
-        )}
-        {...props}
-      />
-    </div>
-  )
-}
+      {/* Groups */}
+      <div className="space-y-8">
+        {Object.entries(grouped).map(([status, group]) => {
+          const c = statusConfig[status] ?? statusConfig.planning
+          return (
+            <div key={status} className="space-y-3">
+              {activeFilter === 'All' && (
+                <div className="flex items-center gap-3 px-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+                    {c.label}
+                  </span>
+                  <span className="text-[10px] font-semibold text-zinc-300">
+                    {group.length}
+                  </span>
+                  <div className="flex-1 h-px bg-zinc-100" />
+                </div>
+              )}
+              {group.map((trip) => (
+                <TripCard key={trip.id} trip={trip} />
+              ))}
+            </div>
+          )
+        })}
 
-function Example({
-  title,
-  children,
-  className,
-  containerClassName,
-  ...props
-}: React.ComponentProps<'div'> & {
-  title?: string
-  containerClassName?: string
-}) {
-  return (
-    <div
-      data-slot="example"
-      className={cn(
-        'mx-auto flex w-full max-w-lg min-w-0 flex-col gap-1 self-stretch lg:max-w-none',
-        containerClassName,
-      )}
-      {...props}
-    >
-      {title && (
-        <div className="text-muted-foreground px-1.5 py-2 text-xs font-medium">
-          {title}
-        </div>
-      )}
-      <div
-        data-slot="example-content"
-        className={cn(
-          "bg-background text-foreground flex min-w-0 flex-1 flex-col items-start gap-6 border border-dashed p-4 sm:p-6 *:[div:not([class*='w-'])]:w-full",
-          className,
+        {filteredTrips.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center">
+            <p className="text-sm font-medium text-zinc-400">
+              No {activeFilter.toLowerCase()} trips
+            </p>
+          </div>
         )}
-      >
-        {children}
       </div>
     </div>
   )
 }
 
-export { ExampleWrapper, Example }
+export default App

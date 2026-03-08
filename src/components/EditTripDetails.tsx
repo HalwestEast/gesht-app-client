@@ -1,11 +1,11 @@
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Delete02Icon, MapsEditingIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Pencil, MapPin, AlignLeft, Calendar, Tags, Trash2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
+import { Label } from './ui/label'
 import { EditTags } from './EditTags'
 import { Badge } from './ui/badge'
 import { ResponsiveModal } from './ResponsiveModal'
@@ -23,6 +23,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { MapsEditingIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 
 type TripFormData = {
   title: string
@@ -116,7 +118,7 @@ export function EditTripDetails({
         {
           onSuccess: () => {
             setIsOpen(false)
-            toast.success('Trip Details updated successfully', {
+            toast.success('Trip updated successfully', {
               position: 'top-center',
             })
           },
@@ -126,102 +128,136 @@ export function EditTripDetails({
   })
 
   const formContent = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      {/* Title */}
       <form.Field name="title">
         {(field) => (
-          <div>
-            <label htmlFor="title" className="text-sm font-medium">
-              Title
-            </label>
+          <div className="flex flex-col gap-1.5">
+            <Label
+              htmlFor="title"
+              className="flex items-center gap-2 text-sm font-medium"
+            >
+              <Pencil size={15} className="text-muted-foreground" />
+              Trip name
+            </Label>
             <Input
               id="title"
+              placeholder="e.g. Summer in Lisbon 🌊"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Trip title"
             />
           </div>
         )}
       </form.Field>
 
+      {/* Destination */}
       <form.Field name="destination">
         {(field) => (
-          <div>
-            <label htmlFor="destination" className="text-sm font-medium">
+          <div className="flex flex-col gap-1.5">
+            <Label
+              htmlFor="destination"
+              className="flex items-center gap-2 text-sm font-medium"
+            >
+              <MapPin size={15} className="text-muted-foreground" />
               Destination
-            </label>
+            </Label>
             <Input
               id="destination"
+              placeholder="e.g. Tokyo, Japan 🗾"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Where are you going?"
             />
           </div>
         )}
       </form.Field>
 
+      {/* Description */}
       <form.Field name="description">
         {(field) => (
-          <div>
-            <label htmlFor="description" className="text-sm font-medium">
+          <div className="flex flex-col gap-1.5">
+            <Label
+              htmlFor="description"
+              className="flex items-center gap-2 text-sm font-medium"
+            >
+              <AlignLeft size={15} className="text-muted-foreground" />
               Description
-            </label>
+            </Label>
             <Textarea
               id="description"
+              placeholder="Activities, goals, must-eats — anything goes..."
+              rows={3}
+              className="resize-none"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Describe your trip"
             />
           </div>
         )}
       </form.Field>
 
-      <form.Field name="startDate">
-        {(field) => (
-          <div>
-            <label htmlFor="startDate" className="text-sm font-medium">
-              Start Date
-            </label>
-            <Input
-              id="startDate"
-              type="date"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={(e) => field.handleChange(e.target.value)}
-              onClick={(e) => e.currentTarget.showPicker()}
-            />
-          </div>
-        )}
-      </form.Field>
+      {/* Dates */}
+      <div className="grid grid-cols-2 gap-3">
+        <form.Field name="startDate">
+          {(field) => (
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="startDate"
+                className="flex items-center gap-2 text-sm font-medium"
+              >
+                <Calendar size={15} className="text-muted-foreground" />
+                Departing
+              </Label>
+              <Input
+                id="startDate"
+                type="date"
+                className="cursor-pointer"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onClick={(e) => e.currentTarget.showPicker()}
+              />
+            </div>
+          )}
+        </form.Field>
 
-      <form.Field name="endDate">
-        {(field) => (
-          <div>
-            <label htmlFor="endDate" className="text-sm font-medium">
-              End Date
-            </label>
-            <Input
-              id="endDate"
-              type="date"
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={(e) => field.handleChange(e.target.value)}
-              onClick={(e) => e.currentTarget.showPicker()}
-            />
-          </div>
-        )}
-      </form.Field>
+        <form.Field name="endDate">
+          {(field) => (
+            <div className="flex flex-col gap-1.5">
+              <Label
+                htmlFor="endDate"
+                className="flex items-center gap-2 text-sm font-medium"
+              >
+                <Calendar size={15} className="text-muted-foreground" />
+                Returning
+              </Label>
+              <Input
+                id="endDate"
+                type="date"
+                className="cursor-pointer"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onClick={(e) => e.currentTarget.showPicker()}
+              />
+            </div>
+          )}
+        </form.Field>
+      </div>
 
-      <div className="border-t pt-4 mt-2">
-        <label className="text-sm font-medium mb-2 block">Tags</label>
+      {/* Tags */}
+      <div className="flex flex-col gap-1.5">
+        <Label className="flex items-center gap-2 text-sm font-medium">
+          <Tags size={15} className="text-muted-foreground" />
+          Tags
+        </Label>
         <button
           type="button"
           onClick={() => setTagsOpen(true)}
           className="w-full text-left"
         >
-          <div className="flex flex-wrap gap-2 min-h-10 p-3 border rounded-md hover:bg-accent/50 transition-colors">
+          <div className="flex flex-wrap gap-2 min-h-10 px-3 py-2.5 border border-input rounded-md hover:bg-accent/50 transition-colors">
             {tags && tags.length > 0 ? (
               tags.map((tag) => (
                 <Badge
@@ -240,21 +276,25 @@ export function EditTripDetails({
           </div>
         </button>
       </div>
+
+      {/* Delete */}
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="outline" className="text-destructive mt-6">
-            <HugeiconsIcon icon={Delete02Icon} size={18} strokeWidth={2} />{' '}
-            Delete this trip
+          <Button variant="outline" className="text-destructive mt-2 w-full">
+            <Trash2 size={15} />
+            {trip.status === 'completed'
+              ? 'Remove from feed'
+              : 'Delete this trip'}
           </Button>
         </AlertDialogTrigger>
-
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Are you sure you want to delete this trip?
+              {trip.status === 'completed'
+                ? 'Remove this trip from your feed?'
+                : 'Are you sure you want to delete this trip?'}
             </AlertDialogTitle>
           </AlertDialogHeader>
-
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
@@ -270,7 +310,7 @@ export function EditTripDetails({
 
   const footerActions = [
     {
-      label: updateTrip.isPending ? 'Saving...' : 'Save Changes',
+      label: updateTrip.isPending ? 'Saving...' : 'Save changes',
       onClick: () => form.handleSubmit(),
     },
   ]
@@ -282,11 +322,11 @@ export function EditTripDetails({
         onOpenChange={setIsOpen}
         trigger={
           <Button size="icon" variant="outline" className="rounded-full">
-            <HugeiconsIcon size="30" icon={MapsEditingIcon} strokeWidth={2} />
+            <HugeiconsIcon icon={MapsEditingIcon} />
           </Button>
         }
-        title="Edit Trip Details"
-        description="Update your trip information below."
+        title="Edit trip"
+        description="Update your trip details below."
         actions={footerActions}
       >
         <form
@@ -301,7 +341,7 @@ export function EditTripDetails({
       </ResponsiveModal>
 
       <EditTags
-        tripId={Number(trip.id)}
+        tripId={String(trip.id)}
         open={tagsOpen}
         setOpen={setTagsOpen}
         tags={tags}

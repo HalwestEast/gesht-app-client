@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tripKeys } from './QueryKeysFactory/TripKeys'
+import { tagKeys } from './QueryKeysFactory/TagKeys'
 import { apiFetch } from '@/utils/apiClient'
 
 interface UpdateTripTagsParams {
-  tripId: number
+  tripId: string
   tags: Array<string>
 }
 
@@ -20,9 +22,6 @@ interface UpdateTripTagsResponse {
   }
 }
 
-/**
- * Update trip tags (replaces existing tags)
- */
 export function useUpdateTripTags() {
   const queryClient = useQueryClient()
 
@@ -35,54 +34,48 @@ export function useUpdateTripTags() {
     },
 
     onMutate: async ({ tripId }) => {
-      // Cancel outgoing refetches
-      await queryClient.cancelQueries({ queryKey: ['trip', String(tripId)] })
-      await queryClient.cancelQueries({
-        queryKey: ['trip-tags', String(tripId)],
-      })
+      const id = String(tripId)
 
-      // Snapshot previous values
-      const previousTrip = queryClient.getQueryData(['trip', String(tripId)])
-      const previousTags = queryClient.getQueryData([
-        'trip-tags',
-        String(tripId),
-      ])
+      await queryClient.cancelQueries({ queryKey: tripKeys.detail(id) })
+      await queryClient.cancelQueries({ queryKey: tagKeys.tripTags(id) })
+
+      const previousTrip = queryClient.getQueryData(tripKeys.detail(id))
+      const previousTags = queryClient.getQueryData(tagKeys.tripTags(id))
 
       return { previousTrip, previousTags }
     },
 
     onError: (_err, { tripId }, context) => {
-      // Rollback on error
+      const id = String(tripId)
+
       if (context?.previousTrip) {
-        queryClient.setQueryData(['trip', String(tripId)], context.previousTrip)
+        queryClient.setQueryData(tripKeys.detail(id), context.previousTrip)
       }
       if (context?.previousTags) {
-        queryClient.setQueryData(
-          ['trip-tags', String(tripId)],
-          context.previousTags,
-        )
+        queryClient.setQueryData(tagKeys.tripTags(id), context.previousTags)
       }
     },
 
     onSuccess: (data, { tripId }) => {
-      // Optimistically update the cache with new tags
-      queryClient.setQueryData(['trip-tags', String(tripId)], data.data.tags)
+      const id = String(tripId)
 
-      // Then invalidate to ensure we have the latest from server
+      queryClient.setQueryData(tagKeys.tripTags(id), data.data.tags)
+
       queryClient.invalidateQueries({
-        queryKey: ['trip-tags', String(tripId)],
+        queryKey: tagKeys.tripTags(id),
         refetchType: 'active',
       })
       queryClient.invalidateQueries({
-        queryKey: ['trip', String(tripId)],
+        queryKey: tripKeys.detail(id),
         refetchType: 'active',
       })
     },
 
     onSettled: (_data, _error, { tripId }) => {
-      // Always refetch after error or success to ensure consistency
-      queryClient.invalidateQueries({ queryKey: ['trip-tags', String(tripId)] })
-      queryClient.invalidateQueries({ queryKey: ['trip', String(tripId)] })
+      const id = String(tripId)
+
+      queryClient.invalidateQueries({ queryKey: tagKeys.tripTags(id) })
+      queryClient.invalidateQueries({ queryKey: tripKeys.detail(id) })
     },
   })
 }

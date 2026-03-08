@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { tripKeys } from './useGetTrip'
+import { tripKeys } from './QueryKeysFactory/TripKeys'
 import { apiFetch } from '@/utils/apiClient'
 
 /**

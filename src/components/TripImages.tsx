@@ -31,7 +31,7 @@ interface TripImage {
 }
 
 interface TripImagesProps {
-  tripId: number
+  tripId: string
   images: Array<TripImage>
   isMember: boolean
   isTripCreator: boolean
@@ -198,7 +198,7 @@ export function TripImages({
                             onSelect={(e) => {
                               e.preventDefault()
                               setTimeout(
-                                () => deleteImage.mutate(image.id),
+                                () => deleteImage.mutate(String(image.id)),
                                 100,
                               )
                             }}

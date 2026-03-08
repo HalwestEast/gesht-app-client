@@ -22,7 +22,7 @@ export function EditTags({
   open: boolean
   setOpen: React.Dispatch<React.SetStateAction<boolean>>
   tags?: Array<Tag>
-  tripId: number
+  tripId: string
 }) {
   const { mutate: createTags, isPending } = useUpdateTripTags()
   const [tagInput, setTagInput] = useState('')

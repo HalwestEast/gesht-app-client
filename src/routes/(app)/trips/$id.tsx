@@ -3,9 +3,14 @@ import { useState } from 'react'
 import { Rating } from '@smastrom/react-rating'
 import {
   ArrowLeft02Icon,
+  ArrowRight02Icon,
   Calendar02Icon,
+  CalendarCheckOut02Icon,
+  Clock01Icon,
+  Message01Icon,
   PinLocation02Icon,
   PlusSignIcon,
+  UserGroupIcon,
 } from '@hugeicons/core-free-icons'
 import { MoreVertical } from 'lucide-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -16,6 +21,7 @@ import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import '@smastrom/react-rating/style.css'
 
@@ -63,6 +69,113 @@ export const Route = createFileRoute('/(app)/trips/$id')({
   pendingComponent: () => <TripDetailsSkeleton />,
 })
 
+function StatusIndicator({ status }: { status: string }) {
+  const config: Record<
+    string,
+    {
+      dot: string
+      bg: string
+      text: string
+      pulse: boolean
+      label: string
+      icon?: boolean
+    }
+  > = {
+    ongoing: {
+      dot: 'bg-emerald-500',
+      bg: 'bg-emerald-50',
+      text: 'text-emerald-700',
+      pulse: true,
+      label: 'Ongoing',
+      icon: false,
+    },
+    planning: {
+      dot: 'bg-amber-400',
+      bg: 'bg-amber-50',
+      text: 'text-amber-700',
+      pulse: false,
+      label: 'Planning',
+      icon: false,
+    },
+    completed: {
+      dot: 'bg-violet-500',
+      bg: 'bg-violet-50',
+      text: 'text-violet-700',
+      pulse: false,
+      label: 'Completed',
+      icon: true,
+    },
+    cancelled: {
+      dot: 'bg-red-400',
+      bg: 'bg-red-50',
+      text: 'text-red-700',
+      pulse: false,
+      label: 'Cancelled',
+      icon: false,
+    },
+  }
+
+  const c = config[status] ?? config.planning
+
+  return (
+    <div
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${c.bg} ${c.text}`}
+    >
+      {c.icon ? (
+        <svg className="h-3 w-3 shrink-0" viewBox="0 0 12 12" fill="none">
+          <circle cx="6" cy="6" r="6" className="fill-violet-500" />
+          <path
+            d="M3.5 6l1.8 1.8 3.2-3.2"
+            stroke="white"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : (
+        <span className="relative flex h-2 w-2 shrink-0">
+          {c.pulse && (
+            <span
+              className={`animate-ping absolute inline-flex h-full w-full rounded-full ${c.dot} opacity-60`}
+            />
+          )}
+          <span
+            className={`relative inline-flex rounded-full h-2 w-2 ${c.dot}`}
+          />
+        </span>
+      )}
+      {c.label}
+    </div>
+  )
+}
+function MemberAvatarStack({ members }: { members: Array<any> }) {
+  const visible = members.slice(0, 5)
+  const overflow = members.length - visible.length
+
+  return (
+    <div className="flex items-center">
+      <div className="flex -space-x-2">
+        {visible.map((member) => (
+          <Avatar
+            key={member.id}
+            className="h-7 w-7 border-2 border-background"
+          >
+            <AvatarImage src={member.user.image} />
+            <AvatarFallback className="text-[10px]">
+              {member.user.name.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        ))}
+      </div>
+      {overflow > 0 && (
+        <span className="ml-2 text-xs font-medium text-zinc-400">
+          +{overflow} more
+        </span>
+      )}
+    </div>
+  )
+}
+
 function RouteComponent() {
   const { id } = Route.useParams()
   const { data: trip, error } = useSuspenseQuery(useGetTripByIdQueryOptions(id))
@@ -77,37 +190,25 @@ function RouteComponent() {
   }
 
   const addToDiaryMutation = useAddTripToDiary()
-
   const [showDiaryDialog, setShowDiaryDialog] = useState(false)
 
   const handleAddToDiary = (rating: number, notes?: string) => {
     if (addToDiaryMutation.isPending) return
-
-    addToDiaryMutation.mutate({
-      tripId: Number(trip.id),
-      rating,
-      notes,
-    })
-
-    toast.success('added to diary')
+    addToDiaryMutation.mutate({ tripId: Number(trip.id), rating, notes })
+    toast.success('Added to diary')
     setShowDiaryDialog(false)
   }
 
-  const { data: tags } = useQuery(getTripTagsQueryOptions(Number(id)))
+  const { data: tags } = useQuery(getTripTagsQueryOptions(String(id)))
 
   const { auth } = Route.useRouteContext()
-
   const userId = auth.session?.user.id
   const isTripCreator = String(userId) === String(trip.createdBy)
-
   const isMember = trip.members.some(
     (member) => String(member.user.id) === String(userId),
   )
-
   const isInDiary = trip.isInDiary
-
   const removeFromDiary = useDeleteDiaryEntry()
-
   const days = daysUntilStart(trip.startDate)
 
   const handleBack = () => {
@@ -130,7 +231,8 @@ function RouteComponent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between">
+      {/* Top nav */}
+      <div className="flex justify-between items-center">
         <button
           onClick={handleBack}
           className="border-2 border-transparent hover:border-accent rounded-full p-1 focus:outline-none"
@@ -140,7 +242,6 @@ function RouteComponent() {
         {isTripCreator && !isInDiary && (
           <EditTripDetails trip={trip} tags={tags || []} />
         )}
-
         {(!isTripCreator || isInDiary) && (
           <TripMenu
             onLeaveTrip={
@@ -152,158 +253,275 @@ function RouteComponent() {
         )}
       </div>
 
-      <section className="relative bg-slate-50 overflow-hidden rounded-3xl border border-dashed bg-linear-to-br from-background to-muted/20 p-6 md:p-12">
-        <div className="relative z-10">
-          {/* Status Badge - Top Right */}
-          <div className="flex justify-between items-start ">
-            <div className="flex-1">
+      {/* Hero section */}
+      <section className="rounded-3xl border bg-white p-6 md:p-10 space-y-5">
+        {/* Top row: status + actions */}
+        <div className="flex items-center justify-between">
+          <StatusIndicator status={trip.status} />
+          <div className="flex items-center gap-2">
+            {days !== null && days !== 0 && (
               <Badge
                 variant="outline"
-                className="capitalize mb-4 px-3 py-1.5 font-medium"
+                className="px-3 py-1 font-medium text-xs"
               >
-                {trip.status}
+                Starts in{' '}
+                <span className="font-bold text-foreground ml-1">{days}d</span>
               </Badge>
-            </div>
+            )}
             {trip.status === 'completed' && !trip.isInDiary && (
-              <Badge
+              <button
                 onClick={() => setShowDiaryDialog(true)}
-                className=" px-3 py-1.5 font-medium cursor-pointer hover:opacity-80 transition"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 transition-colors"
               >
-                <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
+                <HugeiconsIcon
+                  icon={PlusSignIcon}
+                  size={11}
+                  strokeWidth={2.5}
+                />
                 Add to diary
-              </Badge>
-            )}
-            {days !== null && days !== 0 && (
-              <div>
-                <Badge
-                  variant="outline"
-                  className="capitalize mb-4 px-3 py-1.5  font-medium"
-                >
-                  <span>
-                    Starts in{' '}
-                    <span className="font-semibold text-foreground">
-                      {days}
-                    </span>{' '}
-                    day{days !== 1 ? 's' : ''}
-                  </span>
-                </Badge>
-              </div>
+              </button>
             )}
           </div>
+        </div>
 
-          {/* Title */}
-          <h1 className="text-4xl text-balance md:text-5xl font-bold tracking-tight mb-6">
-            {trip.title}
-          </h1>
+        {/* Title */}
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-balance">
+          {trip.title}
+        </h1>
 
-          {/* Meta Info */}
-          <div className="flex flex-col gap-5 mb-6">
-            {trip.destination && (
-              <div className="flex items-center gap-2.5 text-muted-foreground">
-                <div className="flex items-center justify-center w-9 h-9 rounded-full bg-background border">
-                  <HugeiconsIcon
-                    icon={PinLocation02Icon}
-                    size={18}
-                    strokeWidth={2}
-                  />
-                </div>
-                <span className="text-base font-medium">
-                  {trip.destination}
-                </span>
-              </div>
-            )}
-            {trip.startDate && (
-              <div className="flex items-center gap-2.5 text-muted-foreground">
-                <div className="flex items-center justify-center w-9 h-9 rounded-full bg-background border">
-                  <HugeiconsIcon
-                    icon={Calendar02Icon}
-                    size={18}
-                    strokeWidth={2}
-                  />
-                </div>
-                <span className="text-base font-medium">
-                  {new Date(trip.startDate).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
-                </span>
-              </div>
-            )}
+        {/* Tags inline */}
+        {tags && tags.length > 0 && (
+          <div className="-mt-1">
+            <Tags tags={tags} />
           </div>
+        )}
 
-          {/* Description */}
-          {trip.description && (
-            <p className="text-base leading-relaxed text-muted-foreground max-w-3xl mb-6">
+        {/* Description as quote block */}
+        {trip.description && (
+          <div className="border-l-2 border-zinc-200 pl-4">
+            <p className="text-base leading-relaxed text-zinc-500">
               {trip.description}
             </p>
-          )}
+          </div>
+        )}
 
-          {/* Tags */}
-
-          {tags?.length != 0 && (
-            <div className="pt-2">
-              <Tags tags={tags || []} />
+        {/* Destination */}
+        {trip.destination && (
+          <div className="flex items-center gap-2.5 text-muted-foreground">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-50 border border-zinc-200">
+              <HugeiconsIcon
+                icon={PinLocation02Icon}
+                size={15}
+                strokeWidth={2}
+              />
             </div>
-          )}
-        </div>
+            <span className="text-sm font-medium text-zinc-700">
+              {trip.destination}
+            </span>
+          </div>
+        )}
+
+        {/* Dates */}
+        {trip.startDate && (
+          <div className="flex flex-col gap-3">
+            <div className="inline-flex items-end gap-2 flex-wrap">
+              {/* Start */}
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
+                  Start
+                </span>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-zinc-50 transition-colors">
+                  <HugeiconsIcon
+                    icon={Calendar02Icon}
+                    size={15}
+                    strokeWidth={2}
+                    className="text-zinc-400 shrink-0"
+                  />
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">
+                      {new Date(trip.startDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                      })}
+                    </span>
+                    <span className="text-sm font-semibold text-zinc-800">
+                      {new Date(trip.startDate).getDate()}
+                    </span>
+                    <span className="text-[11px] font-medium text-zinc-400">
+                      {new Date(trip.startDate).getFullYear()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pb-[9px]">
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  size={13}
+                  strokeWidth={2}
+                  className="text-zinc-300"
+                />
+              </div>
+
+              {/* End */}
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
+                  End
+                </span>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-zinc-50 transition-colors">
+                  <HugeiconsIcon
+                    icon={CalendarCheckOut02Icon}
+                    size={15}
+                    strokeWidth={2}
+                    className="text-zinc-400 shrink-0"
+                  />
+                  {trip.endDate ? (
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">
+                        {new Date(trip.endDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                        })}
+                      </span>
+                      <span className="text-sm font-semibold text-zinc-800">
+                        {new Date(trip.endDate).getDate()}
+                      </span>
+                      <span className="text-[11px] font-medium text-zinc-400">
+                        {new Date(trip.endDate).getFullYear()}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-sm font-medium text-zinc-400">
+                      TBD
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Duration */}
+              {trip.endDate && (
+                <>
+                  <div className="pb-[9px] opacity-0">
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      size={13}
+                      strokeWidth={2}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
+                      Duration
+                    </span>
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                      <HugeiconsIcon
+                        icon={Clock01Icon}
+                        size={15}
+                        strokeWidth={2}
+                        className="text-zinc-400 shrink-0"
+                      />
+                      <span className="text-sm font-semibold text-zinc-800">
+                        {Math.max(
+                          1,
+                          Math.round(
+                            (new Date(trip.endDate).getTime() -
+                              new Date(trip.startDate).getTime()) /
+                              (1000 * 60 * 60 * 24),
+                          ) + 1,
+                        )}
+                        d
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
+      {/* Images */}
       <TripImages
-        tripId={trip.id}
+        tripId={String(trip.id)}
         images={trip.images}
         isMember={isMember || isTripCreator}
         isTripCreator={isTripCreator}
       />
 
-      {/* Members */}
-      <section className="w-full rounded-2xl border border-dashed bg-background p-6 md:p-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold tracking-tight">Members</h2>
-            <span className="text-sm text-muted-foreground">
+      {/* Members + Comments tabs */}
+      <Tabs defaultValue="members">
+        <TabsList className="w-full">
+          <TabsTrigger
+            value="members"
+            className="flex-1 flex items-center gap-2"
+          >
+            <HugeiconsIcon icon={UserGroupIcon} size={15} strokeWidth={2} />
+            Members
+            <span className="text-xs text-muted-foreground">
               ({trip.members.length})
             </span>
-          </div>
-          {isTripCreator && <InviteUsersDrawer trip={trip} tripId={trip.id} />}
-        </div>
+          </TabsTrigger>
+          <TabsTrigger
+            value="comments"
+            className="flex-1 flex items-center gap-2"
+          >
+            <HugeiconsIcon icon={Message01Icon} size={15} strokeWidth={2} />
+            Comments
+          </TabsTrigger>
+        </TabsList>
 
-        {/*  Member List */}
-        <div className="space-y-2">
-          {trip.members.map((member) => (
-            <div
-              key={member.id}
-              className="flex items-center justify-between rounded-lg border border-dashed p-3 hover:bg-muted/30 transition-colors"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <Avatar className="h-9 w-9">
-                  <AvatarImage src={member.user.image} />
-                  <AvatarFallback className="text-xs">
-                    {member.user.name.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <p className="text-sm font-medium truncate">
-                  {member.user.name}
-                </p>
-
-                {member.rating && (
-                  <Rating
-                    style={{ maxWidth: 100 }}
-                    value={member.rating}
-                    readOnly
-                  />
-                )}
-              </div>
-
-              {member.role === 'admin' && (
-                <Badge className="capitalize text-xs">Creator</Badge>
+        <TabsContent value="members">
+          <section className="w-full rounded-2xl border bg-background p-6">
+            {/* Avatar stack header */}
+            <div className="flex items-center justify-between mb-5">
+              <MemberAvatarStack members={trip.members} />
+              {isTripCreator && (
+                <InviteUsersDrawer trip={trip} tripId={trip.id} />
               )}
             </div>
-          ))}
-        </div>
-      </section>
-      <CommentsSection currentUserId={String(userId)} tripId={Number(id)} />
+
+            <div className="space-y-2">
+              {trip.members.map((member) => (
+                <div
+                  key={member.id}
+                  className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={member.user.image} />
+                      <AvatarFallback className="text-xs">
+                        {member.user.name.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <p className="text-sm font-medium truncate">
+                      {member.user.name}
+                    </p>
+                    {member.rating && (
+                      <Rating
+                        style={{ maxWidth: 80 }}
+                        value={member.rating}
+                        readOnly
+                      />
+                    )}
+                  </div>
+                  {member.role === 'admin' && (
+                    <Badge variant="outline" className="text-xs capitalize">
+                      Creator
+                    </Badge>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        </TabsContent>
+
+        <TabsContent value="comments">
+          <section className="w-full rounded-2xl border bg-background p-6">
+            <CommentsSection
+              currentUserId={String(userId)}
+              tripId={Number(id)}
+            />
+          </section>
+        </TabsContent>
+      </Tabs>
+
       <AddToDiaryDialog
         open={showDiaryDialog}
         onOpenChange={setShowDiaryDialog}
@@ -314,6 +532,7 @@ function RouteComponent() {
   )
 }
 
+/** TripMenu */
 interface TripMenuProps {
   onLeaveTrip?: () => void
   onRemoveFromDiary?: () => void
@@ -405,6 +624,7 @@ export function TripMenu({
   )
 }
 
+/** AddToDiaryDialog */
 interface AddToDiaryDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -440,7 +660,6 @@ export function AddToDiaryDialog({
           <DialogTitle>Add to Diary</DialogTitle>
           <DialogDescription>Rate your trip experience</DialogDescription>
         </DialogHeader>
-
         <div className="flex justify-center py-6">
           <Rating
             value={rating}
@@ -448,7 +667,6 @@ export function AddToDiaryDialog({
             style={{ maxWidth: 200 }}
           />
         </div>
-
         <DialogFooter>
           <Button
             type="button"

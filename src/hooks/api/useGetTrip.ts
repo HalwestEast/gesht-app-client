@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { tripKeys } from './QueryKeysFactory/TripKeys'
 import { apiFetch } from '@/utils/apiClient'
 
 export interface TripUser {
@@ -43,14 +44,6 @@ export interface TripResponse {
   success: boolean
   message: string
   data: Trip
-}
-
-export const tripKeys = {
-  all: ['trips'] as const,
-  lists: () => [...tripKeys.all, 'list'] as const,
-  list: () => [...tripKeys.lists()] as const,
-  details: () => [...tripKeys.all, 'detail'] as const,
-  detail: (id: string) => [...tripKeys.details(), id] as const,
 }
 
 async function fetchTrips(): Promise<Array<Trip>> {

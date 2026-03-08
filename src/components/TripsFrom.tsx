@@ -3,6 +3,9 @@ import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import { Checkbox } from './ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 import {
   Drawer,
   DrawerClose,
@@ -18,43 +21,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import type { TripResponse } from '@/hooks/api/useGetTrip'
-import {
-  FiUsers,
-  FiMapPin,
-  FiCalendar,
-  FiFileText,
-  FiTag,
-  FiX,
-} from 'react-icons/fi'
-
-interface FieldProps {
-  icon: React.ReactNode
-  label: string
-  error?: string
-  children: React.ReactNode
-}
-
-function Field({ icon, label, error, children }: FieldProps) {
-  return (
-    <div className="group relative border border-dashed border-zinc-300 rounded-lg p-4 transition-colors focus-within:border-zinc-600 focus-within:bg-zinc-50/50">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-zinc-500 text-xs">{icon}</span>
-        <label className="text-xs font-semibold text-zinc-500 group-focus-within:text-zinc-700 transition-colors">
-          {label}
-        </label>
-      </div>
-      {children}
-      {error && <p className="mt-1.5 text-xs text-red-500">{error}</p>}
-    </div>
-  )
-}
-
-// ── Base input styles ────────────────────────────────────────────────────────
-
-const inputCls =
-  'w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-0'
-
-// ── Main form ────────────────────────────────────────────────────────────────
+import { Calendar, AlignLeft, Pencil, Users, MapPin, Check } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { MapsGlobal01Icon } from '@hugeicons/core-free-icons'
 
 export function TripForm() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -83,7 +52,6 @@ export function TripForm() {
             invitedMembers: Array.from(selectedFriendIds),
           }),
         })
-
         toast.success('Trip planned.', { position: 'bottom-center' })
         queryClient.invalidateQueries({ queryKey: ['trips'] })
         await navigate({ to: '/' })
@@ -123,10 +91,15 @@ export function TripForm() {
       <div className="bg-background flex items-start justify-center px-4 py-16">
         <div className="w-full max-w-lg">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-              Plan your trip
-            </h1>
+          <div className="mb-8 flex items-center gap-3">
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10">
+              <HugeiconsIcon icon={MapsGlobal01Icon} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+                Plan your trip
+              </h1>
+            </div>
           </div>
 
           <form
@@ -134,7 +107,7 @@ export function TripForm() {
               e.preventDefault()
               form.handleSubmit()
             }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-5"
           >
             {/* Title */}
             <form.Field
@@ -145,18 +118,26 @@ export function TripForm() {
               }}
             >
               {(field) => (
-                <Field
-                  icon={<FiTag size={12} />}
-                  label="Trip name"
-                  error={field.state.meta.errors[0]}
-                >
-                  <input
-                    className={inputCls}
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="title"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
+                    <Pencil size={15} className="text-muted-foreground" />
+                    What are you calling this trip?
+                  </Label>
+                  <Input
+                    id="title"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
                   />
-                </Field>
+                  {field.state.meta.errors[0] && (
+                    <p className="text-xs text-destructive">
+                      {field.state.meta.errors[0]}
+                    </p>
+                  )}
+                </div>
               )}
             </form.Field>
 
@@ -169,34 +150,50 @@ export function TripForm() {
               }}
             >
               {(field) => (
-                <Field
-                  icon={<FiMapPin size={12} />}
-                  label="Destination"
-                  error={field.state.meta.errors[0]}
-                >
-                  <input
-                    className={inputCls}
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="destination"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
+                    <MapPin size={15} className="text-muted-foreground" />
+                    Where to?
+                  </Label>
+                  <Input
+                    id="destination"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
                   />
-                </Field>
+                  {field.state.meta.errors[0] && (
+                    <p className="text-xs text-destructive">
+                      {field.state.meta.errors[0]}
+                    </p>
+                  )}
+                </div>
               )}
             </form.Field>
 
             {/* Description */}
             <form.Field name="description">
               {(field) => (
-                <Field icon={<FiFileText size={12} />} label="Description">
-                  <textarea
-                    className={`${inputCls} resize-none`}
-                    placeholder="What's the plan? Activities, vibes, anything goes..."
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor="description"
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
+                    <AlignLeft size={15} className="text-muted-foreground" />
+                    What's the vibe?
+                  </Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Activities, goals, anything goes..."
                     rows={3}
+                    className="resize-none"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     onBlur={field.handleBlur}
                   />
-                </Field>
+                </div>
               )}
             </form.Field>
 
@@ -204,30 +201,45 @@ export function TripForm() {
             <div className="grid grid-cols-2 gap-3">
               <form.Field name="startDate">
                 {(field) => (
-                  <Field icon={<FiCalendar size={12} />} label="Start date">
-                    <input
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="startDate"
+                      className="flex items-center gap-2 text-sm font-medium"
+                    >
+                      <Calendar size={15} className="text-muted-foreground" />
+                      Start Date
+                    </Label>
+                    <Input
+                      id="startDate"
                       type="date"
-                      className={`${inputCls} cursor-pointer`}
+                      className="cursor-pointer"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                     />
-                  </Field>
+                  </div>
                 )}
               </form.Field>
 
               <form.Field name="endDate">
                 {(field) => (
-                  <Field icon={<FiCalendar size={12} />} label="End date">
-                    <input
+                  <div className="flex flex-col gap-1.5">
+                    <Label
+                      htmlFor="endDate"
+                      className="flex items-center gap-2 text-sm font-medium"
+                    >
+                      <Calendar size={15} className="text-muted-foreground" />
+                      End Date (Returning)
+                    </Label>
+                    <Input
+                      id="endDate"
                       type="date"
-                      className={`${inputCls} cursor-pointer`}
+                      className="cursor-pointer"
                       value={field.state.value}
-                      min={form.getFieldValue('startDate')}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                     />
-                  </Field>
+                  </div>
                 )}
               </form.Field>
             </div>
@@ -236,62 +248,51 @@ export function TripForm() {
             <form.Subscribe selector={(s) => s.errors}>
               {(errors) =>
                 errors.length > 0 ? (
-                  <p className="text-xs text-destructive">{errors[0]}</p>
+                  <p className="text-xs text-destructive -mt-2">{errors[0]}</p>
                 ) : null
               }
             </form.Subscribe>
 
             {/* Invite friends */}
-            <div className="border border-dashed border-border rounded-lg p-4 transition-colors hover:border-foreground/30">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FiUsers size={12} className="text-muted-foreground" />
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    Invite friends
+            <div className="flex flex-col gap-1.5">
+              <Label className="flex items-center gap-2 text-sm font-medium">
+                <Users size={15} className="text-muted-foreground" />
+                Who's coming along?
+              </Label>
+              <div
+                className="flex items-center justify-between rounded-md border border-input bg-background px-3 py-2.5 cursor-pointer hover:bg-accent/50 transition-colors"
+                onClick={() => setIsDrawerOpen(true)}
+              >
+                {selectedFriends.length === 0 ? (
+                  <span className="text-sm text-muted-foreground">
+                    Add friends to your trip...
                   </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsDrawerOpen(true)}
-                  className="text-xs font-medium text-foreground underline underline-offset-2 hover:opacity-60 transition-opacity"
-                >
-                  {selectedFriendIds.size === 0 ? 'Add' : 'Edit'}
-                </button>
-              </div>
-
-              {selectedFriends.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {selectedFriends.map((friend) =>
-                    friend ? (
-                      <div
-                        key={friend.id}
-                        className="flex items-center gap-1.5 bg-muted border border-border rounded-full px-2.5 py-1 text-xs text-foreground"
-                      >
-                        <Avatar className="w-4 h-4">
-                          <AvatarImage alt={friend.name} />
-                          <AvatarFallback className="text-[8px]">
-                            {friend.name.slice(0, 2).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span>{friend.name}</span>
-                        <button
-                          type="button"
-                          className="text-muted-foreground hover:text-foreground transition-colors ml-0.5"
-                          onClick={() =>
-                            setSelectedFriendIds((prev) => {
-                              const next = new Set(prev)
-                              next.delete(String(friend.id))
-                              return next
-                            })
-                          }
+                ) : (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {selectedFriends.map((friend) =>
+                      friend ? (
+                        <div
+                          key={friend.id}
+                          className="flex items-center gap-1.5"
                         >
-                          <FiX size={10} />
-                        </button>
-                      </div>
-                    ) : null,
-                  )}
-                </div>
-              )}
+                          <Avatar className="w-5 h-5">
+                            <AvatarImage alt={friend.name} />
+                            <AvatarFallback className="text-[8px]">
+                              {friend.name.slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-sm">{friend.name}</span>
+                        </div>
+                      ) : null,
+                    )}
+                  </div>
+                )}
+                <span className="text-xs font-medium text-primary ml-3 shrink-0">
+                  {selectedFriendIds.size === 0
+                    ? 'Browse'
+                    : `${selectedFriendIds.size} added · Edit`}
+                </span>
+              </div>
             </div>
 
             {/* Submit */}
@@ -300,17 +301,17 @@ export function TripForm() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full mt-2"
+                  className="w-full mt-1"
                   size="lg"
                 >
-                  {isSubmitting ? 'Creating...' : 'Create trip'}
+                  {isSubmitting ? 'Creating your trip...' : "Let's go  →"}
                 </Button>
               )}
             </form.Subscribe>
           </form>
 
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            You can edit details after creating
+            You can edit all details after creating
           </p>
         </div>
       </div>
@@ -318,8 +319,7 @@ export function TripForm() {
   )
 }
 
-// ── Friends drawer ───────────────────────────────────────────────────────────
-
+/** Friends drawer  */
 interface FriendsListDrawerProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
@@ -335,20 +335,39 @@ function FriendsListDrawer({
 }: FriendsListDrawerProps) {
   const { data: following, isLoading, error } = useFollowing()
 
+  // Local draft selection — only committed on Confirm
+  const [draft, setDraft] = useState<Set<string>>(new Set(selectedUsers))
+
+  // Sync draft when drawer opens
+  const handleOpenChange = (open: boolean) => {
+    if (open) setDraft(new Set(selectedUsers))
+    onOpenChange(open)
+  }
+
   const handleToggle = (userId: string) => {
-    setSelectedUsers((prev) => {
+    setDraft((prev) => {
       const next = new Set(prev)
       next.has(userId) ? next.delete(userId) : next.add(userId)
       return next
     })
   }
 
+  const handleConfirm = () => {
+    setSelectedUsers(new Set(draft))
+    onOpenChange(false)
+  }
+
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
+    <Drawer open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerContent>
-        <DrawerHeader className="border-b border-dashed border-border pb-4">
-          <DrawerTitle>Invite friends</DrawerTitle>
-          <DrawerDescription>Select who's joining the trip</DrawerDescription>
+        <DrawerHeader className="border-b border-border pb-4">
+          <DrawerTitle className="flex items-center gap-2">
+            <Users size={18} />
+            Invite friends
+          </DrawerTitle>
+          <DrawerDescription>
+            Select everyone joining — confirm when you're done
+          </DrawerDescription>
         </DrawerHeader>
 
         <div className="flex-1 overflow-y-auto px-4 min-h-[50vh] py-2">
@@ -364,11 +383,13 @@ function FriendsListDrawer({
           )}
           {following?.map((follow) => {
             const user = follow.followingUser
-            const checked = selectedUsers.has(String(user.id))
+            const checked = draft.has(String(user.id))
             return (
               <div
                 key={follow.id}
-                className={`flex items-center gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors ${checked ? 'bg-muted' : 'hover:bg-muted/50'}`}
+                className={`flex items-center gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors ${
+                  checked ? 'bg-muted' : 'hover:bg-muted/50'
+                }`}
                 onClick={() => handleToggle(String(user.id))}
               >
                 <Checkbox
@@ -384,18 +405,22 @@ function FriendsListDrawer({
                 <span className="text-sm text-foreground flex-1">
                   {user.name}
                 </span>
-                {checked && (
-                  <span className="text-xs text-muted-foreground">Added</span>
-                )}
+                {checked && <Check size={16} className="text-primary" />}
               </div>
             )
           })}
         </div>
 
-        <DrawerFooter className="border-t border-border pt-4">
+        <DrawerFooter className="border-t border-border pt-4 flex flex-col gap-2">
+          <Button className="w-full" onClick={handleConfirm}>
+            Confirm
+            {draft.size > 0
+              ? ` (${draft.size} friend${draft.size > 1 ? 's' : ''})`
+              : ''}
+          </Button>
           <DrawerClose asChild>
-            <Button className="w-full" disabled={selectedUsers.size === 0}>
-              Confirm{selectedUsers.size > 0 ? ` (${selectedUsers.size})` : ''}
+            <Button variant="outline" className="w-full">
+              Cancel
             </Button>
           </DrawerClose>
         </DrawerFooter>

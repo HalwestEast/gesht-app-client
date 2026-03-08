@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tripKeys } from './QueryKeysFactory/TripKeys'
 import { apiFetch } from '@/utils/apiClient'
 
-export function useAddTripImage(tripId: number) {
+export function useAddTripImage(tripId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -12,22 +13,22 @@ export function useAddTripImage(tripId: number) {
       })
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['trips', String(tripId)] })
+      queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) })
     },
   })
 }
 
-export function useDeleteTripImage(tripId: number) {
+export function useDeleteTripImage(tripId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (imageId: number) => {
+    mutationFn: async (imageId: string) => {
       return apiFetch(`/api/trips/${tripId}/images/${imageId}`, {
         method: 'DELETE',
       })
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['trips', String(tripId)] })
+      queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) })
     },
   })
 }
