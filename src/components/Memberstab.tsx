@@ -3,7 +3,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowDown01Icon,
   Delete02Icon,
-  Note01Icon,
   PencilEdit01Icon,
   PlusSignIcon,
 } from '@hugeicons/core-free-icons'

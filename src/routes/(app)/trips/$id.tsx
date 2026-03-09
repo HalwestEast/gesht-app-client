@@ -18,7 +18,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -34,7 +33,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import InviteUsersDrawer from '@/components/FollowingDrawer'
 import { Tags } from '@/components/Tags'
 import { EditTripDetails } from '@/components/EditTripDetails'
 import CommentsSection from '@/components/CommentsSection'
@@ -146,33 +144,6 @@ function StatusIndicator({ status }: { status: string }) {
         </span>
       )}
       {c.label}
-    </div>
-  )
-}
-function MemberAvatarStack({ members }: { members: Array<any> }) {
-  const visible = members.slice(0, 5)
-  const overflow = members.length - visible.length
-
-  return (
-    <div className="flex items-center">
-      <div className="flex -space-x-2">
-        {visible.map((member) => (
-          <Avatar
-            key={member.id}
-            className="h-7 w-7 border-2 border-background"
-          >
-            <AvatarImage src={member.user.image} />
-            <AvatarFallback className="text-[10px]">
-              {member.user.name.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-        ))}
-      </div>
-      {overflow > 0 && (
-        <span className="ml-2 text-xs font-medium text-zinc-400">
-          +{overflow} more
-        </span>
-      )}
     </div>
   )
 }
