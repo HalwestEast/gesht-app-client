@@ -54,7 +54,7 @@ export function EditTripDetails({
       removeTrip.mutate(tripId, {
         onSuccess: () => {
           toast.success('Trip removed from your feed', {
-            position: 'top-center',
+            position: 'bottom-center',
           })
         },
         onError: (error) => {
@@ -64,7 +64,7 @@ export function EditTripDetails({
     } else {
       deleteTrip.mutate(tripId, {
         onSuccess: () => {
-          toast.success('Trip deleted', { position: 'top-center' })
+          toast.success('Trip deleted', { position: 'bottom-center' })
         },
         onError: (error) => {
           toast.error(`Failed to delete trip: ${error}`)
@@ -119,7 +119,7 @@ export function EditTripDetails({
           onSuccess: () => {
             setIsOpen(false)
             toast.success('Trip updated successfully', {
-              position: 'top-center',
+              position: 'bottom-center',
             })
           },
         },

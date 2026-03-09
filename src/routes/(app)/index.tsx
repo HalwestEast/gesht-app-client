@@ -89,8 +89,8 @@ const statusConfig: Record<
   },
 }
 
-const statusOrder = ['ongoing', 'planning', 'completed', 'cancelled']
-const filterOptions = ['All', 'Ongoing', 'Planning', 'Completed', 'Cancelled']
+const statusOrder = ['ongoing', 'planning', 'completed']
+const filterOptions = ['All', 'Ongoing', 'Planning', 'Completed']
 
 /** StatusBadge */
 function StatusBadge({ status }: { status: string }) {
@@ -131,7 +131,7 @@ function StatusBadge({ status }: { status: string }) {
 /** Trip card  */
 function TripCard({ trip }: { trip: any }) {
   const days = daysUntilStart(trip.startDate)
-  const c = statusConfig[trip.status] ?? statusConfig.planning
+  const c = statusConfig[trip.status]
   const showDays = days !== null && days > 0
 
   return (
@@ -311,13 +311,23 @@ function App() {
       <div className="flex items-center gap-1.5 flex-wrap">
         {filterOptions.map((filter) => {
           const isActive = activeFilter === filter
+          const statusKey = filter.toLowerCase()
+          const c = statusConfig[statusKey]
+
+          const activeClasses =
+            filter === 'All'
+              ? 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
+              : c
+                ? `${c.cardBorder} ${c.cardBg} ${c.badgeText}`
+                : 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
+
           return (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors border ${
                 isActive
-                  ? 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
+                  ? activeClasses
                   : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'
               }`}
             >
@@ -330,20 +340,8 @@ function App() {
       {/* Groups */}
       <div className="space-y-8">
         {Object.entries(grouped).map(([status, group]) => {
-          const c = statusConfig[status] ?? statusConfig.planning
           return (
             <div key={status} className="space-y-3">
-              {activeFilter === 'All' && (
-                <div className="flex items-center gap-3 px-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-                    {c.label}
-                  </span>
-                  <span className="text-[10px] font-semibold text-zinc-300">
-                    {group.length}
-                  </span>
-                  <div className="flex-1 h-px bg-zinc-100" />
-                </div>
-              )}
               {group.map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
               ))}

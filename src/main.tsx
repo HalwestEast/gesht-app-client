@@ -34,7 +34,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-/* -------------------- Inner App -------------------- */
+/** Inner App  */
 
 function InnerApp() {
   const auth = useAuth()
@@ -57,7 +57,7 @@ function InnerApp() {
   )
 }
 
-/* -------------------- Root Render -------------------- */
+/** Root Render  */
 
 const rootElement = document.getElementById('app')
 
@@ -68,7 +68,7 @@ if (rootElement && !rootElement.innerHTML) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <InnerApp />
-        <Toaster position="bottom-center" className="pb-safe! mb-16!" />
+        <Toaster position="bottom-center" className="pb-safe! mb-10!" />
       </AuthProvider>
     </QueryClientProvider>,
   )

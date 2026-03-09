@@ -298,7 +298,7 @@ function RouteComponent() {
 
         {/* Description as quote block */}
         {trip.description && (
-          <div className="border-l-2 border-zinc-200 pl-4">
+          <div className="pl-2">
             <p className="text-base leading-relaxed text-zinc-500">
               {trip.description}
             </p>
