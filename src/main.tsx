@@ -7,6 +7,7 @@ import { routeTree } from './routeTree.gen'
 import './styles.css'
 import reportWebVitals from './reportWebVitals.ts'
 import { Spinner } from './components/ui/spinner.tsx'
+import { TooltipProvider } from './components/ui/tooltip.tsx'
 import { AuthProvider, useAuth } from '@/context/AuthContext.tsx'
 
 const queryClient = new QueryClient()
@@ -66,10 +67,12 @@ if (rootElement && !rootElement.innerHTML) {
 
   root.render(
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <InnerApp />
-        <Toaster position="bottom-center" className="pb-safe! mb-10!" />
-      </AuthProvider>
+      <TooltipProvider>
+        <AuthProvider>
+          <InnerApp />
+          <Toaster position="bottom-center" className="pb-safe! mb-10!" />
+        </AuthProvider>
+      </TooltipProvider>
     </QueryClientProvider>,
   )
 }
