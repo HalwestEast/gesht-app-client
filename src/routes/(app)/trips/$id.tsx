@@ -18,7 +18,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -34,7 +33,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import InviteUsersDrawer from '@/components/FollowingDrawer'
 import { Tags } from '@/components/Tags'
 import { EditTripDetails } from '@/components/EditTripDetails'
 import CommentsSection from '@/components/CommentsSection'
@@ -63,6 +61,7 @@ import {
 import { useDeleteDiaryEntry } from '@/hooks/api/useDeleteDiaryEntry'
 import { TripDetailsSkeleton } from '@/components/skeltons/TripDetailsSkelton'
 import { TripImages } from '@/components/TripImages'
+import { MembersTab } from '@/components/Memberstab'
 
 export const Route = createFileRoute('/(app)/trips/$id')({
   component: RouteComponent,
@@ -145,33 +144,6 @@ function StatusIndicator({ status }: { status: string }) {
         </span>
       )}
       {c.label}
-    </div>
-  )
-}
-function MemberAvatarStack({ members }: { members: Array<any> }) {
-  const visible = members.slice(0, 5)
-  const overflow = members.length - visible.length
-
-  return (
-    <div className="flex items-center">
-      <div className="flex -space-x-2">
-        {visible.map((member) => (
-          <Avatar
-            key={member.id}
-            className="h-7 w-7 border-2 border-background"
-          >
-            <AvatarImage src={member.user.image} />
-            <AvatarFallback className="text-[10px]">
-              {member.user.name.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-        ))}
-      </div>
-      {overflow > 0 && (
-        <span className="ml-2 text-xs font-medium text-zinc-400">
-          +{overflow} more
-        </span>
-      )}
     </div>
   )
 }
@@ -468,48 +440,9 @@ function RouteComponent() {
         </TabsList>
 
         <TabsContent value="members">
-          <section className="w-full rounded-2xl border bg-background p-6">
-            {/* Avatar stack header */}
-            <div className="flex items-center justify-between mb-5">
-              <MemberAvatarStack members={trip.members} />
-              {isTripCreator && (
-                <InviteUsersDrawer trip={trip} tripId={trip.id} />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              {trip.members.map((member) => (
-                <div
-                  key={member.id}
-                  className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/30 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={member.user.image} />
-                      <AvatarFallback className="text-xs">
-                        {member.user.name.slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <p className="text-sm font-medium truncate">
-                      {member.user.name}
-                    </p>
-                    {member.rating && (
-                      <Rating
-                        style={{ maxWidth: 80 }}
-                        value={member.rating}
-                        readOnly
-                      />
-                    )}
-                  </div>
-                  {member.role === 'admin' && (
-                    <Badge variant="outline" className="text-xs capitalize">
-                      Creator
-                    </Badge>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
+          <TabsContent value="members">
+            <MembersTab trip={trip} tripId={id} isTripCreator={isTripCreator} />
+          </TabsContent>
         </TabsContent>
 
         <TabsContent value="comments">
