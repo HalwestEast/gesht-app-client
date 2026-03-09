@@ -1,45 +1,71 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function TripsSkeleton() {
-  const items = Array.from({ length: 3 })
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-6 w-full">
-        {items.map((_, index) => (
-          <div
-            key={index}
-            className="w-full rounded-2xl border border-border bg-background p-5"
-          >
-            {/* Header: Title + Status Badge */}
-            <div className="flex justify-between items-start gap-4">
-              <div className="min-w-0 space-y-1 flex-1">
-                <Skeleton className="h-5 w-2/5" />
-                <Skeleton className="h-4 w-1/3" />
-              </div>
-              <Skeleton className="h-6 w-16 rounded-full shrink-0" />
-            </div>
-
-            {/* Description */}
-            <div className="mt-3 space-y-1.5">
-              <Skeleton className="h-3.5 w-full" />
-              <Skeleton className="h-3.5 w-4/5" />
-            </div>
-
-            {/* Footer: Days + Avatars */}
-            <div className="flex justify-between items-center mt-4">
-              <Skeleton className="h-3 w-24" />
-              <div className="flex -space-x-2">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton
-                    key={i}
-                    className="w-8 h-8 rounded-full border-2 border-background"
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+    <div className="space-y-5">
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton
+            key={i}
+            className={`h-7 rounded-full ${i === 0 ? 'w-10' : i === 1 ? 'w-16' : i === 2 ? 'w-20' : 'w-24'}`}
+          />
         ))}
+      </div>
+
+      <div className="space-y-8">
+        <div className="space-y-3">
+          <TripCardSkeleton wide />
+        </div>
+
+        <div className="space-y-3">
+          <TripCardSkeleton />
+          <TripCardSkeleton narrow />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TripCardSkeleton({
+  wide,
+  narrow,
+}: {
+  wide?: boolean
+  narrow?: boolean
+}) {
+  return (
+    <div className="w-full rounded-2xl border border-border bg-background p-5">
+      <div className="flex justify-between items-start gap-4">
+        <div className="min-w-0 space-y-1.5 flex-1">
+          <Skeleton
+            className={`h-5 ${wide ? 'w-2/3' : narrow ? 'w-1/3' : 'w-1/2'}`}
+          />
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-3 w-3 rounded-full" />
+            <Skeleton className="h-3.5 w-24" />
+          </div>
+        </div>
+        <Skeleton className="h-6 w-16 rounded-md shrink-0" />
+      </div>
+
+      <Skeleton className="mt-3 h-3.5 w-3/4" />
+
+      <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-border">
+        <div className="flex items-center gap-1.5">
+          <Skeleton className="h-3 w-3 rounded-full" />
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-3 w-3 rounded-full" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+
+        <div className="flex -space-x-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton
+              key={i}
+              className="w-6 h-6 rounded-full border-2 border-background"
+            />
+          ))}
+        </div>
       </div>
     </div>
   )
