@@ -13,11 +13,9 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
-import { authClient } from '@/lib/auth-client'
 import { useAuth } from '@/context/AuthContext'
 import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
-import { ProfilePictureUpload } from '@/components/ImageUploader'
 import getInitials from '@/utils/getInitials'
 import { useUnfollowUser } from '@/hooks/api/useFollow'
 
@@ -30,37 +28,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { ProfileTab01 } from '@/components/ProfileTab'
 
 export const Route = createFileRoute('/(app)/account')({
   component: RouteComponent,
 })
-
-// ── Profile ────────────────────────────────────────────────────────────────
-function ProfileTab() {
-  const { data: user } = authClient.useSession()
-  const name = user?.user.name ?? 'Traveller'
-  const email = user?.user.email ?? '—'
-  const image = user?.user.image ?? ''
-
-  return (
-    <div className="space-y-6">
-      {/* Avatar + name */}
-      <div className="flex items-center gap-4 border border-dashed rounded-lg p-4">
-        <Avatar className="h-14 w-14">
-          <AvatarImage src={image} alt={name} />
-          <AvatarFallback>{getInitials(name)}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <p className="font-semibold truncate">{name}</p>
-          <p className="text-sm text-muted-foreground truncate">{email}</p>
-        </div>
-      </div>
-
-      <Separator className="border-dashed" />
-      <ProfilePictureUpload />
-    </div>
-  )
-}
 
 // ── Diary ──────────────────────────────────────────────────────────────────
 function DiaryTab({
@@ -144,10 +116,15 @@ function FriendsTab() {
 
           return (
             <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
-              <Avatar className="h-9 w-9 shrink-0">
-                <AvatarImage src={user.image} />
-                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-              </Avatar>
+              <Link
+                to="/profile/$username"
+                params={{ username: user.username }}
+              >
+                <Avatar className="h-9 w-9 shrink-0">
+                  <AvatarImage src={user.image} />
+                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                </Avatar>
+              </Link>
 
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{user.name}</p>
@@ -257,7 +234,7 @@ function RouteComponent() {
         </TabsList>
 
         <TabsContent value="profile" className="mt-4">
-          <ProfileTab />
+          <ProfileTab01 />
         </TabsContent>
 
         <TabsContent value="diary" className="mt-4">

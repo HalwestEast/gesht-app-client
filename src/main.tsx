@@ -40,13 +40,6 @@ declare module '@tanstack/react-router' {
 function InnerApp() {
   const auth = useAuth()
 
-  if (auth.isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Spinner />
-      </div>
-    )
-  }
   return (
     <RouterProvider
       router={router}
