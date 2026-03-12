@@ -19,6 +19,7 @@ import { Route as appCreateTripRouteImport } from './routes/(app)/create-trip'
 import { Route as appActivityRouteImport } from './routes/(app)/activity'
 import { Route as appAccountRouteImport } from './routes/(app)/account'
 import { Route as appTripsIdRouteImport } from './routes/(app)/trips/$id'
+import { Route as appProfileUsernameRouteImport } from './routes/(app)/profile/$username'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/auth',
@@ -69,6 +70,11 @@ const appTripsIdRoute = appTripsIdRouteImport.update({
   path: '/trips/$id',
   getParentRoute: () => appRouteRoute,
 } as any)
+const appProfileUsernameRoute = appProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => appRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/auth': typeof AuthRouteRouteWithChildren
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/': typeof appIndexRoute
+  '/profile/$username': typeof appProfileUsernameRoute
   '/trips/$id': typeof appTripsIdRoute
 }
 export interface FileRoutesByTo {
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/': typeof appIndexRoute
+  '/profile/$username': typeof appProfileUsernameRoute
   '/trips/$id': typeof appTripsIdRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/(app)/': typeof appIndexRoute
+  '/(app)/profile/$username': typeof appProfileUsernameRoute
   '/(app)/trips/$id': typeof appTripsIdRoute
 }
 export interface FileRouteTypes {
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/sign-up'
     | '/'
+    | '/profile/$username'
     | '/trips/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/sign-up'
     | '/'
+    | '/profile/$username'
     | '/trips/$id'
   id:
     | '__root__'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/sign-up'
     | '/(app)/'
+    | '/(app)/profile/$username'
     | '/(app)/trips/$id'
   fileRoutesById: FileRoutesById
 }
@@ -219,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appTripsIdRouteImport
       parentRoute: typeof appRouteRoute
     }
+    '/(app)/profile/$username': {
+      id: '/(app)/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof appProfileUsernameRouteImport
+      parentRoute: typeof appRouteRoute
+    }
   }
 }
 
@@ -228,6 +247,7 @@ interface appRouteRouteChildren {
   appCreateTripRoute: typeof appCreateTripRoute
   appSearchRoute: typeof appSearchRoute
   appIndexRoute: typeof appIndexRoute
+  appProfileUsernameRoute: typeof appProfileUsernameRoute
   appTripsIdRoute: typeof appTripsIdRoute
 }
 
@@ -237,6 +257,7 @@ const appRouteRouteChildren: appRouteRouteChildren = {
   appCreateTripRoute: appCreateTripRoute,
   appSearchRoute: appSearchRoute,
   appIndexRoute: appIndexRoute,
+  appProfileUsernameRoute: appProfileUsernameRoute,
   appTripsIdRoute: appTripsIdRoute,
 }
 

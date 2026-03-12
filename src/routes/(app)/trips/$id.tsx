@@ -166,9 +166,18 @@ function RouteComponent() {
 
   const handleAddToDiary = (rating: number, notes?: string) => {
     if (addToDiaryMutation.isPending) return
-    addToDiaryMutation.mutate({ tripId: Number(trip.id), rating, notes })
-    toast.success('Added to diary')
-    setShowDiaryDialog(false)
+    addToDiaryMutation.mutate(
+      { tripId: Number(trip.id), rating, notes },
+      {
+        onSuccess: () => {
+          toast.success('Added to diary')
+          setShowDiaryDialog(false)
+        },
+        onError: () => {
+          toast.error('Failed to add to diary')
+        },
+      },
+    )
   }
 
   const { data: tags } = useQuery(getTripTagsQueryOptions(String(id)))
