@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/utils/apiClient'
 
 export interface User {
-  id: number
+  image: undefined
+  username: string
+  id: string
   name: string
   email: string
   createdAt: string

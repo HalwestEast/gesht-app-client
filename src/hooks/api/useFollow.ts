@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/utils/apiClient'
 
-/**
- * Follow a user
- */
-export function useFollowUser() {
+export function useFollowUser(options?: {
+  onSuccess?: (data: any, id: string) => void
+}) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -14,26 +13,24 @@ export function useFollowUser() {
         body: JSON.stringify({ followUserId }),
       })
     },
-    onSuccess: (_, followUserId) => {
-      // Optimistically update user list cache
+    onSuccess: (data, followUserId) => {
       queryClient.setQueryData<any>(
         ['users', 'discover'],
         (oldData: Array<any>) => {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (!oldData) return oldData
           return oldData.map((user: any) =>
             user.id === followUserId ? { ...user, isFollowing: true } : user,
           )
         },
       )
+      options?.onSuccess?.(data, followUserId)
     },
   })
 }
 
-/**
- * Unfollow a user
- */
-export function useUnfollowUser() {
+export function useUnfollowUser(options?: {
+  onSuccess?: (data: any, id: string) => void
+}) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -43,18 +40,17 @@ export function useUnfollowUser() {
         body: JSON.stringify({ unfollowUserId: String(unfollowUserId) }),
       })
     },
-    onSuccess: (_, unfollowUserId) => {
-      // Optimistically update user list cache
+    onSuccess: (data, unfollowUserId) => {
       queryClient.setQueryData<any>(
         ['users', 'discover'],
         (oldData: Array<any>) => {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (!oldData) return oldData
           return oldData.map((user: any) =>
             user.id === unfollowUserId ? { ...user, isFollowing: false } : user,
           )
         },
       )
+      options?.onSuccess?.(data, unfollowUserId)
     },
   })
 }

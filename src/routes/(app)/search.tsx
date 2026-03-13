@@ -6,13 +6,13 @@ export const Route = createFileRoute('/(app)/search')({
 })
 
 function RouteComponent() {
-  return <Search />
-}
-
-function Search() {
   return (
-    <p className="text-center text-muted-foreground mt-8">
+    <div>
+      <h1 className="text-2xl font-medium mb-1">Find people</h1>
+      <p className="text-sm text-muted-foreground mb-6">
+        Search by username to follow someone
+      </p>
       <UsersList />
-    </p>
+    </div>
   )
 }

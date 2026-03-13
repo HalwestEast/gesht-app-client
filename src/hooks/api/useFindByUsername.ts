@@ -10,12 +10,10 @@ export interface FoundUser {
   isFollowing: boolean
 }
 
-export interface FindUserResponse {
+interface FindUserResponse {
   success: true
   message: string
-  data: {
-    data: FoundUser
-  }
+  data: { data: FoundUser }
 }
 
 async function findUserByUsername(username: string): Promise<FoundUser> {
@@ -25,8 +23,11 @@ async function findUserByUsername(username: string): Promise<FoundUser> {
   return res.data.data
 }
 
-export function useFindUserByUsername() {
+export function useFindUserByUsername(options?: {
+  onSuccess?: (user: FoundUser) => void
+}) {
   return useMutation({
     mutationFn: findUserByUsername,
+    onSuccess: options?.onSuccess,
   })
 }
