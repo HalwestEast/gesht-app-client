@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { Follow } from './useFollowing'
 import { apiFetch } from '@/utils/apiClient'
 
 export function useFollowUser(options?: {
@@ -8,21 +9,31 @@ export function useFollowUser(options?: {
 
   return useMutation({
     mutationFn: async (followUserId: string) => {
-      return apiFetch('/api/users/follow', {
+      return apiFetch<{ data: Follow }>('/api/users/follow', {
         method: 'POST',
         body: JSON.stringify({ followUserId }),
       })
     },
     onSuccess: (data, followUserId) => {
-      queryClient.setQueryData<any>(
-        ['users', 'discover'],
-        (oldData: Array<any>) => {
-          if (!oldData) return oldData
-          return oldData.map((user: any) =>
-            user.id === followUserId ? { ...user, isFollowing: true } : user,
-          )
-        },
-      )
+      // Update discover list
+      queryClient.setQueryData<any[]>(['users', 'discover'], (oldData) => {
+        if (!oldData) return oldData
+        return oldData.map((user) =>
+          user.id === followUserId ? { ...user, isFollowing: true } : user,
+        )
+      })
+
+      // Add to following list
+      queryClient.setQueryData<Follow[]>(['users', 'following'], (oldData) => {
+        if (!oldData) return oldData
+        const alreadyFollowing = oldData.some(
+          (f) => f.followingUser.id === followUserId,
+        )
+        if (alreadyFollowing) return oldData
+        // Append the new follow record returned by the API
+        return data?.data ? [...oldData, data.data] : oldData
+      })
+
       options?.onSuccess?.(data, followUserId)
     },
   })
@@ -41,15 +52,20 @@ export function useUnfollowUser(options?: {
       })
     },
     onSuccess: (data, unfollowUserId) => {
-      queryClient.setQueryData<any>(
-        ['users', 'discover'],
-        (oldData: Array<any>) => {
-          if (!oldData) return oldData
-          return oldData.map((user: any) =>
-            user.id === unfollowUserId ? { ...user, isFollowing: false } : user,
-          )
-        },
-      )
+      // Update discover list
+      queryClient.setQueryData<any[]>(['users', 'discover'], (oldData) => {
+        if (!oldData) return oldData
+        return oldData.map((user) =>
+          user.id === unfollowUserId ? { ...user, isFollowing: false } : user,
+        )
+      })
+
+      // Remove from following list
+      queryClient.setQueryData<Follow[]>(['users', 'following'], (oldData) => {
+        if (!oldData) return oldData
+        return oldData.filter((f) => f.followingUser.id !== unfollowUserId)
+      })
+
       options?.onSuccess?.(data, unfollowUserId)
     },
   })

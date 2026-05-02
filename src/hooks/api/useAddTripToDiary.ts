@@ -58,7 +58,7 @@ export function useAddTripToDiary() {
     onSuccess: (_data, { tripId }) => {
       // Refetch relevant queries
       queryClient.invalidateQueries({ queryKey: ['trips'] })
-      queryClient.invalidateQueries({ queryKey: ['tripsDiary'] })
+      queryClient.invalidateQueries({ queryKey: ['trips-diary'] })
       queryClient.invalidateQueries({ queryKey: ['trips', tripId] })
     },
   })

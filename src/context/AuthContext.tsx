@@ -110,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextType = {
     session,
-    isLoading: isPending && !data,
+    isLoading: isPending,
     isAuthenticated: !!session?.user,
     login,
     logout,
