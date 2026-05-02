@@ -2,6 +2,7 @@ import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import type { Session } from '@/context/AuthContext.tsx'
 import { Spinner } from '@/components/ui/spinner.tsx'
+import { useAuth } from '@/context/AuthContext.tsx'
 
 type RouterContext = {
   queryClient: QueryClient
@@ -17,9 +18,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootComponent() {
-  const { auth } = Route.useRouteContext()
+  const { isLoading } = useAuth()
 
-  if (auth.isLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <Spinner />
