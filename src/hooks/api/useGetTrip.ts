@@ -47,7 +47,7 @@ export interface TripResponse {
 }
 
 async function fetchTrips(): Promise<Array<Trip>> {
-  const res = await apiFetch<TripsResponse>('/api/trips/')
+  const res = await apiFetch<TripsResponse>('/api/trips')
   return res.data
 }
 
