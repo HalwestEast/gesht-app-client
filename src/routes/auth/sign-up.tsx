@@ -90,14 +90,13 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
         <CardContent>
           <form onSubmit={handleSubmit}>
             <FieldGroup className="gap-5">
-              {/* Name + Username side by side */}
               <div className="grid grid-cols-2 gap-3">
                 <Field>
                   <FieldLabel htmlFor="name">Name</FieldLabel>
                   <Input
                     id="name"
                     type="text"
-                    placeholder="Alex"
+                    placeholder="Hawbash"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
@@ -110,7 +109,7 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                   <Input
                     id="username"
                     type="text"
-                    placeholder="alexk"
+                    placeholder="hawa"
                     value={username}
                     onChange={(e) => setUsername(e.target.value.toLowerCase())}
                     autoComplete="username"
