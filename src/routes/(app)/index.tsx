@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowRight02Icon,
@@ -21,6 +21,11 @@ import { useGetTripsQueryOptions } from '@/hooks/api/useGetTrip'
 import { statusConfig } from '@/config/StatusConfig'
 
 export const Route = createFileRoute('/(app)/')({
+  beforeLoad: ({ context }) => {
+    if (!context.auth.isAuthenticated && !context.auth.isLoading) {
+      throw redirect({ to: '/auth/login' })
+    }
+  },
   component: App,
   pendingComponent: () => <TripsSkeleton />,
 })

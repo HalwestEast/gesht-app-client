@@ -51,7 +51,6 @@ function InnerApp() {
 }
 
 /** Root Render  */
-
 const rootElement = document.getElementById('app')
 
 if (rootElement && !rootElement.innerHTML) {
