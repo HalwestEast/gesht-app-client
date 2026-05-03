@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Container } from '@/components/Container'
 import { useAuth } from '@/context/AuthContext'
+import Logo from '@/components/logo'
 
 export const Route = createFileRoute('/auth/login')({
   component: LoginPage,
@@ -35,16 +36,6 @@ function GoogleIcon() {
     >
       <path d="M564 325.8C564 467.3 467.1 568 324 568C186.8 568 76 457.2 76 320C76 182.8 186.8 72 324 72C390.8 72 447 96.5 490.3 136.9L422.8 201.8C334.5 116.6 170.3 180.6 170.3 320C170.3 406.5 239.4 476.6 324 476.6C422.2 476.6 459 406.2 464.8 369.7L324 369.7L324 284.4L560.1 284.4C562.4 297.1 564 309.3 564 325.8z" />
     </svg>
-  )
-}
-
-/** Small animated dot used in the brand mark */
-function BrandDot() {
-  return (
-    <span
-      className="inline-block size-1.5 rounded-full bg-foreground mb-0.5 ml-0.5 animate-pulse"
-      aria-hidden="true"
-    />
   )
 }
 
@@ -77,13 +68,7 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
       )}
       {...props}
     >
-      {/* logo */}
-      <div className="flex flex-col items-center gap-1 select-none">
-        <p className="text-3xl font-semibold tracking-tight">
-          gesht
-          <BrandDot />
-        </p>
-      </div>
+      <Logo />
 
       <Card className="max-w-sm w-full shadow-sm">
         <CardContent>

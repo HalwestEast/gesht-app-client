@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Container } from '@/components/Container'
 import { useAuth } from '@/context/AuthContext'
+import Logo from '@/components/logo'
 
 export const Route = createFileRoute('/auth/sign-up')({
   component: SignUpPage,
@@ -28,15 +29,6 @@ function SignUpPage() {
     <Container>
       <SignUpForm />
     </Container>
-  )
-}
-
-function BrandDot() {
-  return (
-    <span
-      className="inline-block size-1.5 rounded-full bg-foreground mb-0.5 ml-0.5 animate-pulse"
-      aria-hidden="true"
-    />
   )
 }
 
@@ -71,16 +63,7 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
       )}
       {...props}
     >
-      {/* Brand */}
-      <div className="flex flex-col items-center gap-1 select-none">
-        <p className="text-3xl font-semibold tracking-tight">
-          gesht
-          <BrandDot />
-        </p>
-        <p className="text-xs text-muted-foreground tracking-widest uppercase">
-          Create your account
-        </p>
-      </div>
+      <Logo />
 
       <Card className="max-w-sm w-full shadow-sm">
         <CardHeader className="pb-4 text-center">

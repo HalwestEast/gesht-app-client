@@ -17,6 +17,7 @@ import { FaPlus, FaRegUserCircle, FaUserCircle } from 'react-icons/fa'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Container } from '@/components/Container'
 import { requireAuth } from '@/utils/authUtils.ts'
+import Logo from '@/components/logo'
 
 export const Route = createFileRoute('/(app)')({
   beforeLoad: ({ context, location }) => {
@@ -41,6 +42,9 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen flex flex-col pb-12 lg:pb-8">
+      <header className="sticky top-0 z-10 bg-background px-4 pt-4 pb-2">
+        <Logo />
+      </header>
       <Container>
         <Outlet />
       </Container>
