@@ -1,4 +1,9 @@
-import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import {
+  Link,
+  createFileRoute,
+  redirect,
+  useRouter,
+} from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -31,6 +36,11 @@ import {
 import { ProfileTab01 } from '@/components/ProfileTab'
 
 export const Route = createFileRoute('/(app)/account')({
+  beforeLoad: ({ context }) => {
+    if (!context.auth.isAuthenticated && !context.auth.isLoading) {
+      throw redirect({ to: '/auth/login' })
+    }
+  },
   component: RouteComponent,
 })
 

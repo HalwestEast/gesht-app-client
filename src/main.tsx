@@ -36,19 +36,18 @@ declare module '@tanstack/react-router' {
 }
 
 /** Inner App  */
-
 function InnerApp() {
   const auth = useAuth()
 
-  return (
-    <RouterProvider
-      router={router}
-      context={{
-        queryClient,
-        auth,
-      }}
-    />
-  )
+  if (auth.isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Spinner />
+      </div>
+    )
+  }
+
+  return <RouterProvider router={router} context={{ queryClient, auth }} />
 }
 
 /** Root Render  */

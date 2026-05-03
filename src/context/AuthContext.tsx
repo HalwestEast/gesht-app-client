@@ -4,8 +4,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { authClient, useSession } from '@/lib/auth-client'
 
-/* ---------------- Types ---------------- */
-
 export type User = {
   id: string
   email: string
@@ -22,6 +20,7 @@ type AuthContextType = {
   isLoading: boolean
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: () => Promise<void>
   signUp: (
     email: string,
     name: string,
@@ -31,11 +30,11 @@ type AuthContextType = {
   logout: () => Promise<void>
   refreshSession: () => Promise<void>
 }
-/* ---------------- Context ---------------- */
+/*  Context  */
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
-/* ---------------- Provider ---------------- */
+/*  Provider */
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data, isPending, refetch } = useSession()
@@ -44,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const session = (data as Session | null) ?? null
 
-  /* ---------------- Cross-tab logout sync ---------------- */
+  /* Cross-tab logout sync */
   useEffect(() => {
     const channel = new BroadcastChannel('auth')
 
@@ -57,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => channel.close()
   }, [refetch])
 
-  /* ---------------- Auth Actions ---------------- */
+  /*  Auth Actions  */
 
   const login = async (email: string, password: string) => {
     try {
@@ -100,19 +99,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     channel.close()
 
     queryClient.clear()
+    await refetch()
   }
 
   const refreshSession = async () => {
     await refetch()
   }
 
-  /* ---------------- Context Value ---------------- */
+  const loginWithGoogle = async () => {
+    try {
+      await authClient.signOut()
+      await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: window.location.origin + '/',
+      })
+    } catch (err: any) {
+      toast.error(err.message || 'Google sign in failed')
+      throw err
+    }
+  }
+
+  /* Context Value  */
 
   const value: AuthContextType = {
     session,
     isLoading: isPending,
     isAuthenticated: !!session?.user,
     login,
+    loginWithGoogle,
     logout,
     signUp,
     refreshSession,
@@ -120,8 +134,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
-/* ---------------- Hook ---------------- */
 
 export function useAuth() {
   const context = use(AuthContext)
