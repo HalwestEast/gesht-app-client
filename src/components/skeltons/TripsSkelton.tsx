@@ -13,12 +13,12 @@ export default function TripsSkeleton() {
       </div>
 
       {/* Same layout as the real trip list in routes/(app)/index.tsx */}
-      <div className="space-y-8 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
-        <div className="grid gap-3 md:contents">
+      <div className="space-y-8 md:grid md:grid-cols-2 md:gap-5 md:space-y-0">
+        <div className="grid gap-5 md:contents">
           <TripCardSkeleton wide />
         </div>
 
-        <div className="grid gap-3 md:contents">
+        <div className="grid gap-5 md:contents">
           <TripCardSkeleton />
           <TripCardSkeleton narrow />
         </div>
@@ -34,36 +34,36 @@ function TripCardSkeleton({
   wide?: boolean
   narrow?: boolean
 }) {
+  // Same shape as components/TripCard.tsx: cover, title block, ticket stub
   return (
-    <div className="w-full rounded-2xl border border-border bg-background p-5">
-      <div className="flex justify-between items-start gap-4">
-        <div className="min-w-0 space-y-1.5 flex-1">
-          <Skeleton
-            className={`h-5 ${wide ? 'w-2/3' : narrow ? 'w-1/3' : 'w-1/2'}`}
-          />
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="h-3 w-3 rounded-full" />
-            <Skeleton className="h-3.5 w-24" />
-          </div>
+    <div className="flex w-full flex-col overflow-hidden rounded-3xl border-2 border-zinc-200 bg-background">
+      {/* Cover: sticker + countdown */}
+      <div className="flex h-36 flex-col justify-between bg-muted/60 p-4">
+        <Skeleton className="h-5 w-20 rounded-full bg-zinc-200" />
+        <div className="space-y-1.5">
+          <Skeleton className="h-9 w-14 bg-zinc-200" />
+          <Skeleton className="h-3 w-20 bg-zinc-200" />
         </div>
-        <Skeleton className="h-6 w-16 rounded-md shrink-0" />
       </div>
 
-      <Skeleton className="mt-3 h-3.5 w-3/4" />
+      {/* Title, place, description */}
+      <div className="space-y-2 border-t-2 border-zinc-200 p-5">
+        <Skeleton
+          className={`h-6 ${wide ? 'w-2/3' : narrow ? 'w-1/3' : 'w-1/2'}`}
+        />
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-3.5 w-3/4" />
+      </div>
 
-      <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-border">
-        <div className="flex items-center gap-1.5">
-          <Skeleton className="h-3 w-3 rounded-full" />
-          <Skeleton className="h-3.5 w-20" />
-          <Skeleton className="h-3 w-3 rounded-full" />
-          <Skeleton className="h-3.5 w-20" />
-        </div>
-
+      {/* Ticket stub: dates + avatars */}
+      <div className="mx-5 border-t-2 border-dashed border-zinc-200" />
+      <div className="flex items-center justify-between px-5 py-3.5">
+        <Skeleton className="h-3.5 w-28" />
         <div className="flex -space-x-2">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton
               key={i}
-              className="w-6 h-6 rounded-full border-2 border-background"
+              className="size-7 rounded-full border-2 border-background"
             />
           ))}
         </div>
