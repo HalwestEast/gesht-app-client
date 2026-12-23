@@ -1,13 +1,18 @@
-import { Loader2Icon } from "lucide-react"
+import { Loader2Icon } from 'lucide-react'
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils'
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+/**
+ * A loading spinner drawn in the current text colour, with a thick stroke to
+ * match the bold pop style. It only spins for people who allow motion.
+ */
+function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
   return (
     <Loader2Icon
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      strokeWidth={3}
+      className={cn('size-4 motion-safe:animate-spin', className)}
       {...props}
     />
   )

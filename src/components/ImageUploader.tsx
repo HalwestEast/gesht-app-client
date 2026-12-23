@@ -1,22 +1,22 @@
 'use client'
 
 import { useRef } from 'react'
-import { authClient } from '@/lib/auth-client'
-import { useUploadThing } from '@/utils/uploadthing'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Loader2, Camera } from 'lucide-react'
+import { Camera, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { authClient } from '@/lib/auth-client'
+import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
+import { useUploadThing } from '@/utils/uploadthing'
+import getInitials from '@/utils/getInitials'
+import { Pattern } from '@/components/pop/Pattern'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2)
-}
-
+/*
+ * The profile photo picker at the top of "Edit profile": a pale pink panel
+ * (the account page's colour) with the photo on one side and the buttons on
+ * the other. Clicking the photo itself also opens the file picker.
+ */
 export function ProfilePictureUpload() {
   const { data: session } = authClient.useSession()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -45,34 +45,53 @@ export function ProfilePictureUpload() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      {/* Avatar with overlay trigger */}
-      <div className="relative group">
-        <Avatar className="size-20 ring-2 ring-border">
+    <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border-2 border-ink bg-pink-50 p-4">
+      <Pattern name="confetti" className="text-ink/[0.07]" />
+
+      <div className="relative shrink-0">
+        <Avatar className="size-16 border-2 border-ink">
           <AvatarImage src={image} alt={name} />
-          <AvatarFallback className="text-lg font-semibold bg-stone-700 text-stone-100">
+          <AvatarFallback
+            className={cn(
+              'text-lg font-black text-ink',
+              pickPalette(session?.user.id ?? name).soft,
+            )}
+          >
             {getInitials(name)}
           </AvatarFallback>
         </Avatar>
 
-        {/* Click-to-upload overlay */}
+        {/* The whole photo is a button. A dark layer with a camera shows on
+            hover, on keyboard focus and while uploading. */}
         <button
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className={cn(
-            'absolute inset-0 rounded-full flex items-center justify-center',
-            'bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity',
-            'disabled:cursor-not-allowed',
-          )}
+          className="group/photo absolute inset-0 rounded-full outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 disabled:cursor-not-allowed"
           aria-label="Change profile photo"
         >
-          {isUploading ? (
-            <Loader2 className="size-4 text-white animate-spin" />
-          ) : (
-            <Camera className="size-4 text-white" />
-          )}
+          <span
+            className={cn(
+              'flex size-full items-center justify-center rounded-full bg-ink/60 opacity-0 transition-opacity',
+              'group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100',
+              isUploading && 'opacity-100',
+            )}
+          >
+            {isUploading ? (
+              <Loader2 className="size-5 text-white motion-safe:animate-spin" />
+            ) : (
+              <Camera className="size-5 text-white" />
+            )}
+          </span>
         </button>
+
+        {/* Small camera sticker, so touch users can see the photo can change */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -end-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-ink bg-yellow-300"
+        >
+          <Camera className="size-3 text-ink" strokeWidth={2.5} />
+        </span>
 
         <input
           ref={fileInputRef}
@@ -88,32 +107,35 @@ export function ProfilePictureUpload() {
         />
       </div>
 
-      {/* Text actions */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          disabled={isUploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="text-xs font-medium text-foreground underline-offset-2 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isUploading
-            ? 'Uploading…'
-            : hasImage
-              ? 'Change photo'
-              : 'Upload photo'}
-        </button>
-        {hasImage && !isUploading && (
-          <>
-            <span className="text-muted-foreground text-xs">·</span>
-            <button
+      <div className="relative min-w-0">
+        <p className="text-[11px] font-extrabold tracking-widest text-ink/70 uppercase">
+          Profile photo
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {isUploading
+              ? 'Uploading…'
+              : hasImage
+                ? 'Change photo'
+                : 'Upload photo'}
+          </Button>
+          {hasImage && !isUploading && (
+            <Button
               type="button"
+              variant="ghost"
+              className="h-10 text-rose-700 hover:bg-rose-100"
               onClick={handleRemove}
-              className="text-xs font-medium text-destructive underline-offset-2 hover:underline"
             >
               Remove
-            </button>
-          </>
-        )}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )

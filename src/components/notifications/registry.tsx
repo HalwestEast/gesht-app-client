@@ -1,8 +1,21 @@
 // components/notifications/registry.tsx
-import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa'
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
+import {
+  LuBell,
+  LuCheck,
+  LuCircleCheck,
+  LuCircleX,
+  LuPlaneLanding,
+  LuPlaneTakeoff,
+  LuTicket,
+  LuUserPlus,
+  LuUserX,
+  LuX,
+} from 'react-icons/lu'
+import type { ReactNode } from 'react'
+import type { IconType } from 'react-icons'
 import type {
   ActorSummary,
+  Notification,
   NotificationRenderer,
   NotificationRendererProps,
   TripInviteNotification,
@@ -11,43 +24,127 @@ import type {
   TripMemberRemovedNotification,
   UserFollowNotification,
 } from '@/types/notifications.types'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from '@/components/ui/item'
-import getInitials from '@/utils/getInitials'
+import { Sticker } from '@/components/pop/Sticker'
+import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
+import getInitials from '@/utils/getInitials'
+
+// ---------------------------------------------------------------------------
+// Small building blocks shared by every notification row
+// ---------------------------------------------------------------------------
+
+/** The icon and colour of the round badge that shows what kind of row it is */
+const TYPE_BADGES: Record<string, { icon: IconType; color: string }> = {
+  user_follow: { icon: LuUserPlus, color: 'bg-sky-300' },
+  trip_invite: { icon: LuTicket, color: 'bg-yellow-300' },
+  trip_member_joined: { icon: LuPlaneLanding, color: 'bg-lime-300' },
+  trip_member_left: { icon: LuPlaneTakeoff, color: 'bg-pink-300' },
+  trip_member_removed: { icon: LuUserX, color: 'bg-rose-300' },
+}
+
+/** For notification types this file doesn't know about yet */
+const FALLBACK_BADGE = { icon: LuBell, color: 'bg-white' }
+
+function TypeBadge({ type }: { type: string }) {
+  const { icon: Icon, color } = TYPE_BADGES[type] ?? FALLBACK_BADGE
+
+  return (
+    // `relative` keeps the badge on top of the avatar that overlaps it
+    <span
+      className={cn(
+        'relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink text-ink',
+        color,
+      )}
+    >
+      <Icon aria-hidden="true" className="size-[18px]" strokeWidth={2.5} />
+    </span>
+  )
+}
 
 function ActorAvatar({ actor }: { actor: ActorSummary }) {
   return (
-    <Avatar className="size-8">
+    // -ms-2 tucks the avatar under the type badge, like stacked stickers
+    <Avatar className="-ms-2 size-10 border-2 border-ink">
       <AvatarImage src={actor.image ?? undefined} alt={actor.name ?? ''} />
-      <AvatarFallback>{getInitials(actor.name)}</AvatarFallback>
+      {/* No photo: initials on a colour picked from the user id, so the same
+          person always gets the same colour across the app */}
+      <AvatarFallback
+        className={cn('text-xs font-bold text-ink', pickPalette(actor.id).soft)}
+      >
+        {getInitials(actor.name)}
+      </AvatarFallback>
     </Avatar>
   )
 }
 
+/** The sentence that says what happened */
+function Message({ children }: { children: ReactNode }) {
+  return <p className="text-sm leading-snug text-ink/80">{children}</p>
+}
+
+/**
+ * A name or trip title inside the sentence. dir="auto" lets Arabic or
+ * Kurdish text read right-to-left without scrambling the English around it.
+ */
+function Highlight({ children }: { children: ReactNode }) {
+  return (
+    <span dir="auto" className="font-extrabold text-ink">
+      {children}
+    </span>
+  )
+}
+
 // ---------------------------------------------------------------------------
-// Shared wrapper — handles the unread highlight so renderers don't repeat it
+// Shared wrapper: the row card, unread highlight and time, so renderers
+// don't repeat them
 // ---------------------------------------------------------------------------
 
 function NotificationItem({
-  isRead,
-  actor,
+  notification,
   children,
+  footer,
 }: {
-  isRead: boolean
-  actor: ActorSummary
-  children: React.ReactNode
+  notification: Notification
+  /** What happened (a <Message>, plus any extra details) */
+  children: ReactNode
+  /** Shown under the time, e.g. the invite buttons */
+  footer?: ReactNode
 }) {
+  const { type, actor, isRead, createdAt } = notification
+
   return (
-    <Item className={cn('items-start', !isRead ? 'bg-accent/50' : '')}>
-      <ActorAvatar actor={actor} />
-      <ItemContent>{children}</ItemContent>
-    </Item>
+    <div
+      className={cn(
+        'relative flex items-start gap-3 rounded-2xl border-2 border-ink p-3 shadow-pop-sm sm:gap-4 sm:p-4',
+        // Unread rows get a pale violet tint (from the page's grape colours)
+        isRead ? 'bg-white' : 'bg-violet-50',
+      )}
+    >
+      {!isRead && (
+        // Stuck over the top edge of the card, like a real sticker
+        <Sticker tone="violet" tilt="right" className="absolute -top-3 end-4">
+          New
+        </Sticker>
+      )}
+
+      <div className="flex shrink-0">
+        <TypeBadge type={type} />
+        <ActorAvatar actor={actor} />
+      </div>
+
+      <div className="min-w-0 flex-1 sm:pt-0.5">
+        {children}
+        <time
+          dateTime={createdAt}
+          className="mt-1 block text-xs font-semibold text-ink/60"
+        >
+          {new Date(createdAt).toLocaleDateString()}
+        </time>
+        {footer}
+      </div>
+    </div>
   )
 }
 
@@ -61,54 +158,74 @@ const TripInviteRenderer: NotificationRenderer = ({
   onReject,
   isPending,
 }) => {
-  const { actor, entity, entityId, isRead } =
-    notification as TripInviteNotification
+  const { actor, entity, entityId } = notification as TripInviteNotification
   if (!entity) return null
 
   const status = entity.status ?? 'pending'
 
   return (
-    <NotificationItem actor={actor} isRead={isRead}>
-      <ItemTitle>
-        {actor.name || 'Someone'} invited you to{' '}
-        <span className="font-semibold">{entity.trip.title}</span>
-      </ItemTitle>
+    <NotificationItem
+      notification={notification}
+      footer={
+        <div className="mt-3">
+          {status === 'pending' && (
+            // Buttons share the row on phones (bigger tap targets)
+            <div className="flex gap-2">
+              <Button
+                className="h-10 flex-1 sm:flex-none"
+                onClick={() => onAccept?.(entityId)}
+                disabled={isPending}
+              >
+                <LuCheck aria-hidden="true" strokeWidth={3} />
+                Accept
+              </Button>
+              <Button
+                variant="outline"
+                className="h-10 flex-1 sm:flex-none"
+                onClick={() => onReject?.(entityId)}
+                disabled={isPending}
+              >
+                <LuX aria-hidden="true" strokeWidth={3} />
+                Decline
+              </Button>
+            </div>
+          )}
+
+          {status === 'accepted' && (
+            <Sticker tone="lime">
+              <LuCircleCheck
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={2.5}
+              />
+              Invite Accepted
+            </Sticker>
+          )}
+
+          {status === 'rejected' && (
+            <Sticker>
+              <LuCircleX
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={2.5}
+              />
+              Invite Declined
+            </Sticker>
+          )}
+        </div>
+      }
+    >
+      <Message>
+        <Highlight>{actor.name || 'Someone'}</Highlight> invited you to{' '}
+        <Highlight>{entity.trip.title}</Highlight>
+      </Message>
 
       {entity.trip.destination && (
-        <ItemDescription>
-          Destination: {entity.trip.destination}
-        </ItemDescription>
-      )}
-
-      {status === 'pending' && (
-        <div className="flex gap-2 mt-2">
-          <Button
-            size="sm"
-            onClick={() => onAccept?.(entityId)}
-            disabled={isPending}
-          >
-            Accept
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onReject?.(entityId)}
-            disabled={isPending}
-          >
-            Decline
-          </Button>
-        </div>
-      )}
-
-      {status === 'accepted' && (
-        <p className="text-sm text-green-600 font-semibold mt-2 flex gap-1 items-center">
-          <FaRegCheckCircle /> Invite Accepted
-        </p>
-      )}
-
-      {status === 'rejected' && (
-        <p className="text-sm text-red-600 font-semibold mt-2 flex gap-1 items-center">
-          <FaRegTimesCircle /> Invite Declined
+        <p className="mt-1 text-sm text-ink/70">
+          Destination:{' '}
+          <span dir="auto" className="font-semibold">
+            {entity.trip.destination}
+          </span>
         </p>
       )}
     </NotificationItem>
@@ -116,86 +233,63 @@ const TripInviteRenderer: NotificationRenderer = ({
 }
 
 const UserFollowRenderer: NotificationRenderer = ({ notification }) => {
-  const { actor, createdAt, isRead } = notification as UserFollowNotification
+  const { actor } = notification as UserFollowNotification
   return (
-    <NotificationItem actor={actor} isRead={isRead}>
-      <ItemTitle>
-        <div>
-          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
-          started following you
-        </div>
-      </ItemTitle>
-      <ItemDescription>
-        {new Date(createdAt).toLocaleDateString()}
-      </ItemDescription>
+    <NotificationItem notification={notification}>
+      <Message>
+        <Highlight>{actor.name || 'Someone'}</Highlight> started following you
+      </Message>
     </NotificationItem>
   )
 }
 
 const TripMemberRemovedRenderer: NotificationRenderer = ({ notification }) => {
-  const { actor, entity, createdAt, isRead } =
-    notification as TripMemberRemovedNotification
+  const { actor, entity } = notification as TripMemberRemovedNotification
   return (
-    <NotificationItem actor={actor} isRead={isRead}>
-      <ItemTitle>
-        <span>
-          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
-          removed you from{' '}
-          <span className="font-semibold">{entity?.title ?? 'a trip'}</span>
-        </span>
-      </ItemTitle>
-      <ItemDescription>
-        {new Date(createdAt).toLocaleDateString()}
-      </ItemDescription>
+    <NotificationItem notification={notification}>
+      <Message>
+        <Highlight>{actor.name || 'Someone'}</Highlight> removed you from{' '}
+        <Highlight>{entity?.title ?? 'a trip'}</Highlight>
+      </Message>
     </NotificationItem>
   )
 }
 
 const TripMemberJoinedRenderer: NotificationRenderer = ({ notification }) => {
-  const { actor, entity, createdAt, isRead } =
-    notification as TripMemberJoinedNotification
+  const { actor, entity } = notification as TripMemberJoinedNotification
   return (
-    <NotificationItem actor={actor} isRead={isRead}>
-      <ItemTitle>
-        <span>
-          <span className="font-semibold">{actor.name || 'Someone'}</span>{' '}
-          joined{' '}
-          <span className="font-semibold">{entity?.title ?? 'your trip'}</span>
-        </span>
-      </ItemTitle>
-      <ItemDescription>
-        {new Date(createdAt).toLocaleDateString()}
-      </ItemDescription>
+    <NotificationItem notification={notification}>
+      <Message>
+        <Highlight>{actor.name || 'Someone'}</Highlight> joined{' '}
+        <Highlight>{entity?.title ?? 'your trip'}</Highlight>
+      </Message>
     </NotificationItem>
   )
 }
 
 const TripMemberLeftRenderer: NotificationRenderer = ({ notification }) => {
-  const { actor, entity, createdAt, isRead } =
-    notification as TripMemberLeftNotification
+  const { actor, entity } = notification as TripMemberLeftNotification
   return (
-    <NotificationItem actor={actor} isRead={isRead}>
-      <ItemTitle>
-        <span>
-          <span className="font-semibold">{actor.name || 'Someone'}</span> left{' '}
-          <span className="font-semibold">{entity?.title ?? 'your trip'}</span>
-        </span>
-      </ItemTitle>
-      <ItemDescription>
-        {new Date(createdAt).toLocaleDateString()}
-      </ItemDescription>
+    <NotificationItem notification={notification}>
+      <Message>
+        <Highlight>{actor.name || 'Someone'}</Highlight> left{' '}
+        <Highlight>{entity?.title ?? 'your trip'}</Highlight>
+      </Message>
     </NotificationItem>
   )
 }
 
 const FallbackRenderer: NotificationRenderer = ({ notification }) => (
-  <NotificationItem actor={notification.actor} isRead={notification.isRead}>
-    <ItemTitle>New notification</ItemTitle>
+  <NotificationItem notification={notification}>
+    <Message>
+      <Highlight>New notification</Highlight>
+    </Message>
   </NotificationItem>
 )
 
 // ---------------------------------------------------------------------------
 // Registry — the only place you touch when adding a new notification type
+// (and TYPE_BADGES above, for its icon and colour)
 // ---------------------------------------------------------------------------
 
 export const notificationRegistry: Record<string, NotificationRenderer> = {
@@ -208,7 +302,7 @@ export const notificationRegistry: Record<string, NotificationRenderer> = {
 
 export function renderNotification(
   props: NotificationRendererProps,
-): React.ReactNode {
+): ReactNode {
   const renderer =
     notificationRegistry[props.notification.type] ?? FallbackRenderer
   return renderer(props)

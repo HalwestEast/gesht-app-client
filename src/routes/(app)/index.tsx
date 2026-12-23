@@ -1,12 +1,18 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { MapsGlobal01Icon } from '@hugeicons/core-free-icons'
+import { MapsGlobal01Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import TripsSkeleton from '@/components/skeltons/TripsSkelton'
 import { TripCard } from '@/components/TripCard'
+import { Pattern } from '@/components/pop/Pattern'
+import { Sticker } from '@/components/pop/Sticker'
+import { TripsHero } from '@/components/trips/TripsHero'
+import { Button } from '@/components/ui/button'
 import { useGetTripsQueryOptions } from '@/hooks/api/useGetTrip'
 import { statusConfig } from '@/config/StatusConfig'
+import { getPalette } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/(app)/')({
   beforeLoad: ({ context }) => {
@@ -21,6 +27,24 @@ export const Route = createFileRoute('/(app)/')({
 const statusOrder = ['ongoing', 'planning', 'completed']
 const filterOptions = ['All', 'Ongoing', 'Planning', 'Completed']
 
+/** Words for the count stickers in the header: "2 ongoing", "1 done" */
+const countLabels: Record<string, string> = {
+  ongoing: 'ongoing',
+  planning: 'planning',
+  completed: 'done',
+}
+
+/**
+ * Colours for each filter: the chip's fill while it is selected, and the
+ * pale panel shown when that filter has no trips.
+ */
+const filterColors: Record<string, { chip: string; tint: string }> = {
+  All: { chip: 'bg-yellow-300', tint: 'bg-yellow-50' },
+  Ongoing: { chip: 'bg-emerald-200', tint: 'bg-emerald-50' },
+  Planning: { chip: 'bg-amber-200', tint: 'bg-amber-50' },
+  Completed: { chip: 'bg-violet-200', tint: 'bg-violet-50' },
+}
+
 function App() {
   const {
     data: trips,
@@ -29,25 +53,25 @@ function App() {
   } = useSuspenseQuery(useGetTripsQueryOptions())
   const [activeFilter, setActiveFilter] = useState('All')
 
-  if (isError) return <p>Error: {error.message}</p>
+  if (isError) {
+    return (
+      <div className="space-y-5">
+        <TripsHero />
+        <p
+          role="alert"
+          className="rounded-2xl border-2 border-ink bg-rose-100 p-4 text-sm font-bold text-rose-950 shadow-pop-sm"
+        >
+          Error: {error.message}
+        </p>
+      </div>
+    )
+  }
 
   if (trips.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
-        <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-zinc-100">
-          <HugeiconsIcon
-            icon={MapsGlobal01Icon}
-            size={24}
-            strokeWidth={1.5}
-            className="text-zinc-400"
-          />
-        </div>
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-zinc-800">No trips yet</p>
-          <p className="text-xs text-zinc-400 max-w-[200px]">
-            Your next adventure is one click away. Start planning!
-          </p>
-        </div>
+      <div className="space-y-5">
+        <TripsHero />
+        <NoTrips />
       </div>
     )
   }
@@ -70,30 +94,63 @@ function App() {
   // Cards in display order, so each one knows when to pop in
   const visibleTrips = Object.values(grouped).flat()
 
+  // How many trips have each status, for the stickers in the header
+  const counts = statusOrder
+    .map((status) => ({
+      status,
+      count: trips.filter((t) => t.status === status).length,
+    }))
+    .filter(({ count }) => count > 0)
+
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-1.5 flex-wrap">
+      <TripsHero>
+        {counts.length > 0 && (
+          // A row on phones, a little stack on the right from sm up
+          <ul
+            aria-label="Trip counts"
+            className="flex flex-wrap gap-2 sm:flex-col sm:items-end"
+          >
+            {counts.map(({ status, count }, i) => (
+              <li key={status}>
+                <Sticker tilt={i % 2 === 0 ? 'right' : 'left'}>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-2 rounded-full',
+                      statusConfig[status].dot,
+                    )}
+                  />
+                  {count} {countLabels[status]}
+                </Sticker>
+              </li>
+            ))}
+          </ul>
+        )}
+      </TripsHero>
+
+      <div
+        role="group"
+        aria-label="Filter trips by status"
+        className="flex flex-wrap items-center gap-2"
+      >
         {filterOptions.map((filter) => {
           const isActive = activeFilter === filter
-          const statusKey = filter.toLowerCase()
-          const c = statusConfig[statusKey]
-
-          const activeClasses =
-            filter === 'All'
-              ? 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
-              : c
-                ? `${c.cardBorder} ${c.cardBg} ${c.badgeText}`
-                : 'border-zinc-300 bg-zinc-200/80 text-zinc-800'
 
           return (
             <button
               key={filter}
+              type="button"
+              aria-pressed={isActive}
               onClick={() => setActiveFilter(filter)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors border ${
+              className={cn(
+                // Sticker-style pill, at least 40px tall on phones so it's easy to tap
+                'min-h-10 rounded-full border-2 border-ink px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-ink uppercase md:min-h-0',
+                'transition-[background-color,box-shadow] outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
                 isActive
-                  ? activeClasses
-                  : 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'
-              }`}
+                  ? cn(filterColors[filter].chip, 'shadow-pop-sm')
+                  : 'bg-white hover:bg-yellow-100',
+              )}
             >
               {filter}
             </button>
@@ -121,12 +178,80 @@ function App() {
         })}
 
         {filteredTrips.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center md:col-span-2">
-            <p className="text-sm font-medium text-zinc-400">
-              No {activeFilter.toLowerCase()} trips
-            </p>
-          </div>
+          <NoMatchingTrips filter={activeFilter} />
         )}
+      </div>
+    </div>
+  )
+}
+
+/** Shown when the user has no trips at all. */
+function NoTrips() {
+  return (
+    <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+      {/* Mango and waves: the colours of the "Plan your trip" page it leads to */}
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-2xl px-6 py-12 text-center',
+          getPalette('mango').tint,
+        )}
+      >
+        <Pattern name="waves" className="text-ink/[0.06]" />
+        <div className="relative flex flex-col items-center">
+          <div className="flex size-14 -rotate-3 items-center justify-center rounded-2xl border-2 border-ink bg-amber-300 shadow-pop-sm">
+            <HugeiconsIcon
+              icon={MapsGlobal01Icon}
+              size={28}
+              strokeWidth={2}
+              className="text-ink"
+            />
+          </div>
+          <h2 className="mt-5 text-2xl font-black tracking-tight text-ink">
+            No trips yet
+          </h2>
+          <p className="mt-1.5 max-w-xs text-sm text-ink/70">
+            Your next adventure is one click away. Start planning!
+          </p>
+          <Button asChild size="lg" className="mt-6">
+            <Link to="/create-trip">
+              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2.5} />
+              Plan a trip
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Shown when the chosen filter has no trips, e.g. "No completed trips". */
+function NoMatchingTrips({ filter }: { filter: string }) {
+  return (
+    // Spans both columns of the desktop grid
+    <div className="rounded-2xl border-2 border-ink bg-white p-3 shadow-pop-sm md:col-span-2">
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-xl px-4 py-8 text-center',
+          filterColors[filter].tint,
+        )}
+      >
+        <Pattern name="dots" className="text-ink/[0.07]" />
+        <div className="relative flex flex-col items-center">
+          <div className="flex size-10 rotate-3 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-pop-sm">
+            <HugeiconsIcon
+              icon={MapsGlobal01Icon}
+              size={20}
+              strokeWidth={2}
+              className="text-ink"
+            />
+          </div>
+          <p className="mt-3 text-base font-black tracking-tight text-ink">
+            No {filter.toLowerCase()} trips
+          </p>
+          <p className="mt-0.5 text-sm text-ink/70">
+            Try another filter to see the rest of your trips.
+          </p>
+        </div>
       </div>
     </div>
   )

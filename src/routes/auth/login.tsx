@@ -2,17 +2,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field'
+import { Card } from '@/components/ui/card'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Container } from '@/components/Container'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { GoogleIcon } from '@/components/auth/GoogleIcon'
+import { OrDivider } from '@/components/auth/OrDivider'
 import { useAuth } from '@/context/AuthContext'
-import Logo from '@/components/logo'
 
 export const Route = createFileRoute('/auth/login')({
   component: LoginPage,
@@ -20,22 +16,14 @@ export const Route = createFileRoute('/auth/login')({
 
 function LoginPage() {
   return (
-    <Container size="narrow">
-      <LoginForm />
-    </Container>
-  )
-}
-
-function GoogleIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 640 640"
-      className="size-4 shrink-0"
-      aria-hidden="true"
+    <AuthLayout
+      palette="citrus"
+      pattern="bubbles"
+      tagline="Plan trips with your people."
+      description="Dates, plans, photos and memories, shared with everyone on the trip."
     >
-      <path d="M564 325.8C564 467.3 467.1 568 324 568C186.8 568 76 457.2 76 320C76 182.8 186.8 72 324 72C390.8 72 447 96.5 490.3 136.9L422.8 201.8C334.5 116.6 170.3 180.6 170.3 320C170.3 406.5 239.4 476.6 324 476.6C422.2 476.6 459 406.2 464.8 369.7L324 369.7L324 284.4L560.1 284.4C562.4 297.1 564 309.3 564 325.8z" />
-    </svg>
+      <LoginForm />
+    </AuthLayout>
   )
 }
 
@@ -61,94 +49,91 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
   }
 
   return (
-    <div
-      className={cn(
-        'flex flex-col justify-center items-center gap-8 min-h-[80vh]',
-        className,
-      )}
+    <Card
+      className={cn('w-full gap-6 p-6 text-ink sm:p-8', className)}
       {...props}
     >
-      <Logo />
+      <div>
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+          Welcome back
+        </h1>
+        <p className="mt-1 text-sm font-semibold text-ink/70">
+          Pick up where you left off.
+        </p>
+      </div>
 
-      <Card className="max-w-sm w-full shadow-sm">
-        <CardContent>
-          <form onSubmit={handleSubmit}>
-            <FieldGroup className="gap-5">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full gap-2"
-                onClick={loginWithGoogle}
+      <form onSubmit={handleSubmit}>
+        <FieldGroup className="gap-5">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full gap-2"
+            onClick={loginWithGoogle}
+          >
+            <GoogleIcon />
+            Continue with Google
+          </Button>
+
+          <OrDivider />
+
+          {/* Email / password */}
+          <Field className="gap-2">
+            <FieldLabel htmlFor="email" className="font-bold">
+              Email
+            </FieldLabel>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              className="h-11"
+            />
+          </Field>
+
+          <Field className="gap-2">
+            <div className="flex items-center justify-between">
+              <FieldLabel htmlFor="password" className="font-bold">
+                Password
+              </FieldLabel>
+              <a
+                href="/auth/forgot-password"
+                className="text-xs font-bold text-ink/70 underline-offset-4 transition-colors hover:text-ink hover:underline"
+                tabIndex={-1}
               >
-                <GoogleIcon />
-                Continue with Google
-              </Button>
+                Forgot password?
+              </a>
+            </div>
+            <Input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className="h-11"
+            />
+          </Field>
 
-              {/* Divider */}
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center">
-                  <span className="bg-card px-3 text-xs text-muted-foreground">
-                    or
-                  </span>
-                </div>
-              </div>
+          <Button type="submit" className="h-11 w-full" disabled={isLoading}>
+            {isLoading ? 'Signing in…' : 'Sign in'}
+          </Button>
+        </FieldGroup>
+      </form>
 
-              {/* Email / password */}
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  required
-                />
-              </Field>
-
-              <Field>
-                <div className="flex items-center justify-between">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="/auth/forgot-password"
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    tabIndex={-1}
-                  >
-                    Forgot password?
-                  </a>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-              </Field>
-
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Signing in…' : 'Sign in'}
-              </Button>
-
-              <FieldDescription className="text-center text-xs">
-                Don&apos;t have an account?{' '}
-                <a
-                  href="/auth/sign-up"
-                  className="font-medium text-foreground underline underline-offset-4 hover:opacity-70 transition-opacity"
-                >
-                  Sign up
-                </a>
-              </FieldDescription>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+      {/* Ticket stub, like the bottom of the trip cards */}
+      <p className="-mb-2 border-t-2 border-dashed border-ink/20 pt-2 text-center text-sm font-semibold text-ink/70">
+        Don&apos;t have an account?{' '}
+        <a
+          href="/auth/sign-up"
+          className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 outline-none hover:decoration-amber-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"
+        >
+          Sign up
+        </a>
+      </p>
+    </Card>
   )
 }

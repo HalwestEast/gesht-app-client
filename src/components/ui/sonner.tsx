@@ -25,11 +25,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
       style={
         {
           "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--normal-text": "var(--color-ink)",
+          "--normal-border": "var(--color-ink)",
+          "--border-radius": "1rem",
         } as React.CSSProperties
       }
+      // Pop-style toasts: ink outline + hard sticker shadow (! beats sonner's own styles)
+      toastOptions={{
+        classNames: { toast: "border-2! shadow-pop! font-semibold!" },
+      }}
       {...props}
     />
   )

@@ -36,7 +36,7 @@ const itemVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
-        outline: 'border-border',
+        outline: 'border-2 border-ink bg-white shadow-pop-sm',
         muted: 'bg-muted/50',
       },
       size: {

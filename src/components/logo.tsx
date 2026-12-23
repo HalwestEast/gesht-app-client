@@ -1,10 +1,13 @@
 import { cn } from '@/lib/utils'
 
-/** Small animated dot used in the brand mark */
+/**
+ * The orange "sticker" dot at the end of the wordmark. Its size is in `em`,
+ * so it grows and shrinks with the logo's text size.
+ */
 function BrandDot() {
   return (
     <span
-      className="inline-block size-1.5 rounded-full bg-foreground mb-0.5 ml-0.5 animate-pulse"
+      className="ms-[0.06em] inline-block size-[0.4em] rounded-full border-2 border-ink bg-orange-400"
       aria-hidden="true"
     />
   )
@@ -13,11 +16,14 @@ function BrandDot() {
 /** `className` lets a caller change the text size, e.g. `text-2xl` in the desktop nav. */
 export default function Logo({ className }: { className?: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 select-none">
-      <p className={cn('text-3xl font-semibold tracking-tight', className)}>
-        gesht
-        <BrandDot />
-      </p>
-    </div>
+    <p
+      className={cn(
+        'text-3xl font-black tracking-tighter text-ink select-none',
+        className,
+      )}
+    >
+      gesht
+      <BrandDot />
+    </p>
   )
 }

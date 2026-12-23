@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react'
+import type { PaletteName } from '@/lib/palettes'
+import type { PatternName } from '@/lib/patterns'
+import { Pattern } from '@/components/pop/Pattern'
+import { Sticker } from '@/components/pop/Sticker'
+import { getPalette } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
+
+/**
+ * The colourful header at the top of a page: a bright gradient with a pattern,
+ * an optional sticker above the title, a description, and an optional slot
+ * on the right (or below, on phones) for actions or stats.
+ *
+ *   <PageHero palette="lagoon" pattern="waves" eyebrow="People"
+ *     title="Find people" description="Search by name or username" />
+ */
+export function PageHero({
+  palette = 'lagoon',
+  pattern = 'dots',
+  eyebrow,
+  title,
+  description,
+  children,
+  className,
+}: {
+  palette?: PaletteName
+  pattern?: PatternName
+  eyebrow?: ReactNode
+  title: ReactNode
+  description?: ReactNode
+  /** Actions or stats shown next to the title */
+  children?: ReactNode
+  className?: string
+}) {
+  return (
+    <section
+      className={cn(
+        'relative overflow-hidden rounded-3xl border-2 border-ink bg-linear-to-br shadow-pop',
+        getPalette(palette).cover,
+        className,
+      )}
+    >
+      <Pattern name={pattern} className="text-ink/15" />
+      <div className="relative flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+        <div className="min-w-0">
+          {eyebrow && <Sticker>{eyebrow}</Sticker>}
+          <h1
+            dir="auto"
+            className={cn(
+              'text-3xl font-black tracking-tight text-ink sm:text-4xl',
+              eyebrow && 'mt-3',
+            )}
+          >
+            {title}
+          </h1>
+          {description && (
+            <p className="mt-1.5 max-w-xl text-sm font-semibold text-ink/70 sm:text-base">
+              {description}
+            </p>
+          )}
+        </div>
+        {children && <div className="shrink-0">{children}</div>}
+      </div>
+    </section>
+  )
+}

@@ -13,9 +13,10 @@ export const Route = createFileRoute('/(app)')({
 
 function AppLayout() {
   return (
-    // On mobile, pad the bottom by the tab bar's height (h-14 = 3.5rem plus the
+    // Warm "paper" background with a faint dot grid. On mobile, pad the bottom
+    // by the tab bar's height (h-14 = 3.5rem, plus its 2px top border and the
     // iPhone home-indicator area) so it never covers the end of the page.
-    <div className="flex min-h-dvh flex-col pb-[calc(3.5rem_+_env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex min-h-dvh flex-col bg-paper bg-[radial-gradient(rgb(24_24_27/0.08)_1px,transparent_1.2px)] bg-size-[18px_18px] pb-[calc(3.5rem_+_2px_+_env(safe-area-inset-bottom))] md:pb-0">
       <MobileHeader />
       <DesktopNav />
       <main className="flex flex-1 flex-col">

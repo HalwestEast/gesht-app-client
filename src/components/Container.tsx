@@ -1,5 +1,10 @@
 import { cn } from '@/lib/utils.ts'
 
+/**
+ * Centres the page content and gives it side padding. Pages sit on the warm
+ * "paper" background set by the layouts; build them out of white pop cards
+ * and PageHero banners rather than relying on a frame here.
+ */
 export function Container({
   children,
   className,
@@ -14,25 +19,16 @@ export function Container({
   size?: 'default' | 'narrow'
 }) {
   return (
-    <div className="flex flex-1 justify-center bg-background p-2 sm:p-6">
+    <div className="flex flex-1 justify-center px-4 py-5 sm:px-6 sm:py-8">
       <div
         className={cn(
-          'w-full flex flex-col',
+          'flex w-full flex-col gap-6 text-ink',
+          "*:[div:not([class*='w-'])]:w-full",
           size === 'narrow' ? 'max-w-lg md:max-w-xl' : 'max-w-5xl',
+          className,
         )}
       >
-        <div
-          className={cn(
-            'flex flex-col min-h-full',
-            'bg-background text-foreground',
-            'rounded-md border border-dashed',
-            'gap-6 p-4 sm:p-6',
-            "*:[div:not([class*='w-'])]:w-full",
-            className,
-          )}
-        >
-          {children}
-        </div>
+        {children}
       </div>
     </div>
   )

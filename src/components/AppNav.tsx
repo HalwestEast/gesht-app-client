@@ -15,6 +15,7 @@ import { useAuth } from '@/context/AuthContext'
 import Logo from '@/components/logo'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
 
@@ -28,6 +29,9 @@ import getInitials from '@/utils/getInitials'
  * Both versions are always rendered and CSS breakpoints (`md:hidden` /
  * `hidden md:block`) decide which one is visible, so nothing jumps around
  * while the page loads.
+ *
+ * Pop style: white bars with thick ink borders, and the current page is
+ * always marked with a yellow sticker (a pill with an ink outline).
  */
 
 type NavKey = 'home' | 'search' | 'create' | 'activity' | 'account'
@@ -49,6 +53,10 @@ function useActiveNavKey() {
   })
 }
 
+/** Keyboard focus ring shared by the nav's links */
+const focusRing =
+  'outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70'
+
 function UserAvatar({
   user,
   className,
@@ -57,9 +65,16 @@ function UserAvatar({
   className?: string
 }) {
   return (
-    <Avatar className={className}>
+    <Avatar className={cn('border-2 border-ink', className)}>
       <AvatarImage src={user?.image ?? undefined} alt="" />
-      <AvatarFallback className="text-[10px] font-semibold">
+      {/* No photo: initials on a colour picked from the user id, so the same
+          person always gets the same colour across the app */}
+      <AvatarFallback
+        className={cn(
+          'text-[10px] font-bold text-ink',
+          pickPalette(user?.id ?? '').soft,
+        )}
+      >
         {getInitials(user?.name ?? null)}
       </AvatarFallback>
     </Avatar>
@@ -79,8 +94,19 @@ const DESKTOP_LINKS: Array<{
   { key: 'search', to: '/search', label: 'Search', icon: IoSearch },
 ]
 
-const desktopLinkClass =
-  'flex items-center gap-2 text-xs font-semibold uppercase tracking-widest transition-colors hover:text-foreground'
+/**
+ * Desktop links are pills. Every pill has a 2px border (transparent when
+ * inactive), so the active sticker doesn't make the row shift.
+ */
+function desktopLinkClass(isActive: boolean) {
+  return cn(
+    'flex h-9 items-center gap-2 rounded-full border-2 px-3 text-xs font-extrabold tracking-widest uppercase transition-colors',
+    focusRing,
+    isActive
+      ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
+      : 'border-transparent text-ink/70 hover:bg-yellow-100 hover:text-ink',
+  )
+}
 
 export function DesktopNav() {
   const activeKey = useActiveNavKey()
@@ -88,30 +114,34 @@ export function DesktopNav() {
   const user = session?.user
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b bg-background/95 px-6 backdrop-blur supports-backdrop-filter:bg-background/80 md:block">
+    <header className="sticky top-0 z-40 hidden border-b-2 border-ink bg-white px-6 md:block">
       {/* Same max width as <Container>, so the logo lines up with the page content */}
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-8"
+        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6"
       >
-        <Link to="/" aria-label="gesht home" className="shrink-0">
-          <Logo className="text-2xl" />
+        <Link
+          to="/"
+          aria-label="gesht home"
+          className={cn('shrink-0 rounded-xl', focusRing)}
+        >
+          <Logo className="text-3xl" />
         </Link>
 
-        <div className="flex min-w-0 items-center gap-6">
+        <div className="flex min-w-0 items-center gap-1">
           <Link
             to="/account"
             aria-current={activeKey === 'account' ? 'page' : undefined}
             className={cn(
-              desktopLinkClass,
-              'min-w-0',
-              activeKey === 'account'
-                ? 'text-foreground'
-                : 'text-muted-foreground',
+              desktopLinkClass(activeKey === 'account'),
+              // Less padding on the avatar side, so it sits snugly in the pill
+              'min-w-0 ps-1',
             )}
           >
             <UserAvatar user={user} className="size-7" />
-            <span className="max-w-40 truncate">{user?.name ?? 'Account'}</span>
+            <span dir="auto" className="max-w-40 truncate">
+              {user?.name ?? 'Account'}
+            </span>
           </Link>
 
           {DESKTOP_LINKS.map(({ key, to, label, icon: Icon }) => (
@@ -119,21 +149,20 @@ export function DesktopNav() {
               key={key}
               to={to}
               aria-current={activeKey === key ? 'page' : undefined}
-              className={cn(
-                desktopLinkClass,
-                'shrink-0',
-                activeKey === key ? 'text-foreground' : 'text-muted-foreground',
-              )}
+              className={cn(desktopLinkClass(activeKey === key), 'shrink-0')}
             >
               {Icon && <Icon className="size-3.5" aria-hidden="true" />}
               {label}
             </Link>
           ))}
 
+          {/* The main action: an ink button that turns into the yellow sticker
+              while you're on the "New trip" page */}
           <Button
             asChild
             size="sm"
-            className="shrink-0 text-xs font-semibold uppercase tracking-widest"
+            variant={activeKey === 'create' ? 'secondary' : 'default'}
+            className="ms-3 h-9 shrink-0 rounded-full px-4 text-xs font-extrabold tracking-widest uppercase has-[>svg]:px-4"
           >
             <Link
               to="/create-trip"
@@ -153,18 +182,23 @@ export function DesktopNav() {
 
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background px-4 pt-4 pb-2 md:hidden">
-      <Link to="/" aria-label="gesht home" className="mx-auto block w-fit">
-        <Logo />
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-center border-b-2 border-ink bg-white px-4 md:hidden">
+      <Link
+        to="/"
+        aria-label="gesht home"
+        className={cn('rounded-xl', focusRing)}
+      >
+        <Logo className="text-2xl" />
       </Link>
     </header>
   )
 }
 
 /**
- * Fixed bottom tab bar. Its row is h-14 (3.5rem) plus the iPhone home-indicator
- * area, and the app layout in routes/(app)/route.tsx pads the page by the same
- * amount, so the bar never covers content. Change both together.
+ * Fixed bottom tab bar. It is an h-14 (3.5rem) row plus its 2px top border
+ * plus the iPhone home-indicator area. The app layout in routes/(app)/route.tsx
+ * pads the page by the same amount, so the bar never covers content, and
+ * main.tsx lifts toasts above it. Change them together.
  */
 export function MobileTabBar() {
   const activeKey = useActiveNavKey()
@@ -173,7 +207,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-safe backdrop-blur supports-backdrop-filter:bg-background/80 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white pb-safe md:hidden"
     >
       <ul className="mx-auto grid h-14 max-w-md grid-cols-5">
         <TabLink to="/" label="Trips" isActive={activeKey === 'home'}>
@@ -185,15 +219,7 @@ export function MobileTabBar() {
         </TabLink>
 
         {/* The main action stands out, like the "+ Log" button on Letterboxd */}
-        <TabLink
-          to="/create-trip"
-          label="New trip"
-          isActive={activeKey === 'create'}
-        >
-          <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <FaPlus className="size-3.5" aria-hidden="true" />
-          </span>
-        </TabLink>
+        <CreateTabLink isActive={activeKey === 'create'} />
 
         <TabLink
           to="/activity"
@@ -208,20 +234,17 @@ export function MobileTabBar() {
           label="Account"
           isActive={activeKey === 'account'}
         >
-          <UserAvatar
-            user={session?.user}
-            className={cn(
-              'size-7',
-              activeKey === 'account' &&
-                'ring-2 ring-foreground ring-offset-2 ring-offset-background',
-            )}
-          />
+          <UserAvatar user={session?.user} className="size-7" />
         </TabLink>
       </ul>
     </nav>
   )
 }
 
+/**
+ * One tab: an icon (or avatar) that sits on a yellow sticker while its page
+ * is open. The whole column is the link, so the tap target stays big.
+ */
 function TabLink({
   to,
   label,
@@ -239,14 +262,46 @@ function TabLink({
         to={to}
         aria-label={label}
         aria-current={isActive ? 'page' : undefined}
-        className={cn(
-          'flex flex-1 items-center justify-center transition-colors [&>svg]:size-6',
-          isActive
-            ? 'text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
-        )}
+        // `group` lets the sticker below react to hover, press and keyboard focus
+        className="group flex flex-1 items-center justify-center outline-none"
       >
-        {children}
+        <span
+          className={cn(
+            'flex h-9 w-14 items-center justify-center rounded-full border-2 transition-colors [&>svg]:size-6',
+            'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
+            isActive
+              ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
+              : 'border-transparent text-ink/60 group-hover:text-ink',
+          )}
+        >
+          {children}
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** The "+" tab: a round ink button with a hard shadow that presses down when tapped. */
+function CreateTabLink({ isActive }: { isActive: boolean }) {
+  return (
+    <li className="flex">
+      <Link
+        to="/create-trip"
+        aria-label="New trip"
+        aria-current={isActive ? 'page' : undefined}
+        className="group flex flex-1 items-center justify-center outline-none"
+      >
+        <span
+          className={cn(
+            'flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition-[translate,box-shadow]',
+            'group-active:shadow-none motion-safe:group-active:translate-y-0.5',
+            'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
+            // Yellow like the other active tabs while you're creating a trip
+            isActive ? 'bg-yellow-300 text-ink' : 'bg-ink text-white',
+          )}
+        >
+          <FaPlus className="size-4" aria-hidden="true" />
+        </span>
       </Link>
     </li>
   )

@@ -128,6 +128,19 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+/* ── gesht "pop" design tokens ─────────────────────────────────────────────
+   ink:   outlines, headings and the hard "sticker" shadows
+   paper: the warm page background behind white cards
+   Utilities: border-ink, bg-paper, text-ink, shadow-pop-sm / shadow-pop / shadow-pop-lg
+   Patterns and colour palettes live in src/lib/patterns.ts and src/lib/palettes.ts */
+@theme {
+  --color-ink: #18181b;
+  --color-paper: #fff8ee;
+  --shadow-pop-sm: 2px 2px 0 0 #18181b;
+  --shadow-pop: 4px 4px 0 0 #18181b;
+  --shadow-pop-lg: 8px 8px 0 0 #18181b;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
