@@ -123,7 +123,11 @@ export function DesktopNav() {
         <Link
           to="/"
           aria-label="gesht home"
-          className={cn('shrink-0 rounded-xl', focusRing)}
+          // ring-offset keeps a little white gap between the letters and the focus ring
+          className={cn(
+            'shrink-0 rounded-xl focus-visible:ring-offset-2',
+            focusRing,
+          )}
         >
           <Logo />
         </Link>
@@ -186,7 +190,7 @@ export function MobileHeader() {
       <Link
         to="/"
         aria-label="gesht home"
-        className={cn('rounded-xl', focusRing)}
+        className={cn('rounded-xl focus-visible:ring-offset-2', focusRing)}
       >
         <Logo className="text-2xl" />
       </Link>
@@ -262,7 +266,7 @@ function TabLink({
         to={to}
         aria-label={label}
         aria-current={isActive ? 'page' : undefined}
-        // `group` lets the sticker below react to hover, press and keyboard focus
+        // `group` lets the sticker below react to hover and keyboard focus
         className="group flex flex-1 items-center justify-center outline-none"
       >
         <span

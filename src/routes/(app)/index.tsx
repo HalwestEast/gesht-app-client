@@ -106,14 +106,19 @@ function App() {
     <div className="space-y-5">
       <TripsHero>
         {counts.length > 0 && (
-          // A row on phones, a little stack on the right from sm up
+          // A row on phones, a little stack on the right from sm up.
+          // The stickers are a bit tighter than usual so all three fit in
+          // one row on a phone.
           <ul
             aria-label="Trip counts"
-            className="flex flex-wrap gap-2 sm:flex-col sm:items-end"
+            className="flex flex-wrap gap-x-1.5 gap-y-2 sm:flex-col sm:items-end"
           >
             {counts.map(({ status, count }, i) => (
               <li key={status}>
-                <Sticker tilt={i % 2 === 0 ? 'right' : 'left'}>
+                <Sticker
+                  tilt={i % 2 === 0 ? 'right' : 'left'}
+                  className="gap-1 px-2"
+                >
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -144,8 +149,9 @@ function App() {
               aria-pressed={isActive}
               onClick={() => setActiveFilter(filter)}
               className={cn(
-                // Sticker-style pill, at least 40px tall on phones so it's easy to tap
-                'min-h-10 rounded-full border-2 border-ink px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-ink uppercase md:min-h-0',
+                // Sticker-style pill. On phones it is at least 40px tall so
+                // it's easy to tap, with smaller text so all four fit in a row.
+                'min-h-10 rounded-full border-2 border-ink px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-ink uppercase md:min-h-0 md:px-3.5 md:text-xs',
                 'transition-[background-color,box-shadow] outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
                 isActive
                   ? cn(filterColors[filter].chip, 'shadow-pop-sm')
@@ -209,7 +215,7 @@ function NoTrips() {
           <h2 className="mt-5 text-2xl font-black tracking-tight text-ink">
             No trips yet
           </h2>
-          <p className="mt-1.5 max-w-xs text-sm text-ink/70">
+          <p className="mt-1.5 max-w-sm text-sm text-balance text-ink/70">
             Your next adventure is one click away. Start planning!
           </p>
           <Button asChild size="lg" className="mt-6">

@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Pencil, PlusIcon, Trash2, X } from 'lucide-react'
+import {
+  Check,
+  Pencil,
+  PlusIcon,
+  SendHorizontal,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Comment01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,6 +22,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Pattern } from '@/components/pop/Pattern'
+import { Sticker } from '@/components/pop/Sticker'
+import { PersonAvatar } from '@/components/trip-sections/PersonAvatar'
 
 import {
   createTripCommentMutationOptions,
@@ -23,16 +32,27 @@ import {
   getTripCommentsQueryOptions,
   updateTripCommentMutationOptions,
 } from '@/hooks/api/commentsQueryOptions'
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
+import { getTripTheme } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
+
+/*
+ * The trip's comments as a chat: other people's messages are white bubbles
+ * on the start side, your own are yellow bubbles on the end side.
+ */
 
 interface Props {
   tripId: number
   currentUserId: string
+}
+
+/** A short date and time in the reader's own language, e.g. "Dec 22, 7:21 PM". */
+function formatCommentTime(iso: string) {
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }
 
 const CommentsSection = ({ tripId, currentUserId }: Props) => {
@@ -66,6 +86,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
   const [editContent, setEditContent] = useState('')
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [showCommentBox, setShowCommentBox] = useState(false)
+
+  // Same colour and pattern as the trip's card and header
+  const { palette, pattern } = getTripTheme(tripId)
 
   const handleAddComment = () => {
     if (!newComment.trim()) return
@@ -102,50 +125,46 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
     setDeleteId(null)
   }
 
-  const getInitials = (name?: string) => {
-    if (!name) return '?'
-
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-  }
-
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Add Comment */}
-      {!showCommentBox ? (
-        <div className="flex justify-between items-center text-2xl font-semibold">
-          <h2>Comments</h2>
+    <div className="space-y-5">
+      {/* Header: title, comment count and the "write a comment" button */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-black tracking-tight text-ink">
+            Comments
+          </h2>
+          {comments.length > 0 && (
+            <Sticker tilt="none">{comments.length}</Sticker>
+          )}
+        </div>
+        {!showCommentBox && (
           <Button
-            variant={'outline'}
-            size={'icon'}
-            className="rounded-full"
+            variant="secondary"
+            size="icon"
+            aria-label="Add a comment"
+            className="size-10 rounded-full"
             onClick={() => setShowCommentBox(true)}
           >
-            <PlusIcon />
+            <PlusIcon className="size-5" />
           </Button>
-        </div>
-      ) : (
-        <div className="border border-dashed p-4 rounded-lg">
+        )}
+      </div>
+
+      {/* Composer */}
+      {showCommentBox && (
+        <div className="rounded-2xl border-2 border-ink bg-yellow-100 p-3 shadow-pop-sm">
           <Textarea
+            dir="auto"
             placeholder="Write a comment..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
-            className="mb-3"
             rows={3}
             autoFocus
           />
-          <div className="flex gap-2">
-            <Button
-              onClick={handleAddComment}
-              disabled={!newComment.trim() || createMutation.isPending}
-            >
-              Post Comment
-            </Button>
+          <div className="mt-3 flex justify-end gap-2">
             <Button
               variant="outline"
+              className="h-10"
               onClick={() => {
                 setNewComment('')
                 setShowCommentBox(false)
@@ -153,102 +172,175 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
             >
               Cancel
             </Button>
+            <Button
+              className="h-10"
+              onClick={handleAddComment}
+              disabled={!newComment.trim() || createMutation.isPending}
+            >
+              <SendHorizontal />
+              Post Comment
+            </Button>
           </div>
         </div>
       )}
 
-      {/* Comments List */}
-      <div className="space-y-4">
-        {!showCommentBox && comments.length === 0 && (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <HugeiconsIcon icon={Comment01Icon} />
-              </EmptyMedia>
-              <EmptyTitle>No comments yet</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        )}
-        {comments.map((comment) => (
-          <div key={comment.id} className="border border-dashed p-6 rounded-lg">
-            <div className="flex gap-4">
-              <Avatar>
-                <AvatarImage src={comment.author?.avatar} />
-                <AvatarFallback>
-                  {getInitials(comment.author?.name)}
-                </AvatarFallback>
-              </Avatar>
+      {/* Empty state: a pale panel in the trip's colours */}
+      {!showCommentBox && comments.length === 0 && (
+        <div
+          className={cn(
+            'relative overflow-hidden rounded-2xl px-6 py-10 text-center',
+            palette.tint,
+          )}
+        >
+          <Pattern name={pattern} className="text-ink/[0.07]" />
+          <div className="relative flex flex-col items-center gap-1.5">
+            <span className="mb-2 grid size-14 -rotate-3 place-items-center rounded-2xl border-2 border-ink bg-white text-ink shadow-pop-sm">
+              <HugeiconsIcon icon={Comment01Icon} size={26} strokeWidth={2} />
+            </span>
+            <p className="text-base font-black tracking-tight text-ink">
+              No comments yet
+            </p>
+            <p className="text-sm text-ink/70">
+              Ask a question or share a plan with the group.
+            </p>
+            <Button
+              variant="outline"
+              className="mt-3 h-10"
+              onClick={() => setShowCommentBox(true)}
+            >
+              Write the first comment
+            </Button>
+          </div>
+        </div>
+      )}
 
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <p className="font-semibold">
-                      {comment.author?.name || 'Unknown'}
+      {/* The chat */}
+      {comments.length > 0 && (
+        <ul className="space-y-4">
+          {comments.map((comment) => {
+            const isOwn = comment.authorId === currentUserId
+            const isEditing = editingId === comment.id
+
+            return (
+              <li
+                key={comment.id}
+                className={cn(
+                  'flex items-start gap-2.5',
+                  isOwn && 'justify-end',
+                )}
+              >
+                {/* Only other people's messages get an avatar */}
+                {!isOwn && (
+                  <PersonAvatar
+                    name={comment.author?.name}
+                    image={comment.author?.avatar}
+                    seed={comment.authorId}
+                  />
+                )}
+
+                <div
+                  className={cn(
+                    'flex max-w-[85%] min-w-0 flex-col gap-1 sm:max-w-[75%]',
+                    isOwn && 'items-end',
+                    isEditing && 'w-full',
+                  )}
+                >
+                  {/* The bubble. Its pointy corner faces the writer's side. */}
+                  <div
+                    className={cn(
+                      'max-w-full rounded-2xl border-2 border-ink px-4 py-2.5 shadow-pop-sm',
+                      isOwn
+                        ? 'rounded-se-sm bg-yellow-200'
+                        : 'rounded-ss-sm bg-white',
+                      isEditing && 'w-full',
+                    )}
+                  >
+                    <p className="flex flex-wrap items-baseline gap-x-2">
+                      <span
+                        dir="auto"
+                        className="text-xs font-extrabold text-ink"
+                      >
+                        {comment.author?.name || 'Unknown'}
+                      </span>
+                      <time
+                        dateTime={comment.createdAt}
+                        className="text-[11px] font-semibold text-ink/60"
+                      >
+                        {formatCommentTime(comment.createdAt)}
+                      </time>
                     </p>
-                    <p className="text-sm text-gray-500">
-                      {new Date(comment.createdAt).toLocaleString()}
-                    </p>
+
+                    {isEditing ? (
+                      <div className="mt-2 space-y-2">
+                        <Textarea
+                          dir="auto"
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          rows={3}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            aria-label="Cancel editing"
+                            className="size-10 rounded-full"
+                            onClick={() => {
+                              setEditingId(null)
+                              setEditContent('')
+                            }}
+                          >
+                            <X />
+                          </Button>
+                          <Button
+                            size="icon"
+                            aria-label="Save comment"
+                            className="size-10 rounded-full"
+                            onClick={() => handleSaveEdit(comment.id)}
+                            disabled={!editContent.trim()}
+                          >
+                            <Check />
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p
+                        dir="auto"
+                        className="mt-0.5 text-sm whitespace-pre-wrap text-ink wrap-break-word"
+                      >
+                        {comment.content}
+                      </p>
+                    )}
                   </div>
 
-                  {comment.authorId === currentUserId &&
-                    editingId !== comment.id && (
-                      <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleStartEdit(comment)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeleteId(comment.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
-                </div>
-
-                {editingId === comment.id ? (
-                  <div className="space-y-3">
-                    <Textarea
-                      value={editContent}
-                      onChange={(e) => setEditContent(e.target.value)}
-                      rows={3}
-                    />
-                    <div className="flex gap-2">
+                  {/* Edit and delete, under your own messages */}
+                  {isOwn && !isEditing && (
+                    <div className="flex gap-1">
                       <Button
+                        variant="ghost"
                         size="icon"
-                        variant={'outline'}
-                        className="rounded-full"
-                        onClick={() => handleSaveEdit(comment.id)}
-                        disabled={!editContent.trim()}
+                        aria-label="Edit comment"
+                        className="size-10 rounded-full md:size-8"
+                        onClick={() => handleStartEdit(comment)}
                       >
-                        <Check />
+                        <Pencil className="size-4" />
                       </Button>
                       <Button
+                        variant="ghost"
                         size="icon"
-                        variant={'outline'}
-                        className="rounded-full"
-                        onClick={() => {
-                          setEditingId(null)
-                          setEditContent('')
-                        }}
+                        aria-label="Delete comment"
+                        className="size-10 rounded-full hover:bg-rose-100 hover:text-rose-700 md:size-8"
+                        onClick={() => setDeleteId(comment.id)}
                       >
-                        <X />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
-                  </div>
-                ) : (
-                  <p className="text-gray-700">{comment.content}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog
@@ -266,6 +358,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => deleteId && handleDelete(deleteId)}
             >
               Delete

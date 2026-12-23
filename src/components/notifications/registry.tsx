@@ -51,10 +51,10 @@ function TypeBadge({ type }: { type: string }) {
   const { icon: Icon, color } = TYPE_BADGES[type] ?? FALLBACK_BADGE
 
   return (
-    // `relative` keeps the badge on top of the avatar that overlaps it
+    // `relative z-10` keeps the badge on top of the avatar tucked under it
     <span
       className={cn(
-        'relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink text-ink',
+        'relative z-10 grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink text-ink',
         color,
       )}
     >
@@ -81,7 +81,13 @@ function ActorAvatar({ actor }: { actor: ActorSummary }) {
 
 /** The sentence that says what happened */
 function Message({ children }: { children: ReactNode }) {
-  return <p className="text-sm leading-snug text-ink/80">{children}</p>
+  return (
+    // wrap-break-word: very long names or titles wrap instead of
+    // pushing the card wider than a phone screen
+    <p className="text-sm leading-snug wrap-break-word text-ink/80">
+      {children}
+    </p>
+  )
 }
 
 /**
@@ -129,12 +135,13 @@ function NotificationItem({
         </Sticker>
       )}
 
-      <div className="flex shrink-0">
+      {/* `isolate` keeps the badge's z-10 inside this little stack */}
+      <div className="isolate flex shrink-0">
         <TypeBadge type={type} />
         <ActorAvatar actor={actor} />
       </div>
 
-      <div className="min-w-0 flex-1 sm:pt-0.5">
+      <div className="min-w-0 flex-1">
         {children}
         <time
           dateTime={createdAt}
@@ -221,7 +228,7 @@ const TripInviteRenderer: NotificationRenderer = ({
       </Message>
 
       {entity.trip.destination && (
-        <p className="mt-1 text-sm text-ink/70">
+        <p className="mt-1 text-sm wrap-break-word text-ink/70">
           Destination:{' '}
           <span dir="auto" className="font-semibold">
             {entity.trip.destination}

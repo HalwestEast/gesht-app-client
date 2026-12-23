@@ -1,23 +1,16 @@
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Rating } from '@smastrom/react-rating'
+import { Rating, Star } from '@smastrom/react-rating'
 import {
   ArrowLeft02Icon,
-  ArrowRight02Icon,
-  Calendar02Icon,
-  CalendarCheckOut02Icon,
-  Clock01Icon,
   Message01Icon,
-  PinLocation02Icon,
-  PlusSignIcon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
-import { MoreVertical } from 'lucide-react'
+import { BookX, LogOut, MoreVertical } from 'lucide-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
-import { Badge } from '@/components/ui/badge'
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -33,11 +26,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import { Tags } from '@/components/Tags'
 import { EditTripDetails } from '@/components/EditTripDetails'
 import CommentsSection from '@/components/CommentsSection'
 
-import { daysUntilStart } from '@/utils/daysUntilStart'
 import { getTripTagsQueryOptions } from '@/hooks/api/getTagsQueryOptions'
 
 import { useAddTripToDiary } from '@/hooks/api/useAddTripToDiary'
@@ -56,97 +47,24 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useDeleteDiaryEntry } from '@/hooks/api/useDeleteDiaryEntry'
 import { TripDetailsSkeleton } from '@/components/skeltons/TripDetailsSkelton'
 import { TripImages } from '@/components/TripImages'
 import { MembersTab } from '@/components/Memberstab'
+import { Pattern } from '@/components/pop/Pattern'
+import { Sticker } from '@/components/pop/Sticker'
+import { TripHero } from '@/components/trip-hero/TripHero'
+import { TripStrip } from '@/components/trip-hero/TripStrip'
+import { getTripTheme } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/(app)/trips/$id')({
   component: RouteComponent,
   pendingComponent: () => <TripDetailsSkeleton />,
 })
-
-function StatusIndicator({ status }: { status: string }) {
-  const config: Record<
-    string,
-    {
-      dot: string
-      bg: string
-      text: string
-      pulse: boolean
-      label: string
-      icon?: boolean
-    }
-  > = {
-    ongoing: {
-      dot: 'bg-emerald-500',
-      bg: 'bg-emerald-50',
-      text: 'text-emerald-700',
-      pulse: true,
-      label: 'Ongoing',
-      icon: false,
-    },
-    planning: {
-      dot: 'bg-amber-400',
-      bg: 'bg-amber-50',
-      text: 'text-amber-700',
-      pulse: false,
-      label: 'Planning',
-      icon: false,
-    },
-    completed: {
-      dot: 'bg-violet-500',
-      bg: 'bg-violet-50',
-      text: 'text-violet-700',
-      pulse: false,
-      label: 'Completed',
-      icon: true,
-    },
-    cancelled: {
-      dot: 'bg-red-400',
-      bg: 'bg-red-50',
-      text: 'text-red-700',
-      pulse: false,
-      label: 'Cancelled',
-      icon: false,
-    },
-  }
-
-  const c = config[status] ?? config.planning
-
-  return (
-    <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${c.bg} ${c.text}`}
-    >
-      {c.icon ? (
-        <svg className="h-3 w-3 shrink-0" viewBox="0 0 12 12" fill="none">
-          <circle cx="6" cy="6" r="6" className="fill-violet-500" />
-          <path
-            d="M3.5 6l1.8 1.8 3.2-3.2"
-            stroke="white"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <span className="relative flex h-2 w-2 shrink-0">
-          {c.pulse && (
-            <span
-              className={`animate-ping absolute inline-flex h-full w-full rounded-full ${c.dot} opacity-60`}
-            />
-          )}
-          <span
-            className={`relative inline-flex rounded-full h-2 w-2 ${c.dot}`}
-          />
-        </span>
-      )}
-      {c.label}
-    </div>
-  )
-}
 
 function RouteComponent() {
   const { id } = Route.useParams()
@@ -190,7 +108,6 @@ function RouteComponent() {
   )
   const isInDiary = trip.isInDiary
   const removeFromDiary = useDeleteDiaryEntry()
-  const days = daysUntilStart(trip.startDate)
 
   const handleBack = () => {
     if (router.history.canGoBack()) {
@@ -208,18 +125,30 @@ function RouteComponent() {
     )
   }
 
-  if (error) return <div className="p-6 text-red-500">Error loading trip</div>
+  if (error)
+    return (
+      <p className="rounded-3xl border-2 border-ink bg-rose-100 p-5 font-bold text-ink shadow-pop">
+        Error loading trip
+      </p>
+    )
 
   return (
-    <div className="space-y-4">
-      {/* Top nav */}
-      <div className="flex justify-between items-center">
-        <button
+    <div className="space-y-5 sm:space-y-6">
+      {/* Top bar: back on the left; edit (trip creator) or the trip menu on the right */}
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          variant="outline"
+          size="icon-lg"
+          className="rounded-full"
           onClick={handleBack}
-          className="border-2 border-transparent hover:border-accent rounded-full p-1 focus:outline-none"
+          aria-label="Go back"
         >
-          <HugeiconsIcon icon={ArrowLeft02Icon} />
-        </button>
+          <HugeiconsIcon
+            icon={ArrowLeft02Icon}
+            strokeWidth={2.5}
+            className="size-5 rtl:rotate-180"
+          />
+        </Button>
         {isTripCreator && !isInDiary && (
           <EditTripDetails trip={trip} tags={tags || []} />
         )}
@@ -234,189 +163,15 @@ function RouteComponent() {
         )}
       </div>
 
-      {/* Hero section */}
-      <section className="rounded-3xl border bg-white p-6 md:p-10 space-y-5">
-        {/* Top row: status + actions */}
-        <div className="flex items-center justify-between">
-          <StatusIndicator status={trip.status} />
-          <div className="flex items-center gap-2">
-            {days !== null && days !== 0 && (
-              <Badge
-                variant="outline"
-                className="px-3 py-1 font-medium text-xs"
-              >
-                Starts in{' '}
-                <span className="font-bold text-foreground ml-1">{days}d</span>
-              </Badge>
-            )}
-            {trip.status === 'completed' && !trip.isInDiary && (
-              <button
-                onClick={() => setShowDiaryDialog(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-950 text-white hover:bg-zinc-800 transition-colors"
-              >
-                <HugeiconsIcon
-                  icon={PlusSignIcon}
-                  size={11}
-                  strokeWidth={2.5}
-                />
-                Add to diary
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-balance">
-          {trip.title}
-        </h1>
-
-        {/* Tags inline */}
-        {tags && tags.length > 0 && (
-          <div className="-mt-1">
-            <Tags tags={tags} />
-          </div>
-        )}
-
-        {/* Description as quote block */}
-        {trip.description && (
-          <div className="pl-2">
-            <p className="text-base leading-relaxed text-zinc-500">
-              {trip.description}
-            </p>
-          </div>
-        )}
-
-        {/* Destination */}
-        {trip.destination && (
-          <div className="flex items-center gap-2.5 text-muted-foreground">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-50 border border-zinc-200">
-              <HugeiconsIcon
-                icon={PinLocation02Icon}
-                size={15}
-                strokeWidth={2}
-              />
-            </div>
-            <span className="text-sm font-medium text-zinc-700">
-              {trip.destination}
-            </span>
-          </div>
-        )}
-
-        {/* Dates */}
-        {trip.startDate && (
-          <div className="flex flex-col gap-3">
-            <div className="inline-flex items-end gap-2 flex-wrap">
-              {/* Start */}
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
-                  Start
-                </span>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-zinc-50 transition-colors">
-                  <HugeiconsIcon
-                    icon={Calendar02Icon}
-                    size={15}
-                    strokeWidth={2}
-                    className="text-zinc-400 shrink-0"
-                  />
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">
-                      {new Date(trip.startDate).toLocaleDateString('en-US', {
-                        month: 'short',
-                      })}
-                    </span>
-                    <span className="text-sm font-semibold text-zinc-800">
-                      {new Date(trip.startDate).getDate()}
-                    </span>
-                    <span className="text-[11px] font-medium text-zinc-400">
-                      {new Date(trip.startDate).getFullYear()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pb-[9px]">
-                <HugeiconsIcon
-                  icon={ArrowRight02Icon}
-                  size={13}
-                  strokeWidth={2}
-                  className="text-zinc-300"
-                />
-              </div>
-
-              {/* End */}
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
-                  End
-                </span>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:bg-zinc-50 transition-colors">
-                  <HugeiconsIcon
-                    icon={CalendarCheckOut02Icon}
-                    size={15}
-                    strokeWidth={2}
-                    className="text-zinc-400 shrink-0"
-                  />
-                  {trip.endDate ? (
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">
-                        {new Date(trip.endDate).toLocaleDateString('en-US', {
-                          month: 'short',
-                        })}
-                      </span>
-                      <span className="text-sm font-semibold text-zinc-800">
-                        {new Date(trip.endDate).getDate()}
-                      </span>
-                      <span className="text-[11px] font-medium text-zinc-400">
-                        {new Date(trip.endDate).getFullYear()}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-sm font-medium text-zinc-400">
-                      TBD
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Duration */}
-              {trip.endDate && (
-                <>
-                  <div className="pb-[9px] opacity-0">
-                    <HugeiconsIcon
-                      icon={ArrowRight02Icon}
-                      size={13}
-                      strokeWidth={2}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-medium uppercase tracking-widest text-zinc-400 pl-1">
-                      Duration
-                    </span>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
-                      <HugeiconsIcon
-                        icon={Clock01Icon}
-                        size={15}
-                        strokeWidth={2}
-                        className="text-zinc-400 shrink-0"
-                      />
-                      <span className="text-sm font-semibold text-zinc-800">
-                        {Math.max(
-                          1,
-                          Math.round(
-                            (new Date(trip.endDate).getTime() -
-                              new Date(trip.startDate).getTime()) /
-                              (1000 * 60 * 60 * 24),
-                          ) + 1,
-                        )}
-                        d
-                      </span>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
+      <TripHero
+        trip={trip}
+        tags={tags}
+        onAddToDiary={
+          trip.status === 'completed' && !trip.isInDiary
+            ? () => setShowDiaryDialog(true)
+            : undefined
+        }
+      />
 
       {/* Images */}
       <TripImages
@@ -427,35 +182,32 @@ function RouteComponent() {
       />
 
       {/* Members + Comments tabs */}
-      <Tabs defaultValue="members">
-        <TabsList className="w-full">
-          <TabsTrigger
-            value="members"
-            className="flex-1 flex items-center gap-2"
-          >
-            <HugeiconsIcon icon={UserGroupIcon} size={15} strokeWidth={2} />
+      <Tabs defaultValue="members" className="gap-4">
+        {/* h-13 makes each tab 40px tall, a comfortable tap target */}
+        <TabsList className="h-13 w-full">
+          <TabsTrigger value="members">
+            <HugeiconsIcon icon={UserGroupIcon} size={16} strokeWidth={2.5} />
             Members
-            <span className="text-xs text-muted-foreground">
-              ({trip.members.length})
-            </span>
+            <Sticker
+              tone="yellow"
+              tilt="none"
+              className="px-2 py-0 shadow-none"
+            >
+              {trip.members.length}
+            </Sticker>
           </TabsTrigger>
-          <TabsTrigger
-            value="comments"
-            className="flex-1 flex items-center gap-2"
-          >
-            <HugeiconsIcon icon={Message01Icon} size={15} strokeWidth={2} />
+          <TabsTrigger value="comments">
+            <HugeiconsIcon icon={Message01Icon} size={16} strokeWidth={2.5} />
             Comments
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="members">
-          <TabsContent value="members">
-            <MembersTab trip={trip} tripId={id} isTripCreator={isTripCreator} />
-          </TabsContent>
+          <MembersTab trip={trip} tripId={id} isTripCreator={isTripCreator} />
         </TabsContent>
 
         <TabsContent value="comments">
-          <section className="w-full rounded-2xl border bg-background p-6">
+          <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
             <CommentsSection
               currentUserId={String(userId)}
               tripId={Number(id)}
@@ -469,6 +221,7 @@ function RouteComponent() {
         onOpenChange={setShowDiaryDialog}
         onSubmit={handleAddToDiary}
         isLoading={addToDiaryMutation.isPending}
+        tripId={trip.id}
       />
     </div>
   )
@@ -499,12 +252,14 @@ export function TripMenu({
   const dialogCopy =
     confirmDialog === 'diary'
       ? {
+          icon: <BookX className="size-6" />,
           title: 'Remove from Diary?',
           description:
             'This trip will be removed from your diary and you will lose access to it.',
           action: isLoading ? 'Removing...' : 'Remove',
         }
       : {
+          icon: <LogOut className="size-6" />,
           title: 'Leave Trip?',
           description:
             'Are you sure you want to leave this trip? You will no longer have access to trip details and updates.',
@@ -515,24 +270,33 @@ export function TripMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="rounded-full" size="icon">
-            <MoreVertical />
+          <Button
+            variant="outline"
+            size="icon-lg"
+            className="rounded-full"
+            aria-label="Trip options"
+          >
+            <MoreVertical className="size-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="min-w-48">
           {onLeaveTrip && (
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
+              className="py-2.5 font-bold"
               onSelect={() => setConfirmDialog('leave')}
             >
+              <LogOut />
               Leave Trip
             </DropdownMenuItem>
           )}
           {onRemoveFromDiary && (
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
+              className="py-2.5 font-bold"
               onSelect={() => setConfirmDialog('diary')}
             >
+              <BookX />
               Remove from Diary
             </DropdownMenuItem>
           )}
@@ -545,17 +309,24 @@ export function TripMenu({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{dialogCopy.title}</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogMedia className="size-14 rounded-2xl border-2 border-ink bg-rose-200 text-ink shadow-pop-sm">
+              {dialogCopy.icon}
+            </AlertDialogMedia>
+            <AlertDialogTitle className="text-xl font-black tracking-tight text-ink">
+              {dialogCopy.title}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-ink/70">
               {dialogCopy.description}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            {/* size="lg" keeps the buttons at least 40px tall for fingers */}
+            <AlertDialogCancel size="lg">Cancel</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
+              size="lg"
               onClick={handleConfirm}
               disabled={isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {dialogCopy.action}
             </AlertDialogAction>
@@ -572,6 +343,18 @@ interface AddToDiaryDialogProps {
   onOpenChange: (open: boolean) => void
   onSubmit: (rating: number, notes?: string) => void
   isLoading?: boolean
+  /** The trip's id, so the dialog can use the trip's colour and pattern */
+  tripId?: number
+}
+
+/** Yellow stars with ink outlines, to match the pop look */
+const STAR_STYLES = {
+  itemShapes: Star,
+  itemStrokeWidth: 2,
+  activeFillColor: '#fde047', // Tailwind yellow-300
+  activeStrokeColor: '#18181b', // ink
+  inactiveFillColor: '#ffffff',
+  inactiveStrokeColor: '#18181b',
 }
 
 export function AddToDiaryDialog({
@@ -579,9 +362,11 @@ export function AddToDiaryDialog({
   onOpenChange,
   onSubmit,
   isLoading,
+  tripId = 0,
 }: AddToDiaryDialogProps) {
   const [rating, setRating] = useState(0)
   const [notes, setNotes] = useState('')
+  const { palette, pattern } = getTripTheme(tripId)
 
   const handleSubmit = () => {
     onSubmit(rating, notes)
@@ -597,28 +382,48 @@ export function AddToDiaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      {/* pt-9 leaves room for the coloured strip along the top edge */}
+      <DialogContent className="overflow-hidden pt-9 sm:max-w-[425px]">
+        <TripStrip tripId={tripId} />
         <DialogHeader>
-          <DialogTitle>Add to Diary</DialogTitle>
-          <DialogDescription>Rate your trip experience</DialogDescription>
+          <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+            Add to Diary
+          </DialogTitle>
+          <DialogDescription className="text-ink/70">
+            Rate your trip experience
+          </DialogDescription>
         </DialogHeader>
-        <div className="flex justify-center py-6">
+        {/* The stars sit on a pale panel in the trip's colours */}
+        <div
+          className={cn(
+            'relative flex justify-center overflow-hidden rounded-2xl border-2 border-ink px-4 py-6',
+            palette.tint,
+          )}
+        >
+          <Pattern name={pattern} className="text-ink/[0.06]" />
           <Rating
             value={rating}
             onChange={setRating}
-            style={{ maxWidth: 200 }}
+            itemStyles={STAR_STYLES}
+            className="relative"
+            style={{ maxWidth: 220 }}
           />
         </div>
         <DialogFooter>
           <Button
             type="button"
             variant="outline"
+            className="h-11"
             onClick={handleCancel}
             disabled={isLoading}
           >
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isLoading || rating === 0}>
+          <Button
+            className="h-11"
+            onClick={handleSubmit}
+            disabled={isLoading || rating === 0}
+          >
             {isLoading ? 'Adding...' : 'Add to Diary'}
           </Button>
         </DialogFooter>

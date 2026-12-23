@@ -14,26 +14,34 @@ import {
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { Follow, FollowingUser } from '@/hooks/api/useFollowing'
+import type { PaletteName } from '@/lib/palettes'
+import type { PatternName } from '@/lib/patterns'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Separator } from '@/components/ui/separator'
 import { useAuth } from '@/context/AuthContext'
 import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
 import getInitials from '@/utils/getInitials'
 import { useUnfollowUser } from '@/hooks/api/useFollow'
+import { getPalette, getTripTheme, pickPalette } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
+import { Pattern } from '@/components/pop/Pattern'
 
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { ProfileTab01 } from '@/components/ProfileTab'
+import { ProfileBanner, ProfileTab01 } from '@/components/ProfileTab'
 
 export const Route = createFileRoute('/(app)/account')({
   beforeLoad: ({ context }) => {
@@ -44,7 +52,137 @@ export const Route = createFileRoute('/(app)/account')({
   component: RouteComponent,
 })
 
+// ── Shared bits for the Diary and Friends tabs ─────────────────────────────
+
+/**
+ * Lists of row cards: one column on phones, two from `sm` up. (grid-cols-1
+ * lets the column shrink, so a very long name gets "…" instead of making
+ * the page wider than the screen.)
+ */
+const LIST_GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+
+/** Lift a row card a little when it's hovered */
+const ROW_HOVER =
+  'transition-[translate,box-shadow] hover:shadow-pop motion-safe:hover:-translate-y-0.5'
+
+/** Grey placeholder rows while a list loads */
+function RowSkeletons() {
+  return (
+    <div className={LIST_GRID}>
+      {[...Array(4)].map((_, i) => (
+        <div
+          key={i}
+          className="h-16 rounded-2xl border-2 border-ink/15 bg-white motion-safe:animate-pulse"
+        />
+      ))}
+    </div>
+  )
+}
+
+function LoadError({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-2xl border-2 border-ink bg-rose-50 p-5 text-center text-sm font-bold text-rose-950 shadow-pop-sm">
+      {children}
+    </p>
+  )
+}
+
+/** A friendly "nothing here yet" card, with an optional button */
+function EmptyState({
+  icon: Icon,
+  palette,
+  pattern,
+  title,
+  text,
+  action,
+}: {
+  icon: LucideIcon
+  palette: PaletteName
+  pattern: PatternName
+  title: string
+  text: string
+  action?: ReactNode
+}) {
+  return (
+    <div className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-2xl px-6 py-10 text-center',
+          getPalette(palette).tint,
+        )}
+      >
+        <Pattern name={pattern} className="text-ink/[0.06]" />
+        <div className="relative flex flex-col items-center">
+          <span className="flex size-14 -rotate-6 items-center justify-center rounded-2xl border-2 border-ink bg-white shadow-pop-sm">
+            <Icon className="size-6 text-ink" strokeWidth={2.25} />
+          </span>
+          <p className="mt-4 text-lg font-black tracking-tight text-ink">
+            {title}
+          </p>
+          <p className="mt-1 max-w-xs text-sm text-ink/70">{text}</p>
+          {action && <div className="mt-5">{action}</div>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Diary ──────────────────────────────────────────────────────────────────
+
+/**
+ * One diary entry, drawn as a ticket stub: the trip's own colour and pattern
+ * (the same as on its trip card) on one end, a dashed perforation and an
+ * arrow on the other.
+ */
+function DiaryEntry({
+  tripId,
+  tripName,
+}: {
+  tripId: number
+  tripName: string
+}) {
+  const { palette, pattern } = getTripTheme(tripId)
+
+  return (
+    <Link
+      to="/trips/$id"
+      params={{ id: tripId.toString() }}
+      className={cn(
+        'group flex h-full min-h-16 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop-sm',
+        'outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
+        ROW_HOVER,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative w-14 shrink-0 overflow-hidden border-e-2 border-ink bg-linear-to-br',
+          palette.cover,
+        )}
+      >
+        <Pattern name={pattern} className="text-ink/15" />
+        <span className="absolute -top-4 -right-4 size-10 rounded-full bg-white/30" />
+      </span>
+
+      <span className="flex min-w-0 flex-1 items-center px-4 py-3 text-base leading-snug font-black tracking-tight text-ink">
+        <span dir="auto" className="line-clamp-2 wrap-break-word">
+          {tripName}
+        </span>
+      </span>
+
+      <span
+        aria-hidden="true"
+        className="my-2 flex w-12 shrink-0 items-center justify-center border-s-2 border-dashed border-ink/20"
+      >
+        <ChevronRight
+          className="size-5 text-ink transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180"
+          strokeWidth={2.5}
+        />
+      </span>
+    </Link>
+  )
+}
+
 function DiaryTab({
   tripsDiary,
   isLoading,
@@ -54,56 +192,138 @@ function DiaryTab({
   isLoading: boolean
   isError: boolean
 }) {
-  if (isLoading) {
-    return (
-      <div className="space-y-2">
-        {[...Array(4)].map((_, i) => (
-          <div
-            key={i}
-            className="h-12 rounded-lg border border-dashed animate-pulse bg-muted/40"
-          />
-        ))}
-      </div>
-    )
-  }
+  if (isLoading) return <RowSkeletons />
 
   if (isError) {
-    return (
-      <div className="border border-dashed rounded-lg p-6 text-center text-sm text-muted-foreground">
-        Couldn't load your diary. Please try again.
-      </div>
-    )
+    return <LoadError>Couldn't load your diary. Please try again.</LoadError>
   }
 
   if (tripsDiary.length === 0) {
     return (
-      <div className="border border-dashed rounded-lg flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
-        <BookOpen className="h-8 w-8 opacity-40" />
-        <p className="text-sm">No trips recorded yet.</p>
-      </div>
+      <EmptyState
+        icon={BookOpen}
+        palette="citrus"
+        pattern="dots"
+        title="No trips recorded yet."
+        text="Finished a trip? Add it to your diary from the trip's page and it will show up here."
+        action={
+          <Button asChild variant="outline" className="h-10">
+            <Link to="/">See your trips</Link>
+          </Button>
+        }
+      />
     )
   }
 
   return (
-    <div className="border border-dashed rounded-lg divide-y divide-dashed">
+    <ul className={LIST_GRID}>
       {tripsDiary.map((trip) => (
-        <Link
-          key={trip.tripId}
-          to="/trips/$id"
-          params={{ id: trip.tripId.toString() }}
-          className="flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors group"
-        >
-          <span className="text-sm font-medium">{trip.tripName}</span>
-          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
-        </Link>
+        <li key={trip.tripId}>
+          <DiaryEntry tripId={trip.tripId} tripName={trip.tripName} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
 // ── Friends ────────────────────────────────────────────────────────────────
+
+function FriendsList({
+  following,
+  isLoading,
+  isError,
+  onUnfollow,
+}: {
+  following: Array<Follow>
+  isLoading: boolean
+  isError: boolean
+  onUnfollow: (user: FollowingUser) => void
+}) {
+  if (isLoading) return <RowSkeletons />
+
+  if (isError) {
+    return <LoadError>Couldn't load your friends. Please try again.</LoadError>
+  }
+
+  if (following.length === 0) {
+    return (
+      <EmptyState
+        icon={Users}
+        palette="lagoon"
+        pattern="rings"
+        title="You're not following anyone yet."
+        text="Find other travellers and follow them to keep them close."
+        action={
+          <Button asChild variant="secondary" className="h-10">
+            <Link to="/search">Find people</Link>
+          </Button>
+        }
+      />
+    )
+  }
+
+  return (
+    <ul className={LIST_GRID}>
+      {following.map((follow) => {
+        const user = follow.followingUser
+
+        return (
+          <li
+            key={follow.id}
+            className={cn(
+              'flex items-center gap-2 rounded-2xl border-2 border-ink bg-white p-2 ps-3 shadow-pop-sm',
+              ROW_HOVER,
+            )}
+          >
+            <Link
+              to="/profile/$username"
+              params={{ username: user.username }}
+              className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70"
+            >
+              <Avatar className="size-11 border-2 border-ink">
+                <AvatarImage src={user.image} alt="" />
+                <AvatarFallback
+                  className={cn(
+                    'font-bold text-ink',
+                    pickPalette(user.id).soft,
+                  )}
+                >
+                  {getInitials(user.name)}
+                </AvatarFallback>
+              </Avatar>
+              {/* items-start: each line is only as wide as its text, so an
+                  Arabic or Kurdish name still sits right next to the photo */}
+              <span className="flex min-w-0 flex-col items-start">
+                <span
+                  dir="auto"
+                  className="max-w-full truncate font-black tracking-tight text-ink underline-offset-2 group-hover:underline"
+                >
+                  {user.name}
+                </span>
+                <span className="max-w-full truncate text-sm font-semibold text-ink/60">
+                  @{user.username}
+                </span>
+              </span>
+            </Link>
+
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label={`Unfollow ${user.name}`}
+              className="shrink-0 hover:bg-rose-100 hover:text-rose-700"
+              onClick={() => onUnfollow(user)}
+            >
+              <UserMinus className="size-4" strokeWidth={2.5} />
+            </Button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function FriendsTab() {
-  const { data: following = [] } = useFollowing()
+  const { data: following = [], isLoading, isError } = useFollowing()
   const { mutate: unfollow, isPending } = useUnfollowUser()
 
   const [pendingUnfollow, setPendingUnfollow] = useState<{
@@ -120,46 +340,14 @@ function FriendsTab() {
 
   return (
     <>
-      <div className="border border-dashed rounded-lg divide-y divide-dashed">
-        {following.map((follow) => {
-          const user = follow.followingUser
-
-          return (
-            <div key={follow.id} className="flex items-center gap-3 px-4 py-3">
-              <Link
-                to="/profile/$username"
-                params={{ username: user.username }}
-              >
-                <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarImage src={user.image} />
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
-              </Link>
-
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{user.name}</p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {user.username}
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {user.email}
-                </p>
-              </div>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                onClick={() =>
-                  setPendingUnfollow({ id: user.id, name: user.name })
-                }
-              >
-                <UserMinus className="h-4 w-4" />
-              </Button>
-            </div>
-          )
-        })}
-      </div>
+      <FriendsList
+        following={following}
+        isLoading={isLoading}
+        isError={isError}
+        onUnfollow={(user) =>
+          setPendingUnfollow({ id: user.id, name: user.name })
+        }
+      />
 
       <AlertDialog
         open={!!pendingUnfollow}
@@ -167,9 +355,13 @@ function FriendsTab() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Unfollow {pendingUnfollow?.name}?
+            <AlertDialogTitle className="font-black tracking-tight text-ink">
+              {/* <bdi> keeps the "?" in place when the name is Arabic or Kurdish */}
+              Unfollow <bdi>{pendingUnfollow?.name}</bdi>?
             </AlertDialogTitle>
+            <AlertDialogDescription className="text-ink/70">
+              You can follow them again any time from their profile.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
@@ -204,50 +396,41 @@ function RouteComponent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="font-semibold">Account</h1>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleSignOut}
-          className="gap-2 text-xs"
-        >
-          <LogOut className="h-3.5 w-3.5" />
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <ProfileBanner>
+        <Button variant="outline" onClick={handleSignOut} className="h-10">
+          <LogOut className="size-4" strokeWidth={2.5} />
           Sign out
         </Button>
-      </div>
+      </ProfileBanner>
 
-      <Separator className="border-dashed" />
-
-      {/* Tabs */}
-      <Tabs defaultValue="profile">
-        <TabsList className="w-full">
-          <TabsTrigger value="profile" className="flex-1 gap-1.5">
-            <User className="h-3.5 w-3.5" />
+      <Tabs defaultValue="profile" className="gap-5">
+        {/* h-13: tall enough that each tab is a 40px tap target on phones */}
+        <TabsList className="h-13 w-full">
+          <TabsTrigger value="profile">
+            <User />
             Profile
           </TabsTrigger>
-          <TabsTrigger value="diary" className="flex-1 gap-1.5">
-            <BookOpen className="h-3.5 w-3.5" />
+          <TabsTrigger value="diary">
+            <BookOpen />
             Diary
             {tripsDiary.length > 0 && (
-              <span className="ml-1 text-[10px] font-medium text-muted-foreground">
+              <span className="min-w-5 rounded-full bg-yellow-300 px-1.5 text-[11px] leading-5 font-black text-ink tabular-nums">
                 {tripsDiary.length}
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="friends" className="flex-1 gap-1.5">
-            <Users className="h-3.5 w-3.5" />
+          <TabsTrigger value="friends">
+            <Users />
             Friends
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="mt-4">
+        <TabsContent value="profile">
           <ProfileTab01 />
         </TabsContent>
 
-        <TabsContent value="diary" className="mt-4">
+        <TabsContent value="diary">
           <DiaryTab
             tripsDiary={tripsDiary}
             isLoading={isLoading}
@@ -255,7 +438,7 @@ function RouteComponent() {
           />
         </TabsContent>
 
-        <TabsContent value="friends" className="mt-4">
+        <TabsContent value="friends">
           <FriendsTab />
         </TabsContent>
       </Tabs>

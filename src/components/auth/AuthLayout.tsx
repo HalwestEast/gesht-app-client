@@ -17,17 +17,19 @@ import { cn } from '@/lib/utils'
  *     <LoginForm />
  *   </AuthLayout>
  */
-export function AuthLayout({
-  palette,
-  pattern,
-  tagline,
-  description,
-  children,
-}: {
+interface HeroProps {
   palette: PaletteName
   pattern: PatternName
+  /** The big headline, e.g. "Plan trips with your people." */
   tagline: string
+  /** One supporting line under the tagline */
   description: string
+}
+
+export function AuthLayout({
+  children,
+  ...hero
+}: HeroProps & {
   /** The form card */
   children: ReactNode
 }) {
@@ -42,34 +44,19 @@ export function AuthLayout({
         'motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:slide-in-from-bottom-4 motion-safe:animation-duration-500 motion-safe:fill-mode-both',
       )}
     >
-      <AuthHero
-        palette={palette}
-        pattern={pattern}
-        tagline={tagline}
-        description={description}
-      />
+      <AuthHero {...hero} />
       {children}
     </div>
   )
 }
 
-function AuthHero({
-  palette,
-  pattern,
-  tagline,
-  description,
-}: {
-  palette: PaletteName
-  pattern: PatternName
-  tagline: string
-  description: string
-}) {
+function AuthHero({ palette, pattern, tagline, description }: HeroProps) {
   return (
     <section
       className={cn(
         'relative flex flex-col overflow-hidden rounded-3xl border-2 border-ink bg-linear-to-br shadow-pop',
         // Desktop: a tall poster, never shorter than the form next to it
-        'md:min-h-[36rem] md:self-stretch md:shadow-pop-lg',
+        'md:min-h-[36rem] md:self-stretch',
         getPalette(palette).cover,
       )}
     >
@@ -84,38 +71,40 @@ function AuthHero({
         className="absolute -bottom-28 -left-20 hidden size-72 rounded-full bg-white/20 md:block"
       />
 
-      <div className="relative flex flex-1 flex-col gap-4 p-5 sm:p-6 md:justify-between md:gap-10 md:p-10">
+      {/* Desktop: logo at the top, stickers in the middle, tagline at the bottom */}
+      <div className="relative flex flex-1 flex-col gap-4 p-5 sm:p-6 md:justify-between md:gap-8 md:p-10">
         {/* The logo on a white sticker */}
         <div className="w-fit -rotate-2 rounded-2xl border-2 border-ink bg-white px-3 pb-0.5 shadow-pop-sm">
           <Logo className="text-2xl md:text-3xl" />
         </div>
 
+        {/* Stickers "stuck on" at different angles. Desktop only, so the
+            phone banner stays short. */}
+        <ul className="hidden flex-col items-end gap-3 md:flex">
+          <li>
+            <Sticker tone="white" tilt="right" className="px-3.5 py-1 text-sm">
+              Road trips
+            </Sticker>
+          </li>
+          <li className="me-12">
+            <Sticker tone="pink" tilt="left" className="px-3.5 py-1 text-sm">
+              Weekend escapes
+            </Sticker>
+          </li>
+          <li className="me-4">
+            <Sticker tone="sky" tilt="right" className="px-3.5 py-1 text-sm">
+              Group plans
+            </Sticker>
+          </li>
+        </ul>
+
         <div>
           <p className="text-[1.75rem] leading-[1.05] font-black tracking-tight text-balance text-ink md:text-5xl">
             {tagline}
           </p>
-          <p className="mt-2 max-w-sm text-sm font-semibold text-ink/70 md:mt-4 md:text-base">
+          <p className="mt-2 max-w-sm text-sm font-semibold text-pretty text-ink/70 md:mt-4 md:text-base">
             {description}
           </p>
-
-          {/* Desktop only, so the phone banner stays short */}
-          <ul className="mt-8 hidden flex-wrap gap-3 md:flex">
-            <li>
-              <Sticker tone="white" tilt="left" className="px-3 py-1 text-xs">
-                Road trips
-              </Sticker>
-            </li>
-            <li>
-              <Sticker tone="pink" tilt="right" className="px-3 py-1 text-xs">
-                Weekend escapes
-              </Sticker>
-            </li>
-            <li>
-              <Sticker tone="sky" tilt="left" className="px-3 py-1 text-xs">
-                Group plans
-              </Sticker>
-            </li>
-          </ul>
         </div>
       </div>
     </section>

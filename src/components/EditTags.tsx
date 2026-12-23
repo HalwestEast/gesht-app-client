@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react'
+import { XIcon } from 'lucide-react'
+import { Textarea } from './ui/textarea'
+import { Button } from './ui/button'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import { useUpdateTripTags } from '@/hooks/api/useUpdateTripTags'
-import { useEffect, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -8,10 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Textarea } from './ui/textarea'
-import { Badge } from './ui/badge'
-import { XIcon } from 'lucide-react'
-import { Button } from './ui/button'
+import { Pattern } from '@/components/pop/Pattern'
+import { TripStrip } from '@/components/trip-hero/TripStrip'
+import { getTripTheme } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
 
 export function EditTags({
   open,
@@ -27,6 +30,7 @@ export function EditTags({
   const { mutate: createTags, isPending } = useUpdateTripTags()
   const [tagInput, setTagInput] = useState('')
   const [previewTags, setPreviewTags] = useState<Array<string>>([])
+  const { palette, pattern } = getTripTheme(Number(tripId))
 
   useEffect(() => {
     if (open && tags && tags.length > 0) {
@@ -79,59 +83,75 @@ export function EditTags({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      {/* pt-9 leaves room for the coloured strip along the top edge */}
+      <DialogContent className="overflow-hidden pt-9">
+        <TripStrip tripId={Number(tripId)} />
         <DialogHeader>
-          <DialogTitle>Edit Tags</DialogTitle>
+          <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+            Edit Tags
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="px-4 space-y-4">
-          <div>
+        <div className="space-y-4">
+          <div className="space-y-2">
             <label
               htmlFor="tag-input"
-              className="text-sm font-medium mb-2 block text-muted-foreground"
+              className="block text-[11px] font-extrabold tracking-widest text-ink/60 uppercase"
             >
               Add tags separated by commas
             </label>
             <Textarea
               id="tag-input"
+              dir="auto"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               placeholder="e.g. Beach, Adventure, Family"
               disabled={isPending}
-              className="border-dashed"
             />
           </div>
 
-          {/* Preview Tags */}
+          {/* Preview: a pale panel in the trip's colours */}
           {previewTags.length > 0 && (
-            <div className="rounded-lg border border-dashed p-4 bg-muted/30">
-              <p className="text-xs font-medium text-muted-foreground mb-3">
-                Preview ({previewTags.length})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {previewTags.map((tag, index) => (
-                  <Badge
-                    key={index}
-                    variant="outline"
-                    className="rounded-full border-dashed px-3 py-1.5 text-xs font-medium flex items-center gap-2"
-                  >
-                    {tag}
-                    <button
-                      onClick={() => removeTag(tag)}
-                      className="hover:text-destructive transition-colors"
-                      disabled={isPending}
+            <div
+              className={cn(
+                'relative overflow-hidden rounded-2xl border-2 border-ink p-4',
+                palette.tint,
+              )}
+            >
+              <Pattern name={pattern} className="text-ink/[0.06]" />
+              <div className="relative">
+                <p className="mb-3 text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+                  Preview ({previewTags.length})
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {previewTags.map((tag, index) => (
+                    <li
+                      key={index}
+                      className="inline-flex max-w-full items-center gap-1 rounded-full border-2 border-ink bg-white py-0.5 ps-3 pe-0.5 text-sm font-bold text-ink shadow-pop-sm"
                     >
-                      <XIcon className="w-3 h-3" />
-                    </button>
-                  </Badge>
-                ))}
+                      <span dir="auto" className="min-w-0 wrap-break-word">
+                        {tag}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeTag(tag)}
+                        disabled={isPending}
+                        aria-label={`Remove ${tag}`}
+                        // The invisible ::after grows the tap area to 40px
+                        className="relative flex size-7 shrink-0 items-center justify-center rounded-full transition-colors outline-none after:absolute after:-inset-1.5 hover:bg-rose-100 hover:text-rose-600 focus-visible:ring-4 focus-visible:ring-sky-300/70"
+                      >
+                        <XIcon className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}
         </div>
 
         <DialogFooter>
-          <Button onClick={handleSave} disabled={isPending}>
+          <Button className="h-11" onClick={handleSave} disabled={isPending}>
             {isPending ? 'Saving...' : 'Save'}
           </Button>
         </DialogFooter>

@@ -104,9 +104,9 @@ export function UsersList() {
           ))}
         </ul>
         {data.hasMore && (
-          <div className="relative overflow-hidden rounded-2xl bg-sky-100 px-4 py-3">
-            <Pattern name="rings" className="text-ink/[0.07]" />
-            <p className="relative text-sm font-semibold text-ink/70">
+          <div className="relative overflow-hidden rounded-2xl bg-sky-100 px-4 py-3.5 text-center">
+            <Pattern name="rings" className="text-ink/6" />
+            <p className="relative text-sm font-semibold text-balance text-ink/70">
               Showing the first {SEARCH_RESULTS_LIMIT} matches. Type more to
               narrow it down.
             </p>
@@ -180,7 +180,7 @@ function SearchMessage({
           colors.tint,
         )}
       >
-        <Pattern name={pattern} className="text-ink/[0.07]" />
+        <Pattern name={pattern} className="text-ink/6" />
         <div className="relative flex flex-col items-center">
           <span
             className={cn(
@@ -194,7 +194,9 @@ function SearchMessage({
           <h2 className="mt-4 text-lg font-black tracking-tight wrap-anywhere text-ink">
             {title}
           </h2>
-          <p className="mt-1 max-w-xs text-sm text-ink/70">{children}</p>
+          <p className="mt-1 max-w-xs text-sm text-balance text-ink/70">
+            {children}
+          </p>
         </div>
       </div>
     </div>

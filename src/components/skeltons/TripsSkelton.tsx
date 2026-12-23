@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
 import { Pattern } from '@/components/pop/Pattern'
@@ -13,14 +14,22 @@ import { cn } from '@/lib/utils'
  */
 
 /** A soft ink bar standing in for text. It stays still if the user prefers less motion. */
-function Bar({ className }: { className?: string }) {
+function Bar({
+  className,
+  children,
+}: {
+  className?: string
+  children?: ReactNode
+}) {
   return (
     <Skeleton
       className={cn(
         'rounded-full bg-ink/10 motion-reduce:animate-none',
         className,
       )}
-    />
+    >
+      {children}
+    </Skeleton>
   )
 }
 
@@ -33,20 +42,27 @@ export default function TripsSkeleton() {
 
       <TripsHero>
         {/* Count stickers: a row on phones, a stack from sm up */}
-        <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
-          <Bar className="h-7 w-26 bg-white/60" />
-          <Bar className="h-7 w-28 bg-white/60" />
-          <Bar className="h-7 w-20 bg-white/60" />
+        <div className="flex flex-wrap gap-x-1.5 gap-y-2 sm:flex-col sm:items-end">
+          {['w-24', 'w-26', 'w-18'].map((width) => (
+            <Bar
+              key={width}
+              className={cn('h-6 border-2 border-ink/15 bg-white/60', width)}
+            />
+          ))}
         </div>
       </TripsHero>
 
-      {/* Filter chips: All, Ongoing, Planning, Completed */}
-      <div className="flex flex-wrap gap-2">
-        {['w-14', 'w-24', 'w-26', 'w-28'].map((width) => (
+      {/* Filter chips. They hold the real labels in see-through text, so
+          they are exactly as wide as the chips in routes/(app)/index.tsx and
+          wrap the same way on small phones. */}
+      <div aria-hidden="true" className="flex flex-wrap gap-2">
+        {['All', 'Ongoing', 'Planning', 'Completed'].map((label) => (
           <Bar
-            key={width}
-            className={cn('h-10 border-2 border-ink/15 bg-white md:h-8', width)}
-          />
+            key={label}
+            className="min-h-10 border-2 border-ink/15 bg-white px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-transparent uppercase md:min-h-0 md:px-3.5 md:text-xs"
+          >
+            {label}
+          </Bar>
         ))}
       </div>
 
@@ -94,7 +110,7 @@ function TripCardSkeleton({
           getPalette(palette).soft,
         )}
       >
-        <Pattern name={pattern} className="text-ink/10" />
+        <Pattern name={pattern} className="text-ink/[0.07]" />
         <div className="relative flex h-full flex-col justify-between p-4">
           <Bar className="h-6 w-24 border-2 border-ink/20 bg-white/80" />
           <div className="space-y-2">

@@ -13,7 +13,7 @@ export function TripsHero({ children }: { children?: ReactNode }) {
       pattern="diamonds"
       eyebrow="Your trips"
       title="Where to next?"
-      description="Trips you're planning, living right now and looking back on."
+      description="Plan it, live it, remember it."
     >
       {children}
     </PageHero>

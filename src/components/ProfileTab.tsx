@@ -2,11 +2,18 @@
 
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Edit02Icon, PinLocation02Icon } from '@hugeicons/core-free-icons'
+import { toast } from 'sonner'
+import { ProfilePictureUpload } from './ImageUploader'
+import type { ReactNode } from 'react'
 import { authClient } from '@/lib/auth-client'
 import { useAuth } from '@/context/AuthContext'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { userSearchKeys } from '@/hooks/api/useUserSearch'
+import { getPalette, pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
+import getInitials from '@/utils/getInitials'
 import {
   USERNAME_TAKEN_MESSAGE,
   describeUsernameError,
@@ -14,15 +21,15 @@ import {
   isUsernameTakenError,
   normalizeUsername,
 } from '@/utils/username'
+import { Pattern } from '@/components/pop/Pattern'
+import { Sticker } from '@/components/pop/Sticker'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ProfilePictureUpload } from './ImageUploader'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { PinLocation02Icon, Edit02Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -31,48 +38,52 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { toast } from 'sonner'
+
+// The account page's colours: a pink banner with confetti
+const ACCOUNT_PALETTE = getPalette('bubblegum')
 
 // ── helpers ────────────────────────────────────────────────────────────────
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2)
+
+interface MyProfile {
+  id: string
+  name: string
+  /** '' if the account has no username yet */
+  username: string
+  email: string
+  image: string
+  createdAt: Date | undefined
+  location: string | null
+  bio: string | null
+  tripCount: number
 }
 
-// ── sub-components ─────────────────────────────────────────────────────────
+/** The signed-in user's profile, read from the session. */
+function useMyProfile(): MyProfile {
+  const { data: session } = authClient.useSession()
+  const user = session?.user
+  // bio, location and tripCount are extra fields from our server that the
+  // auth client's types don't know about
+  const extra = user as any
 
-interface TripCountBadgeProps {
-  count: number
+  return {
+    id: user?.id ?? '',
+    name: user?.name ?? 'Traveller',
+    username: user?.username ?? '',
+    email: user?.email ?? '—',
+    image: user?.image ?? '',
+    createdAt: user?.createdAt,
+    location: extra?.location ?? null,
+    bio: extra?.bio ?? null,
+    tripCount: extra?.tripCount ?? 0,
+  }
 }
 
-function TripCountBadge({ count }: TripCountBadgeProps) {
-  return (
-    <div className="flex flex-col items-center gap-0.5">
-      <span className="text-2xl font-bold tracking-tight leading-none tabular-nums">
-        {count}
-      </span>
-      <span className="text-[11px] uppercase tracking-widest text-muted-foreground font-medium">
-        {count === 1 ? 'Trip' : 'Trips'}
-      </span>
-    </div>
-  )
-}
-
-interface LocationTagProps {
-  location: string
-}
-
-function LocationTag({ location }: LocationTagProps) {
-  return (
-    <div className="flex items-center gap-1 text-muted-foreground">
-      <HugeiconsIcon icon={PinLocation02Icon} size={15} strokeWidth={2} />
-      <span className="text-sm">{location}</span>
-    </div>
-  )
+/** "September 2026", or null when the date is missing. */
+function formatMonthYear(date: Date | undefined): string | null {
+  if (!date) return null
+  const value = new Date(date)
+  if (Number.isNaN(value.getTime())) return null
+  return value.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 }
 
 // ── EditProfileDrawer ──────────────────────────────────────────────────────
@@ -122,6 +133,9 @@ function useUsernameAvailability(username: string, shouldCheck: boolean) {
     checkFailed: isCurrent && query.isError,
   }
 }
+
+/** Form labels: small, bold and uppercase, like the labels on a ticket */
+const LABEL_CLASS = 'text-xs font-extrabold tracking-wider text-ink uppercase'
 
 function EditProfileDrawer({
   initialName,
@@ -190,38 +204,52 @@ function EditProfileDrawer({
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 mt-4">
-          <HugeiconsIcon icon={Edit02Icon} size={14} strokeWidth={2} />
+        <Button className="h-10">
+          <HugeiconsIcon icon={Edit02Icon} size={16} strokeWidth={2.2} />
           Edit profile
         </Button>
       </DrawerTrigger>
 
       <DrawerContent>
-        <div className="mx-auto w-full max-w-sm">
-          <DrawerHeader>
-            <DrawerTitle>Edit profile</DrawerTitle>
-            <div className="mt-4">
-              <ProfilePictureUpload />
-            </div>
+        {/* Title at the top, buttons at the bottom, and the fields in between
+            scroll on short screens, so "Save changes" is always in reach */}
+        <div className="mx-auto flex min-h-0 w-full max-w-md flex-col">
+          <DrawerHeader className="pb-2">
+            <DrawerTitle className="text-2xl font-black tracking-tight text-ink">
+              Edit profile
+            </DrawerTitle>
+            <DrawerDescription className="text-sm font-medium text-ink/70">
+              Change how other travellers see you.
+            </DrawerDescription>
           </DrawerHeader>
 
-          <div className="px-4 space-y-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-2 pb-4">
+            <ProfilePictureUpload />
+
             <div className="space-y-1.5">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name" className={LABEL_CLASS}>
+                Name
+              </Label>
               <Input
                 id="name"
+                dir="auto"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
+                className="h-11"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="username">Username</Label>
-              <div className="relative">
+              <Label htmlFor="username" className={LABEL_CLASS}>
+                Username
+              </Label>
+              {/* Usernames only use a–z, 0–9, "_" and ".", so this field is
+                  always left-to-right, with the "@" in front */}
+              <div dir="ltr" className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+                  className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-sm font-bold text-ink/60"
                 >
                   @
                 </span>
@@ -233,7 +261,7 @@ function EditProfileDrawer({
                     setUsername(normalizeUsername(e.target.value))
                   }
                   placeholder="your_name"
-                  className="pl-7"
+                  className="h-11 ps-7"
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -245,10 +273,10 @@ function EditProfileDrawer({
                 id="username-status"
                 aria-live="polite"
                 className={cn(
-                  'min-h-4 text-xs',
-                  usernameStatus.tone === 'error' && 'text-destructive',
-                  usernameStatus.tone === 'ok' && 'text-emerald-600',
-                  usernameStatus.tone === 'muted' && 'text-muted-foreground',
+                  'min-h-4 text-xs font-semibold',
+                  usernameStatus.tone === 'error' && 'text-rose-600',
+                  usernameStatus.tone === 'ok' && 'text-emerald-700',
+                  usernameStatus.tone === 'muted' && 'text-ink/70',
                 )}
               >
                 {usernameStatus.text}
@@ -256,19 +284,26 @@ function EditProfileDrawer({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="location">Location</Label>
+              <Label htmlFor="location" className={LABEL_CLASS}>
+                Location
+              </Label>
               <Input
                 id="location"
+                dir="auto"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. Tokyo, Japan"
+                className="h-11"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="bio">Bio</Label>
+              <Label htmlFor="bio" className={LABEL_CLASS}>
+                Bio
+              </Label>
               <Textarea
                 id="bio"
+                dir="auto"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Tell travellers a bit about yourself…"
@@ -278,13 +313,20 @@ function EditProfileDrawer({
             </div>
           </div>
 
-          <DrawerFooter>
-            <Button onClick={handleSave} disabled={!canSave}>
+          {/* Dashed "ticket" line above the buttons */}
+          <div
+            aria-hidden="true"
+            className="mx-4 border-t-2 border-dashed border-ink/20"
+          />
+          <DrawerFooter className="mt-0 grid grid-cols-2 gap-3">
+            <DrawerClose asChild>
+              <Button variant="outline" className="h-11">
+                Cancel
+              </Button>
+            </DrawerClose>
+            <Button onClick={handleSave} disabled={!canSave} className="h-11">
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
-            <DrawerClose asChild>
-              <Button variant="outline">Cancel</Button>
-            </DrawerClose>
           </DrawerFooter>
         </div>
       </DrawerContent>
@@ -292,22 +334,20 @@ function EditProfileDrawer({
   )
 }
 
-// ── ProfileTab ─────────────────────────────────────────────────────────────
-export function ProfileTab01() {
-  const { data: user } = authClient.useSession()
+// ── ProfileBanner ──────────────────────────────────────────────────────────
+
+/**
+ * The bright header of the account page: your photo, name and @username,
+ * stickers for your location and trips, and the "Edit profile" button.
+ * `children` are extra buttons shown next to it (e.g. "Sign out").
+ */
+export function ProfileBanner({ children }: { children?: ReactNode }) {
+  const profile = useMyProfile()
   const { refreshSession } = useAuth()
   const queryClient = useQueryClient()
 
-  const name = user?.user.name ?? 'Traveller'
-  const username = user?.user.username ?? ''
-  const email = user?.user.email ?? '—'
-  const image = user?.user.image ?? ''
-  const location = (user?.user as any)?.location ?? null
-  const bio = (user?.user as any)?.bio ?? null
-  const tripCount = (user?.user as any)?.tripCount ?? 0
-
   async function handleSave(data: ProfileFormValues) {
-    const usernameChanged = data.username !== username
+    const usernameChanged = data.username !== profile.username
     // better-auth returns errors instead of throwing them, so check `error`
     const { error } = await authClient.updateUser({
       name: data.name,
@@ -339,53 +379,153 @@ export function ProfileTab01() {
   }
 
   return (
-    <div className="w-full max-w-lg mx-auto">
-      {/* ── Card ── */}
-      <div>
-        <div className="px-5 pt-5 pb-5 flex flex-col items-center text-center">
-          {/* Avatar */}
-          <Avatar className="size-16 ring-4 ring-card shadow-md mb-3">
-            <AvatarImage src={image} alt={name} />
-            <AvatarFallback className="text-base font-semibold bg-stone-700 text-stone-100">
-              {getInitials(name)}
+    <section
+      className={cn(
+        'relative overflow-hidden rounded-3xl border-2 border-ink bg-linear-to-br shadow-pop',
+        ACCOUNT_PALETTE.cover,
+      )}
+    >
+      <Pattern name="confetti" className="text-ink/15" />
+      {/* Two soft translucent "suns" give the banner some depth */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-20 -right-16 size-64 rounded-full bg-white/30"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-28 left-1/4 size-52 rounded-full bg-white/20"
+      />
+
+      <div className="relative flex flex-col gap-6 p-5 sm:p-8 md:flex-row md:items-end md:justify-between">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+          <Avatar className="size-20 border-[3px] border-ink shadow-pop sm:size-28">
+            <AvatarImage src={profile.image} alt={profile.name} />
+            <AvatarFallback
+              className={cn(
+                'text-2xl font-black text-ink sm:text-3xl',
+                pickPalette(profile.id).soft,
+              )}
+            >
+              {getInitials(profile.name)}
             </AvatarFallback>
           </Avatar>
 
-          {/* Name + email */}
-          <div className="space-y-0.5 mb-2">
-            <h2 className="text-base font-semibold leading-tight tracking-tight truncate">
-              {name}
-            </h2>
-            <p className="text-sm text-muted-foreground truncate">{email}</p>
-          </div>
+          {/* items-start: each line is only as wide as its text, so an
+              Arabic or Kurdish name still sits right next to the photo */}
+          <div className="flex min-w-0 flex-col items-start">
+            <Sticker>Account</Sticker>
+            <h1
+              dir="auto"
+              className="mt-2.5 max-w-full text-2xl leading-tight font-black tracking-tight wrap-break-word text-ink sm:text-4xl"
+            >
+              {profile.name}
+            </h1>
+            {profile.username && (
+              <p className="max-w-full truncate text-sm font-bold text-ink/80 sm:text-base">
+                @{profile.username}
+              </p>
+            )}
 
-          {/* Location */}
-          {location && (
-            <div className="mb-3">
-              <LocationTag location={location} />
+            <div className="mt-3 flex max-w-full flex-wrap items-center gap-2">
+              {profile.location && (
+                // The place is shown as typed (normal-case), and a very long
+                // one gets "…" instead of pushing the banner off the screen
+                <Sticker tilt="none" className="max-w-full normal-case">
+                  <HugeiconsIcon
+                    icon={PinLocation02Icon}
+                    size={12}
+                    strokeWidth={2.5}
+                    className="shrink-0"
+                  />
+                  <span dir="auto" className="min-w-0 truncate">
+                    {profile.location}
+                  </span>
+                </Sticker>
+              )}
+              <Sticker tone="yellow" tilt="right">
+                {profile.tripCount} {profile.tripCount === 1 ? 'Trip' : 'Trips'}
+              </Sticker>
             </div>
-          )}
+          </div>
+        </div>
 
-          {/* Trip count */}
-          <TripCountBadge count={tripCount} />
-
-          {/* Bio */}
-          {bio && (
-            <p className="text-sm text-muted-foreground leading-relaxed pt-3 mt-3 w-full">
-              {bio}
-            </p>
-          )}
-
-          {/* Edit button */}
+        {/* Equal-width buttons side by side on phones, natural width above */}
+        <div className="grid shrink-0 auto-cols-fr grid-flow-col gap-3 sm:flex">
           <EditProfileDrawer
-            initialName={name}
-            initialUsername={username}
-            initialBio={bio}
-            initialLocation={location}
+            initialName={profile.name}
+            initialUsername={profile.username}
+            initialBio={profile.bio}
+            initialLocation={profile.location}
             onSave={handleSave}
           />
+          {children}
         </div>
       </div>
+    </section>
+  )
+}
+
+// ── ProfileTab ─────────────────────────────────────────────────────────────
+
+function ProfileDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-bold wrap-break-word text-ink">{value}</dd>
     </div>
+  )
+}
+
+/**
+ * The "Profile" tab of the account page: your bio and account details.
+ * (Your photo, name and location are in the ProfileBanner above the tabs.)
+ */
+export function ProfileTab01() {
+  const profile = useMyProfile()
+  const memberSince = formatMonthYear(profile.createdAt)
+
+  return (
+    <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+      <h2 className="text-lg font-black tracking-tight text-ink">About me</h2>
+
+      {/* The bio sits on a pale pink "note" with a faint pattern */}
+      <div
+        className={cn(
+          'relative mt-3 overflow-hidden rounded-2xl p-4 sm:p-5',
+          ACCOUNT_PALETTE.tint,
+        )}
+      >
+        <Pattern name="confetti" className="text-ink/[0.06]" />
+        {profile.bio ? (
+          <p
+            dir="auto"
+            className="relative text-base leading-relaxed font-semibold whitespace-pre-line text-ink sm:text-lg"
+          >
+            {profile.bio}
+          </p>
+        ) : (
+          <div className="relative">
+            <p className="font-black text-ink">No bio yet</p>
+            <p className="mt-1 text-sm text-ink/70">
+              Add a few words about yourself with Edit profile.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="my-5 border-t-2 border-dashed border-ink/20"
+      />
+
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <ProfileDetail label="Email" value={profile.email} />
+        {memberSince && (
+          <ProfileDetail label="Member since" value={memberSince} />
+        )}
+      </dl>
+    </section>
   )
 }

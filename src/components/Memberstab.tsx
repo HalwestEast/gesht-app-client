@@ -5,14 +5,14 @@ import {
   Delete02Icon,
   PencilEdit01Icon,
   PlusSignIcon,
+  Tick02Icon,
 } from '@hugeicons/core-free-icons'
-import { Rating } from '@smastrom/react-rating'
+import { Rating, Star } from '@smastrom/react-rating'
+import type { ItemStyles } from '@smastrom/react-rating'
 import type {
   ResponsibilityType,
   TripResponsibility,
 } from '@/hooks/api/Useresponsibilities'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -34,6 +34,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import InviteUsersDrawer from '@/components/FollowingDrawer'
+import { Sticker } from '@/components/pop/Sticker'
+import { PersonAvatar } from '@/components/trip-sections/PersonAvatar'
 import {
   useAssignResponsibility,
   useGetTripResponsibilities,
@@ -44,6 +46,7 @@ import {
   RESPONSIBILITY_CONFIG,
   getResponsibilitiesByGroup,
 } from '@/config/Responsibilityconfig'
+import { cn } from '@/lib/utils'
 
 interface Member {
   id: number
@@ -81,26 +84,57 @@ const NOTES_PLACEHOLDER: Partial<Record<ResponsibilityType, string>> = {
   other: 'Add any relevant notes…',
 }
 
+/** Rating stars in the pop style: yellow (#facc15) with ink (#18181b) outlines. */
+const STAR_STYLES: ItemStyles = {
+  itemShapes: Star,
+  itemStrokeWidth: 2,
+  activeFillColor: '#facc15',
+  activeStrokeColor: '#18181b',
+  inactiveFillColor: '#ffffff',
+  inactiveStrokeColor: '#18181b',
+}
+
+/** The round colour badge of a role: its icon on a pale circle of its own colour. */
+function RoleIcon({ type }: { type: ResponsibilityType }) {
+  const config = RESPONSIBILITY_CONFIG[type]
+  return (
+    // config.color is a text colour (e.g. text-blue-500): the icon uses it,
+    // and bg-current/15 turns the same colour into a pale circle behind it
+    <span
+      className={cn(
+        'grid size-7 shrink-0 place-items-center rounded-full bg-current/15',
+        config.color,
+      )}
+    >
+      {/* text-current keeps the colour inside menus, which grey out plain icons */}
+      <HugeiconsIcon
+        icon={config.icon}
+        strokeWidth={2.5}
+        className="size-4 text-current"
+      />
+    </span>
+  )
+}
+
 function MemberAvatarStack({ members }: { members: Array<Member> }) {
   const visible = members.slice(0, 5)
   const overflow = members.length - visible.length
   return (
     <div className="flex items-center">
-      <div className="flex -space-x-2">
+      {/* A small overlap: the ink outlines keep the circles apart */}
+      <div className="flex -space-x-1.5">
         {visible.map((member) => (
-          <Avatar
+          <PersonAvatar
             key={member.id}
-            className="h-7 w-7 border-2 border-background"
-          >
-            <AvatarImage src={member.user.image ?? undefined} />
-            <AvatarFallback className="text-[10px]">
-              {member.user.name.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+            name={member.user.name}
+            image={member.user.image}
+            seed={member.user.id}
+            size="sm"
+          />
         ))}
       </div>
       {overflow > 0 && (
-        <span className="ml-2 text-xs font-medium text-zinc-400">
+        <span className="ms-2 text-xs font-bold text-ink/70">
           +{overflow} more
         </span>
       )}
@@ -130,19 +164,20 @@ function RemoveResponsibilityDialog({
           <AlertDialogTitle>Remove responsibility?</AlertDialogTitle>
           <AlertDialogDescription>
             This will remove{' '}
-            <span className="font-medium text-foreground">
-              {responsibilityLabel}
-            </span>{' '}
+            <span className="font-bold text-ink">{responsibilityLabel}</span>{' '}
             from{' '}
-            <span className="font-medium text-foreground">{memberName}</span>.
+            <span dir="auto" className="font-bold text-ink">
+              {memberName}
+            </span>
+            .
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
           <AlertDialogAction
+            variant="destructive"
             onClick={onConfirm}
             disabled={isLoading}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             {isLoading ? 'Removing...' : 'Remove'}
           </AlertDialogAction>
@@ -152,6 +187,7 @@ function RemoveResponsibilityDialog({
   )
 }
 
+/** One role of a member, shown as a chip. Tapping it opens its notes. */
 function ResponsibilityRow({
   responsibility,
   responsibilityId,
@@ -216,139 +252,138 @@ function ResponsibilityRow({
     )
   }
 
-  return (
+  const chipClassName = cn(
+    'inline-flex h-10 items-center gap-2 rounded-full border-2 border-ink ps-1 pe-3 text-sm font-bold text-ink shadow-pop-sm md:h-9',
+    expanded ? 'bg-yellow-200' : 'bg-white',
+  )
+
+  const chipContent = (
     <>
-      <div
-        className={`rounded-xl border overflow-hidden transition-colors
-          ${expanded ? 'border-zinc-300 bg-white shadow-sm' : 'border-zinc-200 bg-zinc-50'}`}
-      >
-        <div
-          onClick={handleToggle}
-          role={isExpandable ? 'button' : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left ${isExpandable ? 'cursor-pointer' : 'cursor-default'}`}
-        >
-          {/* Icon tile */}
-          <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-zinc-200 shrink-0 shadow-sm">
-            <HugeiconsIcon
-              icon={config.icon}
-              size={16}
-              strokeWidth={2.5}
-              className={config.color}
-            />
-          </span>
-
-          {/* Label */}
-          <span className="flex-1 text-sm font-medium text-zinc-700">
-            {config.label}
-          </span>
-
-          {/* Chevron — only shown when row is expandable */}
-          {isExpandable && (
-            <HugeiconsIcon
-              icon={ArrowDown01Icon}
-              size={15}
-              strokeWidth={2}
-              className={`text-zinc-400 transition-transform duration-200 shrink-0
-                ${expanded ? 'rotate-180' : ''}`}
-            />
+      <RoleIcon type={responsibility} />
+      {config.label}
+      {/* The arrow only shows when the chip can be opened */}
+      {isExpandable && (
+        <HugeiconsIcon
+          icon={ArrowDown01Icon}
+          size={15}
+          strokeWidth={2.5}
+          className={cn(
+            'shrink-0 motion-safe:transition-transform motion-safe:duration-200',
+            expanded && 'rotate-180',
           )}
-        </div>
+        />
+      )}
+    </>
+  )
 
-        {/* ── Expanded panel ── */}
-        {expanded && (
-          <div className="px-3 pb-3 space-y-3">
-            <div className="h-px bg-zinc-100" />
+  return (
+    // An open role takes a whole line, so its notes fit underneath
+    <li
+      className={cn(
+        'flex flex-col items-start gap-2',
+        expanded && 'basis-full',
+      )}
+    >
+      {isExpandable ? (
+        <button
+          type="button"
+          onClick={handleToggle}
+          aria-expanded={expanded}
+          className={cn(
+            chipClassName,
+            'transition-[translate,box-shadow,background-color] outline-none hover:shadow-pop focus-visible:ring-4 focus-visible:ring-sky-300/70 motion-safe:hover:-translate-y-px',
+            !expanded && 'hover:bg-yellow-100',
+          )}
+        >
+          {chipContent}
+        </button>
+      ) : (
+        <span className={chipClassName}>{chipContent}</span>
+      )}
 
-            {editing ? (
-              /* Edit mode */
-              <div className="space-y-2.5">
-                <Textarea
-                  autoFocus
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder={
-                    NOTES_PLACEHOLDER[responsibility] ??
-                    'Add any relevant notes…'
-                  }
-                  className="text-sm resize-none min-h-[88px] bg-zinc-50 placeholder:text-zinc-400"
-                  onKeyDown={(e) => e.stopPropagation()}
-                />
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1 h-11 text-sm font-medium"
-                    onClick={handleCancelEdit}
-                    disabled={updateResponsibility.isPending}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="flex-1 h-11 text-sm font-medium"
-                    onClick={handleSave}
-                    disabled={!isDirty || updateResponsibility.isPending}
-                  >
-                    {updateResponsibility.isPending ? 'Saving…' : 'Save note'}
-                  </Button>
-                </div>
+      {/* Expanded panel: the notes, like a sticky note under the chip */}
+      {expanded && (
+        <div className="w-full rounded-2xl border-2 border-ink bg-yellow-50 p-3">
+          {editing ? (
+            <div className="space-y-2.5">
+              <Textarea
+                autoFocus
+                dir="auto"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder={
+                  NOTES_PLACEHOLDER[responsibility] ?? 'Add any relevant notes…'
+                }
+                className="min-h-22 resize-none text-sm"
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="h-10 flex-1 sm:flex-none"
+                  onClick={handleCancelEdit}
+                  disabled={updateResponsibility.isPending}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="h-10 flex-1 sm:flex-none"
+                  onClick={handleSave}
+                  disabled={!isDirty || updateResponsibility.isPending}
+                >
+                  {updateResponsibility.isPending ? 'Saving…' : 'Save note'}
+                </Button>
               </div>
-            ) : (
-              /* View mode */
-              <>
-                {/* Note content */}
-                <div className="min-h-8">
-                  {hasNotes ? (
-                    <p className="text-sm text-zinc-600 leading-relaxed">
-                      {notes}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-zinc-400 italic">
-                      No notes yet.
-                    </p>
+            </div>
+          ) : (
+            <>
+              {hasNotes ? (
+                <p
+                  dir="auto"
+                  className="text-sm leading-relaxed whitespace-pre-wrap text-ink/80"
+                >
+                  {notes}
+                </p>
+              ) : (
+                <p className="text-sm text-ink/60 italic">No notes yet.</p>
+              )}
+
+              {(canEdit || canRemove) && (
+                <div className="mt-3 flex gap-2">
+                  {canEdit && (
+                    <Button
+                      variant="outline"
+                      className="h-10 flex-1 sm:flex-none"
+                      onClick={handleStartEdit}
+                    >
+                      <HugeiconsIcon
+                        icon={PencilEdit01Icon}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                      {hasNotes ? 'Edit note' : 'Add note'}
+                    </Button>
+                  )}
+                  {canRemove && (
+                    <Button
+                      variant="outline"
+                      className="h-10 flex-1 text-rose-600 hover:bg-rose-50 sm:flex-none"
+                      onClick={() => setConfirmOpen(true)}
+                    >
+                      <HugeiconsIcon
+                        icon={Delete02Icon}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                      Remove
+                    </Button>
                   )}
                 </div>
-
-                {/* Action buttons — tall, easy to tap, clearly separated */}
-                {(canEdit || canRemove) && (
-                  <div className="flex gap-2 pt-1">
-                    {canEdit && (
-                      <button
-                        onClick={handleStartEdit}
-                        className="flex-1 flex items-center justify-center gap-2
-                          h-11 rounded-xl border border-zinc-200 bg-zinc-50
-                          active:bg-zinc-200 text-sm font-medium text-zinc-600
-                          transition-colors"
-                      >
-                        <HugeiconsIcon
-                          icon={PencilEdit01Icon}
-                          size={16}
-                          strokeWidth={2}
-                        />
-                        {hasNotes ? 'Edit note' : 'Add note'}
-                      </button>
-                    )}
-                    {canRemove && (
-                      <button
-                        onClick={() => setConfirmOpen(true)}
-                        className="flex-1 flex items-center justify-center gap-2
-                          h-11 rounded-xl border border-red-100 bg-red-50
-                          active:bg-red-200 text-sm font-medium text-red-500
-                          transition-colors"
-                      >
-                        <HugeiconsIcon
-                          icon={Delete02Icon}
-                          size={16}
-                          strokeWidth={2}
-                        />
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       <RemoveResponsibilityDialog
         open={confirmOpen}
@@ -358,7 +393,7 @@ function ResponsibilityRow({
         onConfirm={handleConfirmRemove}
         isLoading={removeResponsibility.isPending}
       />
-    </>
+    </li>
   )
 }
 
@@ -389,25 +424,22 @@ function AssignResponsibilityDropdown({
         <Button
           variant="outline"
           size="sm"
-          className="h-7 px-2.5 gap-1.5 rounded-full text-xs font-medium
-            text-zinc-500 border-dashed border-zinc-300
-            hover:border-zinc-500 hover:text-zinc-800 hover:bg-zinc-50
-            shrink-0 transition-colors"
+          className="h-10 shrink-0 rounded-full px-3 text-xs md:h-8"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={12} strokeWidth={2.5} />
           Add role
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="text-xs font-semibold text-zinc-600 px-2 pb-1">
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="px-2 pb-1 font-black tracking-tight text-ink">
           Assign responsibility
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-ink/10" />
         {groups.map((group, gi) => (
           <div key={group.group}>
-            {gi > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-zinc-400 px-2 py-1.5">
+            {gi > 0 && <DropdownMenuSeparator className="bg-ink/10" />}
+            <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
               {group.group}
             </DropdownMenuLabel>
             {group.items.map(([key, config]) => {
@@ -417,20 +449,18 @@ function AssignResponsibilityDropdown({
                   key={key}
                   onSelect={() => !alreadyAssigned && handleAssign(key)}
                   disabled={alreadyAssigned || assign.isPending}
-                  className="flex items-center gap-2.5 py-2 text-sm"
+                  className="gap-2.5 py-2 font-semibold"
                 >
-                  <span className="flex items-center justify-center w-6 h-6 rounded-md bg-zinc-100 shrink-0">
-                    <HugeiconsIcon
-                      icon={config.icon}
-                      size={14}
-                      strokeWidth={2}
-                      className={config.color}
-                    />
-                  </span>
+                  <RoleIcon type={key} />
                   <span className="flex-1">{config.label}</span>
                   {alreadyAssigned && (
-                    <span className="text-[10px] text-zinc-400 bg-zinc-100 px-1.5 py-0.5 rounded-full">
-                      ✓
+                    <span className="grid size-5 place-items-center rounded-full border-2 border-ink bg-lime-300">
+                      <HugeiconsIcon
+                        icon={Tick02Icon}
+                        strokeWidth={3}
+                        className="size-3 text-ink"
+                      />
+                      <span className="sr-only">Already assigned</span>
                     </span>
                   )}
                 </DropdownMenuItem>
@@ -457,67 +487,84 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
   )
 
   return (
-    <section className="w-full rounded-2xl border bg-background p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-5">
-        <MemberAvatarStack members={trip.members} />
-        {isTripCreator && <InviteUsersDrawer trip={trip} tripId={trip.id} />}
+    <section className="w-full rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+      {/* Header: title and count, who's coming, and the invite button */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-black tracking-tight text-ink">
+            Members
+          </h2>
+          <Sticker tilt="none">{trip.members.length}</Sticker>
+        </div>
+        <div className="flex items-center gap-3">
+          <MemberAvatarStack members={trip.members} />
+          {isTripCreator && <InviteUsersDrawer trip={trip} tripId={trip.id} />}
+        </div>
       </div>
 
-      <div className="space-y-3">
+      <ul className="space-y-3">
         {trip.members.map((member: Member) => {
           const memberResponsibilities =
             responsibilitiesByUser[member.user.id] ?? []
           const assignedTypes = memberResponsibilities.map(
             (r) => r.responsibility,
           )
+          const isCreator = member.role === 'admin'
+          // Only show stars once someone has rated (a rating of 0 means none yet)
+          const rating = member.rating ?? 0
 
           return (
-            <div key={member.id} className="rounded-xl border p-3 space-y-3">
+            <li
+              key={member.id}
+              className="rounded-2xl border-2 border-ink bg-white p-3 shadow-pop-sm"
+            >
               {/* Member header row */}
               <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarImage src={member.user.image ?? undefined} />
-                  <AvatarFallback className="text-xs">
-                    {member.user.name.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <PersonAvatar
+                  name={member.user.name}
+                  image={member.user.image}
+                  seed={member.user.id}
+                  size="lg"
+                />
 
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-medium truncate">
-                      {member.user.name}
-                    </p>
-                    {member.rating && (
-                      <Rating
-                        style={{ maxWidth: 70 }}
-                        value={member.rating}
-                        readOnly
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 ml-auto">
-                  {member.role === 'admin' && (
-                    <Badge
-                      variant="outline"
-                      className="text-xs capitalize hidden sm:inline-flex"
-                    >
-                      Creator
-                    </Badge>
-                  )}
-                  {isTripCreator && (
-                    <AssignResponsibilityDropdown
-                      tripId={tripId}
-                      memberId={member.user.id}
-                      existingResponsibilities={assignedTypes}
-                    />
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  <p
+                    dir="auto"
+                    className="max-w-full truncate text-sm font-bold text-ink"
+                  >
+                    {member.user.name}
+                  </p>
+                  {(isCreator || rating > 0) && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isCreator && (
+                        <Sticker tone="yellow" tilt="right">
+                          Creator
+                        </Sticker>
+                      )}
+                      {rating > 0 && (
+                        <Rating
+                          style={{ maxWidth: 76 }}
+                          value={rating}
+                          itemStyles={STAR_STYLES}
+                          readOnly
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
+
+                {isTripCreator && (
+                  <AssignResponsibilityDropdown
+                    tripId={tripId}
+                    memberId={member.user.id}
+                    existingResponsibilities={assignedTypes}
+                  />
+                )}
               </div>
 
+              {/* Their roles, below a dashed "ticket" line */}
               {memberResponsibilities.length > 0 && (
-                <div className="space-y-1.5">
+                <ul className="mt-3 flex flex-wrap gap-2 border-t-2 border-dashed border-ink/20 pt-3">
                   {memberResponsibilities.map((r) => (
                     <ResponsibilityRow
                       key={r.id}
@@ -530,12 +577,12 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
                       canRemove={isTripCreator}
                     />
                   ))}
-                </div>
+                </ul>
               )}
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </section>
   )
 }

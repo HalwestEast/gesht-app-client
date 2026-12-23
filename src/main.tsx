@@ -9,14 +9,18 @@ import { Spinner } from './components/ui/spinner.tsx'
 import { TooltipProvider } from './components/ui/tooltip.tsx'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext.tsx'
-import { cn } from '@/lib/utils'
 
 const queryClient = new QueryClient()
 
-/** An ink spinner on a round white sticker, centred in the space it gets */
-function PageSpinner({ className }: { className?: string }) {
+/**
+ * Loading screen: an ink spinner on a round white sticker, on the same warm
+ * paper and dot grid as the app pages. It is `fixed` to the whole screen, so
+ * it looks the same whether the whole app or just one page is loading (the
+ * nav bars have z-40, so they stay on top of it).
+ */
+function PageSpinner() {
   return (
-    <div className={cn('flex items-center justify-center', className)}>
+    <div className="fixed inset-0 flex items-center justify-center bg-paper bg-[radial-gradient(rgb(24_24_27/0.08)_1px,transparent_1.2px)] bg-size-[18px_18px]">
       <div className="flex size-14 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-pop">
         <Spinner className="size-6" />
       </div>
@@ -34,11 +38,7 @@ const router = createRouter({
   scrollRestoration: true,
   defaultStructuralSharing: true,
   defaultPreloadStaleTime: 0,
-  // Shown inside the page layout while a page loads, so it fills the content
-  // area (flex-1) instead of the whole screen
-  defaultPendingComponent: () => (
-    <PageSpinner className="min-h-[50dvh] flex-1" />
-  ),
+  defaultPendingComponent: PageSpinner,
 })
 
 declare module '@tanstack/react-router' {
@@ -52,11 +52,7 @@ function InnerApp() {
   const auth = useAuth()
 
   if (auth.isLoading) {
-    return (
-      // Full screen, on the same warm paper and dot grid as the app pages,
-      // so nothing flashes when the app appears
-      <PageSpinner className="min-h-dvh bg-paper bg-[radial-gradient(rgb(24_24_27/0.08)_1px,transparent_1.2px)] bg-size-[18px_18px]" />
-    )
+    return <PageSpinner />
   }
 
   return <RouterProvider router={router} context={{ queryClient, auth }} />

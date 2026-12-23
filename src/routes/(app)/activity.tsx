@@ -44,9 +44,14 @@ function InfiniteScrollSentinel({
   }, [inView, hasNextPage, isFetchingNextPage, onIntersect])
 
   return (
-    <div ref={ref} className="flex items-center justify-center py-6">
+    // role="status" lets screen readers announce "Loading more activity"
+    <div
+      ref={ref}
+      role="status"
+      className="flex items-center justify-center py-6"
+    >
       {isFetchingNextPage && (
-        <div role="status" className="flex gap-2">
+        <div className="flex gap-2">
           {DOT_COLORS.map((color, i) => (
             <span
               key={color}
@@ -73,6 +78,7 @@ function UnreadSticker({ count }: { count: number }) {
           icon={CheckmarkCircle02Icon}
           size={16}
           strokeWidth={2.5}
+          aria-hidden="true"
         />
         All caught up
       </Sticker>
@@ -102,7 +108,12 @@ function EmptyActivity() {
         <Pattern name="zigzag" className="text-ink/[0.06]" />
         <div className="relative flex flex-col items-center gap-3">
           <span className="mb-1 grid size-14 -rotate-6 place-items-center rounded-2xl border-2 border-ink bg-violet-300 text-ink shadow-pop-sm">
-            <HugeiconsIcon icon={FlashIcon} size={26} strokeWidth={2} />
+            <HugeiconsIcon
+              icon={FlashIcon}
+              size={26}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
           </span>
           <h2 className="text-lg font-black tracking-tight text-ink">
             No Activities

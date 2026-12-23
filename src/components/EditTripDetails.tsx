@@ -1,13 +1,14 @@
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Pencil, MapPin, AlignLeft, Calendar, Tags, Trash2 } from 'lucide-react'
+import { AlignLeft, Calendar, MapPin, Pencil, Tags, Trash2 } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
+import { MapsEditingIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
 import { Label } from './ui/label'
 import { EditTags } from './EditTags'
-import { Badge } from './ui/badge'
 import { ResponsiveModal } from './ResponsiveModal'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
@@ -20,11 +21,12 @@ import {
   AlertDialogContent,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { MapsEditingIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { Sticker } from '@/components/pop/Sticker'
+import { TripStrip } from '@/components/trip-hero/TripStrip'
 
 type TripFormData = {
   title: string
@@ -33,6 +35,10 @@ type TripFormData = {
   startDate: string
   endDate: string
 }
+
+/** Small uppercase field labels, like the labels on a boarding pass */
+const LABEL_CLASS =
+  'text-[11px] font-extrabold tracking-widest text-ink/60 uppercase'
 
 export function EditTripDetails({
   trip,
@@ -132,17 +138,16 @@ export function EditTripDetails({
       {/* Title */}
       <form.Field name="title">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
-            <Label
-              htmlFor="title"
-              className="flex items-center gap-2 text-sm font-medium"
-            >
-              <Pencil size={15} className="text-muted-foreground" />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="title" className={LABEL_CLASS}>
+              <Pencil size={14} strokeWidth={2.5} />
               Trip name
             </Label>
             <Input
               id="title"
-              placeholder="e.g. Summer in Lisbon 🌊"
+              dir="auto"
+              className="h-11"
+              placeholder="e.g. Summer in Lisbon"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
@@ -154,17 +159,16 @@ export function EditTripDetails({
       {/* Destination */}
       <form.Field name="destination">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
-            <Label
-              htmlFor="destination"
-              className="flex items-center gap-2 text-sm font-medium"
-            >
-              <MapPin size={15} className="text-muted-foreground" />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="destination" className={LABEL_CLASS}>
+              <MapPin size={14} strokeWidth={2.5} />
               Destination
             </Label>
             <Input
               id="destination"
-              placeholder="e.g. Tokyo, Japan 🗾"
+              dir="auto"
+              className="h-11"
+              placeholder="e.g. Tokyo, Japan"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
@@ -176,16 +180,14 @@ export function EditTripDetails({
       {/* Description */}
       <form.Field name="description">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
-            <Label
-              htmlFor="description"
-              className="flex items-center gap-2 text-sm font-medium"
-            >
-              <AlignLeft size={15} className="text-muted-foreground" />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="description" className={LABEL_CLASS}>
+              <AlignLeft size={14} strokeWidth={2.5} />
               Description
             </Label>
             <Textarea
               id="description"
+              dir="auto"
               placeholder="Activities, goals, must-eats — anything goes..."
               rows={3}
               className="resize-none"
@@ -201,18 +203,15 @@ export function EditTripDetails({
       <div className="grid grid-cols-2 gap-3">
         <form.Field name="startDate">
           {(field) => (
-            <div className="flex flex-col gap-1.5">
-              <Label
-                htmlFor="startDate"
-                className="flex items-center gap-2 text-sm font-medium"
-              >
-                <Calendar size={15} className="text-muted-foreground" />
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="startDate" className={LABEL_CLASS}>
+                <Calendar size={14} strokeWidth={2.5} />
                 Departing
               </Label>
               <Input
                 id="startDate"
                 type="date"
-                className="cursor-pointer"
+                className="h-11 cursor-pointer"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -224,18 +223,15 @@ export function EditTripDetails({
 
         <form.Field name="endDate">
           {(field) => (
-            <div className="flex flex-col gap-1.5">
-              <Label
-                htmlFor="endDate"
-                className="flex items-center gap-2 text-sm font-medium"
-              >
-                <Calendar size={15} className="text-muted-foreground" />
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="endDate" className={LABEL_CLASS}>
+                <Calendar size={14} strokeWidth={2.5} />
                 Returning
               </Label>
               <Input
                 id="endDate"
                 type="date"
-                className="cursor-pointer"
+                className="h-11 cursor-pointer"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -246,65 +242,82 @@ export function EditTripDetails({
         </form.Field>
       </div>
 
-      {/* Tags */}
-      <div className="flex flex-col gap-1.5">
-        <Label className="flex items-center gap-2 text-sm font-medium">
-          <Tags size={15} className="text-muted-foreground" />
+      {/* Tags: the whole box opens the tag editor */}
+      <div className="flex flex-col gap-2">
+        <Label className={LABEL_CLASS}>
+          <Tags size={14} strokeWidth={2.5} />
           Tags
         </Label>
         <button
           type="button"
           onClick={() => setTagsOpen(true)}
-          className="w-full text-left"
+          className="flex min-h-11 w-full items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 text-start transition-[background-color,box-shadow] outline-none hover:bg-yellow-50 hover:shadow-pop-sm focus-visible:ring-4 focus-visible:ring-sky-300/70"
         >
-          <div className="flex flex-wrap gap-2 min-h-10 px-3 py-2.5 border border-input rounded-md hover:bg-accent/50 transition-colors">
-            {tags && tags.length > 0 ? (
+          <span className="flex flex-1 flex-wrap gap-1.5">
+            {tags.length > 0 ? (
               tags.map((tag) => (
-                <Badge
+                <Sticker
                   key={tag.id}
-                  variant="secondary"
-                  className="rounded-full"
+                  tone="yellow"
+                  tilt="none"
+                  className="shadow-none"
                 >
-                  {tag.name}
-                </Badge>
+                  <span dir="auto">{tag.name}</span>
+                </Sticker>
               ))
             ) : (
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm font-medium text-ink/60">
                 Click to add tags...
               </span>
             )}
-          </div>
+          </span>
+          <Pencil
+            size={14}
+            strokeWidth={2.5}
+            className="shrink-0 text-ink/60"
+          />
         </button>
       </div>
 
-      {/* Delete */}
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" className="text-destructive mt-2 w-full">
-            <Trash2 size={15} />
-            {trip.status === 'completed'
-              ? 'Remove from feed'
-              : 'Delete this trip'}
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {trip.status === 'completed'
-                ? 'Remove this trip from your feed?'
-                : 'Are you sure you want to delete this trip?'}
-            </AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => handleDelete(trip.id, trip.status)}
+      {/* Delete, below a ticket divider so it sits apart from the form */}
+      <div className="border-t-2 border-dashed border-ink/20 pt-5">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-11 w-full text-rose-600 hover:bg-rose-50"
             >
-              Continue
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              <Trash2 size={15} />
+              {trip.status === 'completed'
+                ? 'Remove from feed'
+                : 'Delete this trip'}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogMedia className="size-14 rounded-2xl border-2 border-ink bg-rose-200 text-ink shadow-pop-sm">
+                <Trash2 className="size-6" />
+              </AlertDialogMedia>
+              <AlertDialogTitle className="text-xl font-black tracking-tight text-ink">
+                {trip.status === 'completed'
+                  ? 'Remove this trip from your feed?'
+                  : 'Are you sure you want to delete this trip?'}
+              </AlertDialogTitle>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              {/* size="lg" keeps the buttons at least 40px tall for fingers */}
+              <AlertDialogCancel size="lg">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                size="lg"
+                onClick={() => handleDelete(trip.id, trip.status)}
+              >
+                Continue
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   )
 
@@ -321,13 +334,23 @@ export function EditTripDetails({
         open={isOpen}
         onOpenChange={setIsOpen}
         trigger={
-          <Button size="icon" variant="outline" className="rounded-full">
-            <HugeiconsIcon icon={MapsEditingIcon} />
+          <Button
+            size="icon-lg"
+            variant="outline"
+            className="rounded-full"
+            aria-label="Edit trip"
+          >
+            <HugeiconsIcon
+              icon={MapsEditingIcon}
+              strokeWidth={2}
+              className="size-5"
+            />
           </Button>
         }
         title="Edit trip"
         description="Update your trip details below."
         actions={footerActions}
+        banner={<TripStrip tripId={trip.id} />}
       >
         <form
           onSubmit={(e) => {

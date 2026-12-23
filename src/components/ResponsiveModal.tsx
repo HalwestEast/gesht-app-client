@@ -20,6 +20,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -55,6 +56,11 @@ interface ResponsiveModalProps {
   onOpenChange?: (open: boolean) => void
   /** Max width class for the dialog (desktop). Default: "sm:max-w-[425px]" */
   dialogClassName?: string
+  /**
+   * Optional decoration along the top edge, e.g. <TripStrip tripId={1} />
+   * for a band in a trip's colours
+   */
+  banner?: React.ReactNode
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -68,6 +74,7 @@ export function ResponsiveModal({
   open,
   onOpenChange,
   dialogClassName = 'sm:max-w-[425px]',
+  banner,
 }: ResponsiveModalProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -79,11 +86,24 @@ export function ResponsiveModal({
     return (
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-        <DialogContent className={dialogClassName}>
+        <DialogContent
+          className={cn(
+            // Scroll inside the dialog when it is taller than the screen
+            'max-h-[calc(100dvh-2rem)] overflow-y-auto',
+            // Leave room for the banner along the top edge
+            banner && 'pt-9',
+            dialogClassName,
+          )}
+        >
+          {banner}
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
+            <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+              {title}
+            </DialogTitle>
             {description && (
-              <DialogDescription>{description}</DialogDescription>
+              <DialogDescription className="text-ink/70">
+                {description}
+              </DialogDescription>
             )}
           </DialogHeader>
 
@@ -95,6 +115,7 @@ export function ResponsiveModal({
                 <Button
                   key={action.label}
                   variant={action.variant ?? 'default'}
+                  className="h-10"
                   onClick={() => {
                     action.onClick?.()
                     if (action.closes) setIsOpen(false)
@@ -113,21 +134,31 @@ export function ResponsiveModal({
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
-      <DrawerContent className="flex flex-col max-h-[90dvh]">
-        <DrawerHeader className="text-left">
-          <DrawerTitle>{title}</DrawerTitle>
-          {description && <DrawerDescription>{description}</DrawerDescription>}
+      {/* overflow-hidden keeps the banner inside the rounded top corners */}
+      <DrawerContent className="flex max-h-[90dvh] flex-col overflow-hidden">
+        {banner}
+        <DrawerHeader>
+          <DrawerTitle className="text-2xl font-black tracking-tight text-ink">
+            {title}
+          </DrawerTitle>
+          {description && (
+            <DrawerDescription className="text-ink/70">
+              {description}
+            </DrawerDescription>
+          )}
         </DrawerHeader>
 
-        <div className="px-4 overflow-y-auto flex-1">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 pb-2">{children}</div>
 
         {actions && actions.length > 0 && (
-          <DrawerFooter className="pt-2 flex-shrink-0">
+          // A soft line separates the buttons from the scrolling form above
+          <DrawerFooter className="shrink-0 border-t-2 border-ink/10 pt-3">
             {actions.map((action) =>
               action.closes ? (
                 <DrawerClose key={action.label} asChild>
                   <Button
                     variant={action.variant ?? 'default'}
+                    className="h-11"
                     onClick={action.onClick}
                   >
                     {action.label}
@@ -137,6 +168,7 @@ export function ResponsiveModal({
                 <Button
                   key={action.label}
                   variant={action.variant ?? 'default'}
+                  className="h-11"
                   onClick={action.onClick}
                 >
                   {action.label}

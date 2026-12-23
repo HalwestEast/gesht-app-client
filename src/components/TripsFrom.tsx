@@ -299,7 +299,11 @@ export function TripForm() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="ms-auto h-10"
+                  className={cn(
+                    'ms-auto h-10',
+                    // Under the chips on phones, it gets its own full-width row
+                    selectedFriends.length > 0 && 'w-full sm:w-auto',
+                  )}
                   onClick={() => setIsDrawerOpen(true)}
                 >
                   {selectedFriendIds.size === 0
@@ -392,12 +396,18 @@ function FriendAvatar({
 }) {
   return (
     // Hidden from screen readers: the friend's name is always written next to it
-    <Avatar aria-hidden="true" size={size} className="border-2 border-ink">
+    <Avatar
+      aria-hidden="true"
+      className={cn(
+        'border-2 border-ink',
+        size === 'sm' ? 'size-7' : 'size-10',
+      )}
+    >
       <AvatarImage src={user.image} alt="" />
       <AvatarFallback
         className={cn(
           'font-bold text-ink',
-          size === 'sm' ? 'text-[9px]' : 'text-xs',
+          size === 'sm' ? 'text-[10px]' : 'text-xs',
           pickPalette(user.id).soft,
         )}
       >
@@ -498,7 +508,7 @@ function FriendsListDrawer({
           </DrawerDescription>
         </DrawerHeader>
 
-        <div className="flex min-h-40 flex-1 flex-col gap-2.5 overflow-y-auto px-5 py-2">
+        <div className="flex min-h-40 flex-1 flex-col gap-2.5 overflow-y-auto px-5 pt-2 pb-5">
           {isLoading && (
             <p className="py-8 text-center text-sm font-bold text-ink/60">
               Loading...
@@ -544,9 +554,11 @@ function FriendsListDrawer({
               >
                 <FriendAvatar user={user} size="lg" />
                 <span className="min-w-0 flex-1">
+                  {/* w-fit keeps a right-to-left name next to its avatar
+                      instead of pushing it to the far edge of the row */}
                   <span
                     dir="auto"
-                    className="block truncate text-sm font-bold text-ink"
+                    className="block w-fit max-w-full truncate text-sm font-bold text-ink"
                   >
                     {user.name}
                   </span>
