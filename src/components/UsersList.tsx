@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { AlertCircle, Search } from 'lucide-react'
+import { AlertCircle, Search, SearchX, UserSearch } from 'lucide-react'
 import { toast } from 'sonner'
+import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import type { UserSearchResult } from '@/hooks/api/useUserSearch'
+import type { PaletteName } from '@/lib/palettes'
+import type { PatternName } from '@/lib/patterns'
+import { Pattern } from '@/components/pop/Pattern'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,6 +27,7 @@ import {
   normalizeSearchText,
   useUserSearch,
 } from '@/hooks/api/useUserSearch'
+import { getPalette, pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
 
@@ -38,18 +44,27 @@ export function UsersList() {
   function renderResults() {
     if (!hasText) {
       return (
-        <p className="text-sm text-muted-foreground">
+        <SearchMessage
+          icon={UserSearch}
+          palette="lagoon"
+          pattern="dots"
+          title="Find your travel crew"
+        >
           Type a name or @username to find people.
-        </p>
+        </SearchMessage>
       )
     }
 
     if (error) {
       return (
-        <div className="flex items-center gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          <AlertCircle className="size-4 shrink-0" />
+        <SearchMessage
+          icon={AlertCircle}
+          palette="bubblegum"
+          pattern="stripes"
+          title="Something went wrong"
+        >
           {error.message}
-        </div>
+        </SearchMessage>
       )
     }
 
@@ -60,45 +75,59 @@ export function UsersList() {
       // Old (placeholder) results are empty too: just wait for the new ones
       if (isPlaceholderData) return null
       return (
-        <p className="text-sm text-muted-foreground">
-          No people match “<bdi>{searchText}</bdi>”
-        </p>
+        <SearchMessage
+          icon={SearchX}
+          palette="citrus"
+          pattern="zigzag"
+          title={
+            <>
+              No people match “<bdi>{searchText}</bdi>”
+            </>
+          }
+        >
+          Check the spelling, or try their @username.
+        </SearchMessage>
       )
     }
 
     return (
       <div
         className={cn(
-          'space-y-3 transition-opacity',
+          'space-y-4 transition-opacity',
           // Dim the previous results while the new ones load
           isPlaceholderData && 'opacity-60',
         )}
       >
-        <ul role="list" aria-label="Search results" className="space-y-2">
+        <ul role="list" aria-label="Search results" className="space-y-3">
           {data.users.map((user) => (
             <SearchResultRow key={user.id} user={user} />
           ))}
         </ul>
         {data.hasMore && (
-          <p className="text-xs text-muted-foreground">
-            Showing the first {SEARCH_RESULTS_LIMIT} matches. Type more to
-            narrow it down.
-          </p>
+          <div className="relative overflow-hidden rounded-2xl bg-sky-100 px-4 py-3">
+            <Pattern name="rings" className="text-ink/[0.07]" />
+            <p className="relative text-sm font-semibold text-ink/70">
+              Showing the first {SEARCH_RESULTS_LIMIT} matches. Type more to
+              narrow it down.
+            </p>
+          </div>
         )}
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="relative">
+    <div className="flex flex-col gap-6">
+      {/* The search box overlaps the bottom edge of the page hero (see
+          routes/(app)/search.tsx), lined up with the hero's title */}
+      <div className="relative mx-6 -mt-6 sm:mx-8">
         {/* The search icon turns into a spinner while results load */}
         {isFetching && hasText ? (
-          <Spinner className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
+          <Spinner className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink" />
         ) : (
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
           />
         )}
         <Input
@@ -111,11 +140,63 @@ export function UsersList() {
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="search"
-          className="pl-9"
+          // dir="auto": Arabic and Kurdish text is typed right-to-left. The
+          // padding is pl-/pr- (not ps-/pe-) so the icon keeps its space on the
+          // left whichever way the text runs.
+          dir="auto"
+          className="h-12 rounded-2xl pr-4 pl-12 text-base shadow-pop md:text-base"
         />
       </div>
 
       {renderResults()}
+    </div>
+  )
+}
+
+/**
+ * A friendly message for the hint, "no results" and error states: a white
+ * card holding a pale patterned panel with an icon, a bold title and one line.
+ */
+function SearchMessage({
+  icon: Icon,
+  palette,
+  pattern,
+  title,
+  children,
+}: {
+  icon: LucideIcon
+  palette: PaletteName
+  pattern: PatternName
+  title: ReactNode
+  children: ReactNode
+}) {
+  const colors = getPalette(palette)
+
+  return (
+    <div className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-2xl px-6 py-10 text-center',
+          colors.tint,
+        )}
+      >
+        <Pattern name={pattern} className="text-ink/[0.07]" />
+        <div className="relative flex flex-col items-center">
+          <span
+            className={cn(
+              'grid size-14 place-items-center rounded-full border-2 border-ink shadow-pop-sm',
+              colors.soft,
+            )}
+          >
+            <Icon aria-hidden="true" className="size-6 text-ink" />
+          </span>
+          {/* wrap-anywhere: a long search text without spaces still wraps */}
+          <h2 className="mt-4 text-lg font-black tracking-tight wrap-anywhere text-ink">
+            {title}
+          </h2>
+          <p className="mt-1 max-w-xs text-sm text-ink/70">{children}</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -132,28 +213,42 @@ function SearchResultRow({ user }: { user: UserSearchResult }) {
           sits above that layer (z-10), so clicking it only follows. */}
       <Item
         variant="outline"
-        className="relative hover:bg-accent/40 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50"
+        className={cn(
+          'relative gap-3 rounded-2xl p-3',
+          // Lifts a little on hover, like a sticker being picked up
+          'transition-[translate,box-shadow] duration-200 hover:shadow-pop motion-safe:hover:-translate-y-0.5',
+          // Keyboard focus on the name link outlines the whole card
+          'has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-sky-300/70',
+        )}
       >
         <ItemMedia>
-          <Avatar className="size-10">
+          <Avatar className="size-11 border-2 border-ink">
             <AvatarImage src={user.image ?? undefined} alt="" />
-            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            {/* Each person always gets the same soft colour (from their id) */}
+            <AvatarFallback
+              className={cn(
+                'text-sm font-bold text-ink',
+                pickPalette(user.id).soft,
+              )}
+            >
+              {getInitials(user.name)}
+            </AvatarFallback>
           </Avatar>
         </ItemMedia>
 
         <ItemContent className="min-w-0 gap-0.5">
-          <ItemTitle className="max-w-full">
+          <ItemTitle className="max-w-full text-base font-extrabold tracking-tight text-ink">
             {/* dir="auto": Arabic and Kurdish names display right-to-left */}
             <Link
               to="/profile/$username"
               params={{ username: user.username }}
               dir="auto"
-              className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-md"
+              className="min-w-0 truncate outline-none after:absolute after:inset-0 after:rounded-2xl"
             >
               {user.name}
             </Link>
           </ItemTitle>
-          <ItemDescription className="truncate">
+          <ItemDescription className="truncate font-semibold text-ink/60">
             @{user.username}
           </ItemDescription>
         </ItemContent>
@@ -179,20 +274,24 @@ function SearchResultRow({ user }: { user: UserSearchResult }) {
   )
 }
 
+/** Pale placeholder bars (they stay still if the user prefers less motion) */
+const SKELETON_BAR = 'bg-ink/10 motion-reduce:animate-none'
+
 function ResultsSkeleton() {
+  // Same shape as the result rows above
   return (
-    <div className="space-y-2" aria-hidden="true">
+    <div className="space-y-3" aria-hidden="true">
       {Array.from({ length: 3 }).map((_, i) => (
-        <Item key={i} variant="outline">
+        <Item key={i} variant="outline" className="gap-3 rounded-2xl p-3">
           <ItemMedia>
-            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className={cn('size-11 rounded-full', SKELETON_BAR)} />
           </ItemMedia>
-          <ItemContent className="gap-1.5">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-3.5 w-20" />
+          <ItemContent className="gap-2">
+            <Skeleton className={cn('h-4 w-32', SKELETON_BAR)} />
+            <Skeleton className={cn('h-3.5 w-20', SKELETON_BAR)} />
           </ItemContent>
           <ItemActions>
-            <Skeleton className="h-8 w-20" />
+            <Skeleton className={cn('h-10 w-24 rounded-xl', SKELETON_BAR)} />
           </ItemActions>
         </Item>
       ))}
@@ -213,8 +312,10 @@ function FollowButton({
 }) {
   return (
     <Button
-      variant={isFollowing ? 'outline' : 'default'}
-      size="sm"
+      // A bright yellow "Follow" invites a tap; "Unfollow" is plain white
+      variant={isFollowing ? 'outline' : 'secondary'}
+      // h-10: at least 40px tall, so it's easy to tap on a phone
+      className="h-10 min-w-24"
       disabled={isLoading}
       onClick={isFollowing ? onUnfollow : onFollow}
     >

@@ -125,7 +125,7 @@ export function DesktopNav() {
           aria-label="gesht home"
           className={cn('shrink-0 rounded-xl', focusRing)}
         >
-          <Logo className="text-3xl" />
+          <Logo />
         </Link>
 
         <div className="flex min-w-0 items-center gap-1">

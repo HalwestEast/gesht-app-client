@@ -13,7 +13,7 @@ function BrandDot() {
   )
 }
 
-/** `className` lets a caller change the text size, e.g. `text-2xl` in the desktop nav. */
+/** `className` lets a caller change the text size, e.g. `text-2xl` in the mobile header. */
 export default function Logo({ className }: { className?: string }) {
   return (
     <p

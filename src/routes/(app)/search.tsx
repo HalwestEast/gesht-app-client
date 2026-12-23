@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { PageHero } from '@/components/pop/PageHero'
 import { UsersList } from '@/components/UsersList'
 
 export const Route = createFileRoute('/(app)/search')({
@@ -8,10 +9,16 @@ export const Route = createFileRoute('/(app)/search')({
 function RouteComponent() {
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <h1 className="text-2xl font-medium mb-1">Find people</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Search by name or username
-      </p>
+      {/* pb-6 adds room at the bottom of the hero: UsersList pulls the search
+          box up over that edge, so it looks stuck onto the hero */}
+      <PageHero
+        palette="lagoon"
+        pattern="rings"
+        eyebrow="People"
+        title="Find people"
+        description="Search by name or username"
+        className="pb-6"
+      />
       <UsersList />
     </div>
   )
