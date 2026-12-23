@@ -26,7 +26,7 @@ export const Route = createFileRoute('/auth/sign-up')({
 
 function SignUpPage() {
   return (
-    <Container>
+    <Container size="narrow">
       <SignUpForm />
     </Container>
   )

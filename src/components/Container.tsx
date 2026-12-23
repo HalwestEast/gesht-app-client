@@ -3,13 +3,24 @@ import { cn } from '@/lib/utils.ts'
 export function Container({
   children,
   className,
+  size = 'default',
 }: {
   children: React.ReactNode
   className?: string
+  /**
+   * `default` grows into a wide column on desktop (same width as the top nav).
+   * `narrow` stays phone-sized, for pages like login and sign-up.
+   */
+  size?: 'default' | 'narrow'
 }) {
   return (
     <div className="flex flex-1 justify-center bg-background p-2 sm:p-6">
-      <div className="w-full max-w-lg md:max-w-xl flex flex-col">
+      <div
+        className={cn(
+          'w-full flex flex-col',
+          size === 'narrow' ? 'max-w-lg md:max-w-xl' : 'max-w-5xl',
+        )}
+      >
         <div
           className={cn(
             'flex flex-col min-h-full',

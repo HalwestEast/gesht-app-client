@@ -77,51 +77,57 @@ function TripCard({ trip }: { trip: any }) {
 
   return (
     <Link
-      className="block w-full"
+      className="block h-full w-full"
       to="/trips/$id"
       params={{ id: trip.id.toString() }}
     >
+      {/* h-full + flex-col: cards side by side in the grid get the same height */}
       <div
-        className={`group w-full rounded-2xl border ${c.cardBorder} ${c.cardBg} ${c.cardShadow} p-5 hover:brightness-[0.98] transition-all`}
+        className={`group flex h-full w-full flex-col rounded-2xl border ${c.cardBorder} ${c.cardBg} ${c.cardShadow} p-5 hover:brightness-[0.98] transition-all`}
       >
-        {/* Header */}
-        <div className="flex justify-between items-start gap-4">
-          <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="text-base font-semibold tracking-tight truncate text-zinc-900">
-              {trip.title}
-            </h3>
-            {trip.destination && (
-              <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-                <HugeiconsIcon
-                  icon={PinLocation02Icon}
-                  size={13}
-                  strokeWidth={2}
-                />
-                <span>{trip.destination}</span>
+        {/* Grows to fill spare height, which keeps the footer at the bottom */}
+        <div className="flex-1">
+          {/* Header */}
+          <div className="flex justify-between items-start gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <h3 className="text-base font-semibold tracking-tight truncate text-zinc-900">
+                {trip.title}
+              </h3>
+              {trip.destination && (
+                <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
+                  <HugeiconsIcon
+                    icon={PinLocation02Icon}
+                    size={13}
+                    strokeWidth={2}
+                  />
+                  <span>{trip.destination}</span>
+                </div>
+              )}
+            </div>
+
+            {showDays ? (
+              <div
+                className={`shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/70 border ${c.cardBorder}`}
+              >
+                <span className="text-xs font-medium text-zinc-500">
+                  Starts in
+                </span>
+                <span className={`text-xs font-bold text-zinc-800`}>
+                  {days}d
+                </span>
               </div>
+            ) : (
+              <StatusBadge status={trip.status} />
             )}
           </div>
 
-          {showDays ? (
-            <div
-              className={`shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/70 border ${c.cardBorder}`}
-            >
-              <span className="text-xs font-medium text-zinc-500">
-                Starts in
-              </span>
-              <span className={`text-xs font-bold text-zinc-800`}>{days}d</span>
-            </div>
-          ) : (
-            <StatusBadge status={trip.status} />
+          {/* Description */}
+          {trip.description && (
+            <p className="mt-2.5 text-sm text-zinc-400 line-clamp-1">
+              {trip.description}
+            </p>
           )}
         </div>
-
-        {/* Description */}
-        {trip.description && (
-          <p className="mt-2.5 text-sm text-zinc-400 line-clamp-1">
-            {trip.description}
-          </p>
-        )}
 
         {/* Footer */}
         <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-white/70">
@@ -278,11 +284,14 @@ function App() {
         })}
       </div>
 
-      {/* Groups */}
-      <div className="space-y-8">
+      {/* Groups. On phones they stack, with extra space between groups.
+          From md up, `md:contents` makes each group wrapper disappear from the
+          layout, so all cards fill one two-column grid (still in status
+          order) instead of leaving half-empty rows after small groups. */}
+      <div className="space-y-8 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
         {Object.entries(grouped).map(([status, group]) => {
           return (
-            <div key={status} className="space-y-3">
+            <div key={status} className="grid gap-3 md:contents">
               {group.map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
               ))}
@@ -291,7 +300,7 @@ function App() {
         })}
 
         {filteredTrips.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center">
+          <div className="flex flex-col items-center justify-center py-16 gap-2 text-center md:col-span-2">
             <p className="text-sm font-medium text-zinc-400">
               No {activeFilter.toLowerCase()} trips
             </p>

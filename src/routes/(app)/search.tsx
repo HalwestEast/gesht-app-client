@@ -7,7 +7,7 @@ export const Route = createFileRoute('/(app)/search')({
 
 function RouteComponent() {
   return (
-    <div>
+    <div className="mx-auto w-full max-w-2xl">
       <h1 className="text-2xl font-medium mb-1">Find people</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Search by username to follow someone

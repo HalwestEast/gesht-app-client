@@ -16,6 +16,7 @@ export type User = {
   email: string
   name: string
   emailVerified: boolean
+  image?: string | null
   createdAt: Date
   updatedAt: Date
   role?: string

@@ -20,7 +20,7 @@ export const Route = createFileRoute('/auth/login')({
 
 function LoginPage() {
   return (
-    <Container>
+    <Container size="narrow">
       <LoginForm />
     </Container>
   )

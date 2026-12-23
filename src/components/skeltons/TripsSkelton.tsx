@@ -12,12 +12,13 @@ export default function TripsSkeleton() {
         ))}
       </div>
 
-      <div className="space-y-8">
-        <div className="space-y-3">
+      {/* Same layout as the real trip list in routes/(app)/index.tsx */}
+      <div className="space-y-8 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+        <div className="grid gap-3 md:contents">
           <TripCardSkeleton wide />
         </div>
 
-        <div className="space-y-3">
+        <div className="grid gap-3 md:contents">
           <TripCardSkeleton />
           <TripCardSkeleton narrow />
         </div>

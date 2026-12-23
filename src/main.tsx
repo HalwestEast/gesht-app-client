@@ -61,7 +61,11 @@ if (rootElement && !rootElement.innerHTML) {
       <TooltipProvider>
         <AuthProvider>
           <InnerApp />
-          <Toaster position="bottom-center" className="pb-safe! mb-10!" />
+          {/* On mobile, lift toasts above the bottom tab bar (incl. the iPhone home-indicator area) */}
+          <Toaster
+            position="bottom-center"
+            className="mb-[calc(2.5rem_+_env(safe-area-inset-bottom))]! md:mb-0!"
+          />
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>,

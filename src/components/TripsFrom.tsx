@@ -88,7 +88,7 @@ export function TripForm() {
         setSelectedUsers={setSelectedFriendIds}
       />
 
-      <div className="bg-background flex items-start justify-center px-4 py-16">
+      <div className="bg-background flex items-start justify-center py-2 sm:px-4 md:py-16">
         <div className="w-full max-w-lg">
           {/* Header */}
           <div className="mb-8 flex items-center gap-3">
