@@ -12,6 +12,7 @@ import {
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
@@ -19,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Container } from '@/components/Container'
 import { useAuth } from '@/context/AuthContext'
 import Logo from '@/components/logo'
+import { getUsernameProblem, normalizeUsername } from '@/utils/username'
 
 export const Route = createFileRoute('/auth/sign-up')({
   component: SignUpPage,
@@ -42,8 +44,12 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
 
   const { signUp, loginWithGoogle } = useAuth()
 
+  // Same rule as "Edit profile" and the server. Only shown once they've typed.
+  const usernameProblem = username ? getUsernameProblem(username) : null
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (getUsernameProblem(username)) return
     setIsLoading(true)
     try {
       await signUp(email, name, username, password)
@@ -87,19 +93,30 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                   />
                 </Field>
 
-                <Field>
+                <Field data-invalid={!!usernameProblem}>
                   <FieldLabel htmlFor="username">Username</FieldLabel>
                   <Input
                     id="username"
                     type="text"
                     placeholder="hawa"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    onChange={(e) =>
+                      setUsername(normalizeUsername(e.target.value))
+                    }
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
                     required
+                    aria-invalid={!!usernameProblem}
+                    aria-describedby={
+                      usernameProblem ? 'username-error' : undefined
+                    }
                   />
+                  {usernameProblem && (
+                    <FieldError id="username-error" className="text-xs">
+                      {usernameProblem}
+                    </FieldError>
+                  )}
                 </Field>
               </div>
 
@@ -129,7 +146,11 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                 />
               </Field>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isLoading || !!usernameProblem}
+              >
                 {isLoading ? 'Creating account…' : 'Create account'}
               </Button>
 

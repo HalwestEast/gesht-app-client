@@ -1,6 +1,31 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { userSearchKeys } from './useUserSearch'
+import type { QueryClient } from '@tanstack/react-query'
 import type { Follow } from './useFollowing'
+import type { UserSearchResponse } from './useUserSearch'
 import { apiFetch } from '@/utils/apiClient'
+
+/**
+ * After a follow/unfollow: flip the button in every cached search result
+ * (no refetch needed) and refresh profile pages, so they all agree.
+ */
+function syncFollowState(
+  queryClient: QueryClient,
+  userId: string,
+  isFollowing: boolean,
+) {
+  queryClient.setQueriesData<UserSearchResponse>(
+    { queryKey: userSearchKeys.all },
+    (old) =>
+      old && {
+        ...old,
+        users: old.users.map((u) =>
+          u.id === userId ? { ...u, isFollowing } : u,
+        ),
+      },
+  )
+  queryClient.invalidateQueries({ queryKey: ['users', 'profile'] })
+}
 
 export function useFollowUser(options?: {
   onSuccess?: (data: any, id: string) => void
@@ -34,6 +59,8 @@ export function useFollowUser(options?: {
         return data?.data ? [...oldData, data.data] : oldData
       })
 
+      syncFollowState(queryClient, followUserId, true)
+
       options?.onSuccess?.(data, followUserId)
     },
   })
@@ -65,6 +92,8 @@ export function useUnfollowUser(options?: {
         if (!oldData) return oldData
         return oldData.filter((f) => f.followingUser.id !== unfollowUserId)
       })
+
+      syncFollowState(queryClient, unfollowUserId, false)
 
       options?.onSuccess?.(data, unfollowUserId)
     },

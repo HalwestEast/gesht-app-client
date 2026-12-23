@@ -1,7 +1,19 @@
 'use client'
 
 import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { authClient } from '@/lib/auth-client'
+import { useAuth } from '@/context/AuthContext'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { userSearchKeys } from '@/hooks/api/useUserSearch'
+import { cn } from '@/lib/utils'
+import {
+  USERNAME_TAKEN_MESSAGE,
+  describeUsernameError,
+  getUsernameProblem,
+  isUsernameTakenError,
+  normalizeUsername,
+} from '@/utils/username'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ProfilePictureUpload } from './ImageUploader'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -65,37 +77,111 @@ function LocationTag({ location }: LocationTagProps) {
 
 // ── EditProfileDrawer ──────────────────────────────────────────────────────
 
+interface ProfileFormValues {
+  name: string
+  username: string
+  bio: string
+  location: string
+}
+
 interface EditProfileDrawerProps {
   initialName: string
+  /** The saved username ('' if the account has none yet) */
+  initialUsername: string
   initialBio: string | null
   initialLocation: string | null
-  onSave: (data: {
-    name: string
-    bio: string
-    location: string
-  }) => Promise<void>
+  onSave: (data: ProfileFormValues) => Promise<void>
+}
+
+const usernameAvailableKey = (username: string) =>
+  ['users', 'username-available', username] as const
+
+/** Checks (after typing pauses) whether a new username is free. */
+function useUsernameAvailability(username: string, shouldCheck: boolean) {
+  const debounced = useDebouncedValue(username, 400)
+  const isWaiting = shouldCheck && debounced !== username
+
+  const query = useQuery({
+    queryKey: usernameAvailableKey(debounced),
+    queryFn: async () => {
+      const { data, error } = await authClient.isUsernameAvailable({
+        username: debounced,
+      })
+      if (error) throw new Error(error.message ?? 'Could not check username')
+      return data.available
+    },
+    enabled: shouldCheck && !isWaiting,
+    staleTime: 30_000,
+    retry: false,
+  })
+
+  const isCurrent = shouldCheck && !isWaiting
+  return {
+    isChecking: isWaiting || query.isFetching,
+    isAvailable: isCurrent ? query.data : undefined,
+    checkFailed: isCurrent && query.isError,
+  }
 }
 
 function EditProfileDrawer({
   initialName,
+  initialUsername,
   initialBio,
   initialLocation,
   onSave,
 }: EditProfileDrawerProps) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(initialName)
+  const [username, setUsername] = useState(initialUsername)
   const [bio, setBio] = useState(initialBio ?? '')
   const [location, setLocation] = useState(initialLocation ?? '')
   const [saving, setSaving] = useState(false)
 
+  // Only a changed username needs checking. (The server reports your own
+  // current username as "taken", so we must not ask about it.)
+  const usernameChanged = username !== initialUsername
+  const usernameProblem = usernameChanged ? getUsernameProblem(username) : null
+  const { isChecking, isAvailable, checkFailed } = useUsernameAvailability(
+    username,
+    open && usernameChanged && !usernameProblem,
+  )
+
+  function getUsernameStatus(): {
+    text: string
+    tone: 'muted' | 'error' | 'ok'
+  } {
+    if (!usernameChanged) {
+      return { text: '3–30 characters: a–z, 0–9, _ and .', tone: 'muted' }
+    }
+    if (usernameProblem) return { text: usernameProblem, tone: 'error' }
+    if (isChecking) return { text: 'Checking…', tone: 'muted' }
+    if (isAvailable === false) {
+      return { text: USERNAME_TAKEN_MESSAGE, tone: 'error' }
+    }
+    if (isAvailable) return { text: `@${username} is available`, tone: 'ok' }
+    if (checkFailed) {
+      // The server checks again on save, so saving is still allowed
+      return { text: "Couldn't check it right now.", tone: 'muted' }
+    }
+    return { text: '', tone: 'muted' }
+  }
+  const usernameStatus = getUsernameStatus()
+
+  const canSave =
+    !saving &&
+    (!usernameChanged ||
+      (!usernameProblem && !isChecking && isAvailable !== false))
+
   async function handleSave() {
     setSaving(true)
     try {
-      await onSave({ name, bio, location })
+      await onSave({ name, username, bio, location })
       setOpen(false)
       toast.success('Profile updated')
-    } catch {
-      toast.error('Failed to update profile')
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to update profile',
+      )
     } finally {
       setSaving(false)
     }
@@ -131,6 +217,45 @@ function EditProfileDrawer({
             </div>
 
             <div className="space-y-1.5">
+              <Label htmlFor="username">Username</Label>
+              <div className="relative">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+                >
+                  @
+                </span>
+                <Input
+                  id="username"
+                  value={username}
+                  // Same clean-up as the server: no spaces, no leading "@", lowercase
+                  onChange={(e) =>
+                    setUsername(normalizeUsername(e.target.value))
+                  }
+                  placeholder="your_name"
+                  className="pl-7"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  aria-invalid={usernameStatus.tone === 'error'}
+                  aria-describedby="username-status"
+                />
+              </div>
+              <p
+                id="username-status"
+                aria-live="polite"
+                className={cn(
+                  'min-h-4 text-xs',
+                  usernameStatus.tone === 'error' && 'text-destructive',
+                  usernameStatus.tone === 'ok' && 'text-emerald-600',
+                  usernameStatus.tone === 'muted' && 'text-muted-foreground',
+                )}
+              >
+                {usernameStatus.text}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
               <Label htmlFor="location">Location</Label>
               <Input
                 id="location"
@@ -154,7 +279,7 @@ function EditProfileDrawer({
           </div>
 
           <DrawerFooter>
-            <Button onClick={handleSave} disabled={saving}>
+            <Button onClick={handleSave} disabled={!canSave}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
             <DrawerClose asChild>
@@ -170,24 +295,47 @@ function EditProfileDrawer({
 // ── ProfileTab ─────────────────────────────────────────────────────────────
 export function ProfileTab01() {
   const { data: user } = authClient.useSession()
+  const { refreshSession } = useAuth()
+  const queryClient = useQueryClient()
 
   const name = user?.user.name ?? 'Traveller'
+  const username = user?.user.username ?? ''
   const email = user?.user.email ?? '—'
   const image = user?.user.image ?? ''
   const location = (user?.user as any)?.location ?? null
   const bio = (user?.user as any)?.bio ?? null
   const tripCount = (user?.user as any)?.tripCount ?? 0
 
-  async function handleSave(data: {
-    name: string
-    bio: string
-    location: string
-  }) {
-    await authClient.updateUser({
+  async function handleSave(data: ProfileFormValues) {
+    const usernameChanged = data.username !== username
+    // better-auth returns errors instead of throwing them, so check `error`
+    const { error } = await authClient.updateUser({
       name: data.name,
       bio: data.bio || null,
       location: data.location || null,
+      // Only send the username when it changed: the server also copies it
+      // into displayUsername, which we shouldn't reset otherwise.
+      ...(usernameChanged ? { username: data.username } : {}),
     } as any)
+
+    if (error) {
+      // Someone took the name after our check: show it as taken by the field too
+      if (isUsernameTakenError(error)) {
+        queryClient.setQueryData(usernameAvailableKey(data.username), false)
+      }
+      throw new Error(
+        describeUsernameError(error) ??
+          error.message ??
+          'Failed to update profile',
+      )
+    }
+
+    // Show the new name/username everywhere: the session, profiles and search
+    await refreshSession()
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['users', 'profile'] }),
+      queryClient.invalidateQueries({ queryKey: userSearchKeys.all }),
+    ])
   }
 
   return (
@@ -231,6 +379,7 @@ export function ProfileTab01() {
           {/* Edit button */}
           <EditProfileDrawer
             initialName={name}
+            initialUsername={username}
             initialBio={bio}
             initialLocation={location}
             onSave={handleSave}
