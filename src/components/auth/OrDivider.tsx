@@ -6,7 +6,7 @@ export function OrDivider() {
         aria-hidden="true"
         className="flex-1 border-t-2 border-dashed border-ink/20"
       />
-      <span className="text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+      <span className="text-[11px] font-extrabold text-ink/60 uppercase">
         or
       </span>
       <span

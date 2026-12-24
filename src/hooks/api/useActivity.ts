@@ -10,19 +10,19 @@ interface PaginationMeta {
   hasNextPage: boolean
 }
 
+/** One page of the activity feed, as cached by TanStack Query */
+export interface ActivityPage {
+  data: Array<Notification>
+  pagination: PaginationMeta
+}
+
 interface ActivityResponse {
   success: boolean
   message: string
-  data: {
-    data: Array<Notification>
-    pagination: PaginationMeta
-  }
+  data: ActivityPage
 }
 
-async function fetchActivity(cursor?: string): Promise<{
-  data: Array<Notification>
-  pagination: PaginationMeta
-}> {
+async function fetchActivity(cursor?: string): Promise<ActivityPage> {
   const params = new URLSearchParams({ limit: String(ACTIVITY_LIMIT) })
   if (cursor) params.set('cursor', cursor)
 

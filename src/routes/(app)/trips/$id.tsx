@@ -207,7 +207,7 @@ function RouteComponent() {
         </TabsContent>
 
         <TabsContent value="comments">
-          <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+          <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
             <CommentsSection
               currentUserId={String(userId)}
               tripId={Number(id)}
@@ -312,7 +312,7 @@ export function TripMenu({
             <AlertDialogMedia className="size-14 rounded-2xl border-2 border-ink bg-rose-200 text-ink shadow-pop-sm">
               {dialogCopy.icon}
             </AlertDialogMedia>
-            <AlertDialogTitle className="text-xl font-black tracking-tight text-ink">
+            <AlertDialogTitle className="text-xl font-black text-ink">
               {dialogCopy.title}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-ink/70">
@@ -386,7 +386,7 @@ export function AddToDiaryDialog({
       <DialogContent className="overflow-hidden pt-9 sm:max-w-[425px]">
         <TripStrip tripId={tripId} />
         <DialogHeader>
-          <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+          <DialogTitle className="text-2xl font-black text-ink">
             Add to Diary
           </DialogTitle>
           <DialogDescription className="text-ink/70">
@@ -400,7 +400,7 @@ export function AddToDiaryDialog({
             palette.tint,
           )}
         >
-          <Pattern name={pattern} className="text-ink/[0.06]" />
+          <Pattern name={pattern} seed={tripId} className="text-ink/[0.06]" />
           <Rating
             value={rating}
             onChange={setRating}

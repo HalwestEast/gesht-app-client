@@ -59,7 +59,7 @@ export default function TripsSkeleton() {
         {['All', 'Ongoing', 'Planning', 'Completed'].map((label) => (
           <Bar
             key={label}
-            className="min-h-10 border-2 border-ink/15 bg-white px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-transparent uppercase md:min-h-0 md:px-3.5 md:text-xs"
+            className="min-h-10 border-2 border-ink/15 bg-white px-3 py-1.5 text-[11px] font-extrabold text-transparent uppercase md:min-h-0 md:px-3.5 md:text-xs"
           >
             {label}
           </Bar>
@@ -71,7 +71,7 @@ export default function TripsSkeleton() {
         <div className="grid gap-5 md:contents">
           <TripCardSkeleton
             palette="bubblegum"
-            pattern="stripes"
+            pattern="topography"
             titleWidth="w-2/3"
           />
         </div>
@@ -79,11 +79,19 @@ export default function TripsSkeleton() {
         <div className="grid gap-5 md:contents">
           <TripCardSkeleton
             palette="lagoon"
-            pattern="zigzag"
+            pattern="topography"
             titleWidth="w-1/2"
           />
-          <TripCardSkeleton palette="lime" pattern="waves" titleWidth="w-3/5" />
-          <TripCardSkeleton palette="grape" pattern="plus" titleWidth="w-2/5" />
+          <TripCardSkeleton
+            palette="lime"
+            pattern="topography"
+            titleWidth="w-3/5"
+          />
+          <TripCardSkeleton
+            palette="grape"
+            pattern="topography"
+            titleWidth="w-2/5"
+          />
         </div>
       </div>
     </div>

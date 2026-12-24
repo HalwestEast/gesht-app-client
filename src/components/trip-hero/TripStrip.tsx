@@ -20,7 +20,12 @@ export function TripStrip({ tripId }: { tripId: number }) {
         palette.cover,
       )}
     >
-      <Pattern name={pattern} scale={0.75} className="text-ink/25" />
+      <Pattern
+        name={pattern}
+        seed={tripId}
+        scale={0.75}
+        className="text-ink/25"
+      />
     </div>
   )
 }

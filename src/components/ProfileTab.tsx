@@ -135,7 +135,7 @@ function useUsernameAvailability(username: string, shouldCheck: boolean) {
 }
 
 /** Form labels: small, bold and uppercase, like the labels on a ticket */
-const LABEL_CLASS = 'text-xs font-extrabold tracking-wider text-ink uppercase'
+const LABEL_CLASS = 'text-xs font-extrabold text-ink uppercase'
 
 function EditProfileDrawer({
   initialName,
@@ -215,7 +215,7 @@ function EditProfileDrawer({
             scroll on short screens, so "Save changes" is always in reach */}
         <div className="mx-auto flex min-h-0 w-full max-w-md flex-col">
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-2xl font-black tracking-tight text-ink">
+            <DrawerTitle className="text-2xl font-black text-ink">
               Edit profile
             </DrawerTitle>
             <DrawerDescription className="text-sm font-medium text-ink/70">
@@ -385,7 +385,7 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
         ACCOUNT_PALETTE.cover,
       )}
     >
-      <Pattern name="confetti" className="text-ink/15" />
+      <Pattern name="topography" className="text-ink/15" />
       {/* Two soft translucent "suns" give the banner some depth */}
       <div
         aria-hidden="true"
@@ -416,7 +416,7 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
             <Sticker>Account</Sticker>
             <h1
               dir="auto"
-              className="mt-2.5 max-w-full text-2xl leading-tight font-black tracking-tight wrap-break-word text-ink sm:text-4xl"
+              className="mt-2.5 max-w-full text-2xl leading-tight font-black wrap-break-word text-ink sm:text-4xl"
             >
               {profile.name}
             </h1>
@@ -470,7 +470,7 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
 function ProfileDetail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+      <dt className="text-[11px] font-extrabold text-ink/60 uppercase">
         {label}
       </dt>
       <dd className="mt-1 text-sm font-bold wrap-break-word text-ink">{value}</dd>
@@ -488,7 +488,7 @@ export function ProfileTab01() {
 
   return (
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
-      <h2 className="text-lg font-black tracking-tight text-ink">About me</h2>
+      <h2 className="text-lg font-black text-ink">About me</h2>
 
       {/* The bio sits on a pale pink "note" with a faint pattern */}
       <div
@@ -497,7 +497,7 @@ export function ProfileTab01() {
           ACCOUNT_PALETTE.tint,
         )}
       >
-        <Pattern name="confetti" className="text-ink/[0.06]" />
+        <Pattern name="topography" className="text-ink/[0.06]" />
         {profile.bio ? (
           <p
             dir="auto"

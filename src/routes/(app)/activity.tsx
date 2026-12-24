@@ -2,10 +2,12 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useInView } from 'react-intersection-observer'
+import { toast } from 'sonner'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CheckmarkCircle02Icon, FlashIcon } from '@hugeicons/core-free-icons'
 import { getActivityInfiniteQueryOptions } from '@/hooks/api/useActivity'
 import { useInviteResponse } from '@/hooks/api/useInviteResponse'
+import { useMarkNotificationsRead } from '@/hooks/api/useMarkNotificationsRead'
 import { renderNotification } from '@/components/notifications/registry'
 import { PageHero } from '@/components/pop/PageHero'
 import { Pattern } from '@/components/pop/Pattern'
@@ -105,7 +107,7 @@ function EmptyActivity() {
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
       {/* Pale grape panel with a faint zigzag, matching the header */}
       <div className="relative overflow-hidden rounded-2xl bg-violet-50 px-6 py-12 text-center">
-        <Pattern name="zigzag" className="text-ink/[0.06]" />
+        <Pattern name="topography" className="text-ink/[0.06]" />
         <div className="relative flex flex-col items-center gap-3">
           <span className="mb-1 grid size-14 -rotate-6 place-items-center rounded-2xl border-2 border-ink bg-violet-300 text-ink shadow-pop-sm">
             <HugeiconsIcon
@@ -115,9 +117,7 @@ function EmptyActivity() {
               aria-hidden="true"
             />
           </span>
-          <h2 className="text-lg font-black tracking-tight text-ink">
-            No Activities
-          </h2>
+          <h2 className="text-lg font-black text-ink">No Activities</h2>
           <p className="max-w-xs text-sm text-ink/70">
             When someone follows you or invites you on a trip, it shows up here.
           </p>
@@ -135,20 +135,47 @@ function RouteComponent() {
     useSuspenseInfiniteQuery(getActivityInfiniteQueryOptions())
 
   const inviteResponse = useInviteResponse()
+  const markRead = useMarkNotificationsRead()
 
   const activities = data.pages.flatMap((page) => page.data)
-  const unreadCount = activities.filter((n) => !n.isRead).length
+  const unreadIds = activities.filter((n) => !n.isRead).map((n) => n.id)
+
+  function handleMarkAllRead() {
+    markRead.mutate(unreadIds, {
+      onError: () => toast.error("Couldn't mark your activity as read"),
+    })
+  }
 
   return (
     <>
       <PageHero
         palette="grape"
-        pattern="zigzag"
+        pattern="topography"
         eyebrow="Activity"
         title="What's new"
         description="Invites, follows and trip updates"
       >
-        <UnreadSticker count={unreadCount} />
+        {/* The unread count, and the button that clears it (side by side on
+            phones, stacked on the right from sm up) */}
+        <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
+          <UnreadSticker count={unreadIds.length} />
+          {unreadIds.length > 0 && (
+            <Button
+              variant="outline"
+              className="h-10"
+              onClick={handleMarkAllRead}
+              disabled={markRead.isPending}
+            >
+              <HugeiconsIcon
+                icon={CheckmarkCircle02Icon}
+                size={18}
+                strokeWidth={2.5}
+                aria-hidden="true"
+              />
+              {markRead.isPending ? 'Marking…' : 'Mark all as read'}
+            </Button>
+          )}
+        </div>
       </PageHero>
 
       {activities.length === 0 ? (

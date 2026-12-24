@@ -100,7 +100,7 @@ const DESKTOP_LINKS: Array<{
  */
 function desktopLinkClass(isActive: boolean) {
   return cn(
-    'flex h-9 items-center gap-2 rounded-full border-2 px-3 text-xs font-extrabold tracking-widest uppercase transition-colors',
+    'flex h-9 items-center gap-2 rounded-full border-2 px-3 text-xs font-extrabold uppercase transition-colors',
     focusRing,
     isActive
       ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
@@ -166,7 +166,7 @@ export function DesktopNav() {
             asChild
             size="sm"
             variant={activeKey === 'create' ? 'secondary' : 'default'}
-            className="ms-3 h-9 shrink-0 rounded-full px-4 text-xs font-extrabold tracking-widest uppercase has-[>svg]:px-4"
+            className="ms-3 h-9 shrink-0 rounded-full px-4 text-xs font-extrabold uppercase has-[>svg]:px-4"
           >
             <Link
               to="/create-trip"

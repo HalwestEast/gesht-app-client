@@ -1,5 +1,7 @@
 // components/notifications/registry.tsx
+import { Link } from '@tanstack/react-router'
 import {
+  LuArrowRight,
   LuBell,
   LuCheck,
   LuCircleCheck,
@@ -126,6 +128,8 @@ function NotificationItem({
         'relative flex items-start gap-3 rounded-2xl border-2 border-ink p-3 shadow-pop-sm sm:gap-4 sm:p-4',
         // Unread rows get a pale violet tint (from the page's grape colours)
         isRead ? 'bg-white' : 'bg-violet-50',
+        // Rows that open something (see CardLink) grow their shadow on hover
+        'transition-shadow has-[[data-card-link]:hover]:shadow-pop',
       )}
     >
       {!isRead && (
@@ -152,6 +156,27 @@ function NotificationItem({
         {footer}
       </div>
     </div>
+  )
+}
+
+/**
+ * A "View trip" button whose click area also covers the whole row (its
+ * ::after layer stretches over the card), so clicking anywhere opens the trip.
+ * The button doesn't lift on hover like other buttons: a moving link would
+ * make that stretched layer jump and flicker.
+ */
+function ViewTripLink({ tripId }: { tripId: number }) {
+  return (
+    <Button
+      asChild
+      variant="outline"
+      className="h-10 after:absolute after:inset-0 after:rounded-2xl motion-safe:hover:translate-y-0 motion-safe:active:translate-y-0"
+    >
+      <Link to="/trips/$id" params={{ id: String(tripId) }} data-card-link>
+        View trip
+        <LuArrowRight aria-hidden="true" strokeWidth={2.5} />
+      </Link>
+    </Button>
   )
 }
 
@@ -199,14 +224,18 @@ const TripInviteRenderer: NotificationRenderer = ({
           )}
 
           {status === 'accepted' && (
-            <Sticker tone="lime">
-              <LuCircleCheck
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={2.5}
-              />
-              Invite Accepted
-            </Sticker>
+            // You're on this trip now: show the way to it
+            <div className="flex flex-wrap items-center gap-3">
+              <Sticker tone="lime">
+                <LuCircleCheck
+                  aria-hidden="true"
+                  className="size-3.5"
+                  strokeWidth={2.5}
+                />
+                Invite Accepted
+              </Sticker>
+              <ViewTripLink tripId={entity.trip.id} />
+            </div>
           )}
 
           {status === 'rejected' && (

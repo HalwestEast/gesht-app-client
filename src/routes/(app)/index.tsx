@@ -70,7 +70,8 @@ function App() {
   if (trips.length === 0) {
     return (
       <div className="space-y-5">
-        <TripsHero />
+        {/* NoTrips has its own big "Plan a trip" button */}
+        <TripsHero showCreateButton={false} />
         <NoTrips />
       </div>
     )
@@ -151,7 +152,7 @@ function App() {
               className={cn(
                 // Sticker-style pill. On phones it is at least 40px tall so
                 // it's easy to tap, with smaller text so all four fit in a row.
-                'min-h-10 rounded-full border-2 border-ink px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-ink uppercase md:min-h-0 md:px-3.5 md:text-xs',
+                'min-h-10 rounded-full border-2 border-ink px-3 py-1.5 text-[11px] font-extrabold text-ink uppercase md:min-h-0 md:px-3.5 md:text-xs',
                 'transition-[background-color,box-shadow] outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
                 isActive
                   ? cn(filterColors[filter].chip, 'shadow-pop-sm')
@@ -202,7 +203,7 @@ function NoTrips() {
           getPalette('mango').tint,
         )}
       >
-        <Pattern name="waves" className="text-ink/[0.06]" />
+        <Pattern name="topography" className="text-ink/[0.06]" />
         <div className="relative flex flex-col items-center">
           <div className="flex size-14 -rotate-3 items-center justify-center rounded-2xl border-2 border-ink bg-amber-300 shadow-pop-sm">
             <HugeiconsIcon
@@ -212,9 +213,7 @@ function NoTrips() {
               className="text-ink"
             />
           </div>
-          <h2 className="mt-5 text-2xl font-black tracking-tight text-ink">
-            No trips yet
-          </h2>
+          <h2 className="mt-5 text-2xl font-black text-ink">No trips yet</h2>
           <p className="mt-1.5 max-w-sm text-sm text-balance text-ink/70">
             Your next adventure is one click away. Start planning!
           </p>
@@ -241,7 +240,7 @@ function NoMatchingTrips({ filter }: { filter: string }) {
           filterColors[filter].tint,
         )}
       >
-        <Pattern name="dots" className="text-ink/[0.07]" />
+        <Pattern name="topography" className="text-ink/[0.07]" />
         <div className="relative flex flex-col items-center">
           <div className="flex size-10 rotate-3 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-pop-sm">
             <HugeiconsIcon
@@ -251,7 +250,7 @@ function NoMatchingTrips({ filter }: { filter: string }) {
               className="text-ink"
             />
           </div>
-          <p className="mt-3 text-base font-black tracking-tight text-ink">
+          <p className="mt-3 text-base font-black text-ink">
             No {filter.toLowerCase()} trips
           </p>
           <p className="mt-0.5 text-sm text-ink/70">

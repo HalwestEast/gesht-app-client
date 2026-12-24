@@ -13,7 +13,7 @@ function RouteComponent() {
           box up over that edge, so it looks stuck onto the hero */}
       <PageHero
         palette="lagoon"
-        pattern="rings"
+        pattern="topography"
         eyebrow="People"
         title="Find people"
         description="Search by name or username"

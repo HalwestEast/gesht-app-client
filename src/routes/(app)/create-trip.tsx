@@ -13,7 +13,7 @@ function RouteComponent() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <PageHero
         palette="mango"
-        pattern="waves"
+        pattern="topography"
         eyebrow="New trip"
         title="Plan a trip"
         description="Name it, pick dates, bring your people"

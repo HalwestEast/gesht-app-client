@@ -40,14 +40,14 @@ function TripDates({
 }) {
   if (!start) {
     return (
-      <span className="text-xs font-extrabold tracking-wider text-ink/60 uppercase">
+      <span className="text-xs font-extrabold text-ink/60 uppercase">
         Dates TBD
       </span>
     )
   }
 
   return (
-    <span className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider whitespace-nowrap text-ink uppercase">
+    <span className="flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap text-ink uppercase">
       {formatDay(start)}
       {end && (
         <>
@@ -134,7 +134,8 @@ export function TripCard({
             palette.cover,
           )}
         >
-          <Pattern name={pattern} className="text-ink/15" />
+          {/* seed: each trip shows its own part of the map (its page shows the same) */}
+          <Pattern name={pattern} seed={trip.id} className="text-ink/15" />
           <div
             aria-hidden="true"
             className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30 transition-transform duration-500 motion-safe:group-hover:scale-110"
@@ -146,10 +147,10 @@ export function TripCard({
               className="transition-transform duration-300 motion-safe:group-hover:rotate-2"
             />
             <p className="text-ink">
-              <span className="block text-4xl leading-none font-black tracking-tight">
+              <span className="block text-4xl leading-none font-black">
                 {moment.big}
               </span>
-              <span className="mt-1 block text-xs font-extrabold tracking-widest uppercase">
+              <span className="mt-1 block text-xs font-extrabold uppercase">
                 {moment.small}
               </span>
             </p>
@@ -160,7 +161,7 @@ export function TripCard({
         <div className="flex flex-1 flex-col gap-1.5 border-t-2 border-ink p-5">
           <h3
             dir="auto"
-            className="line-clamp-2 text-xl leading-tight font-black tracking-tight text-ink"
+            className="line-clamp-2 text-xl leading-tight font-black text-ink"
           >
             {trip.title}
           </h3>

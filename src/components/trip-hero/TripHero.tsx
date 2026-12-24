@@ -18,12 +18,12 @@ import { cn } from '@/lib/utils'
 import { getTripLengthDays, getTripMoment } from '@/utils/tripMoment'
 
 /*
- * The top of a trip's page: a big version of the trip's card on the home page
- * (components/TripCard.tsx), in the same colour and pattern (getTripTheme).
- *   1. A bright "postcard" cover: status sticker, a countdown stamp, the title,
- *      the place, the tags and (for finished trips) the "Add to diary" button.
- *   2. The description.
- *   3. A boarding-pass stub with the dates.
+ * The top of a trip's page: the trip's card from the home page
+ * (components/TripCard.tsx), opened up. Only its cover band is bright:
+ *   1. The cover band, exactly like the card's: the trip's colour and the same
+ *      part of the pattern, the status sticker and the countdown.
+ *   2. The title, place, tags and description on white.
+ *   3. A ticket stub with the dates.
  */
 export function TripHero({
   trip,
@@ -32,7 +32,7 @@ export function TripHero({
 }: {
   trip: Trip
   tags?: Array<Tag>
-  /** When given, the cover shows an "Add to diary" button */
+  /** When given, shows an "Add to diary" button next to the title */
   onAddToDiary?: () => void
 }) {
   const { palette, pattern } = getTripTheme(trip.id)
@@ -41,117 +41,92 @@ export function TripHero({
 
   return (
     <section className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
-      {/* Cover: the trip's colour and pattern, with two soft "suns" for depth */}
+      {/* Cover band: the same as this trip's card on the home page */}
       <div
         className={cn(
-          'relative overflow-hidden border-b-2 border-ink bg-linear-to-br',
+          'relative h-32 overflow-hidden border-b-2 border-ink bg-linear-to-br sm:h-36',
           palette.cover,
         )}
       >
-        <Pattern name={pattern} className="text-ink/15" />
+        <Pattern name={pattern} seed={trip.id} className="text-ink/15" />
         <div
           aria-hidden="true"
-          className="absolute -top-24 -right-20 size-72 rounded-full bg-white/30 sm:-top-32 sm:size-96"
+          className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30"
         />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-24 -left-16 size-56 rounded-full bg-white/20"
-        />
-
-        <div className="relative flex flex-col gap-6 p-5 sm:gap-8 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <StatusSticker status={trip.status} />
-            <CountdownStamp big={moment.big} small={moment.small} />
-          </div>
-
-          <div className="space-y-3">
-            <h1
-              dir="auto"
-              className="text-4xl leading-[1.05] font-black tracking-tight text-balance wrap-break-word text-ink sm:text-5xl md:text-6xl"
-            >
-              {trip.title}
-            </h1>
-            {trip.destination && (
-              // dir="auto" on the whole row, so the pin moves to the right
-              // of a Kurdish or Arabic place name
-              <p
-                dir="auto"
-                className="flex items-center gap-1.5 text-base font-extrabold text-ink sm:text-lg"
-              >
-                <HugeiconsIcon
-                  icon={PinLocation02Icon}
-                  size={18}
-                  strokeWidth={2.5}
-                  className="shrink-0"
-                />
-                <span className="min-w-0 wrap-break-word">
-                  {trip.destination}
-                </span>
-              </p>
-            )}
-          </div>
-
-          {(hasTags || onAddToDiary) && (
-            <div className="flex flex-wrap items-center gap-4">
-              {hasTags && <Tags tags={tags} />}
-              {onAddToDiary && (
-                // Full width on phones; pushed to the far side on bigger screens
-                <Button
-                  onClick={onAddToDiary}
-                  className="h-11 w-full px-5 sm:ms-auto sm:w-auto"
-                >
-                  <HugeiconsIcon
-                    icon={PlusSignIcon}
-                    size={16}
-                    strokeWidth={2.5}
-                  />
-                  Add to diary
-                </Button>
-              )}
-            </div>
-          )}
+        <div className="relative flex h-full flex-col justify-between p-4 sm:p-5">
+          <StatusSticker status={trip.status} />
+          <p className="text-ink">
+            <span className="block text-4xl leading-none font-black">
+              {moment.big}
+            </span>
+            <span className="mt-1 block text-xs font-extrabold uppercase">
+              {moment.small}
+            </span>
+          </p>
         </div>
       </div>
 
-      {trip.description && (
-        <>
+      {/* Title, place, tags and description */}
+      <div className="space-y-3 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1
+            dir="auto"
+            className="min-w-0 text-3xl leading-tight font-black text-balance wrap-break-word text-ink sm:text-4xl"
+          >
+            {trip.title}
+          </h1>
+          {onAddToDiary && (
+            <Button
+              variant="outline"
+              onClick={onAddToDiary}
+              className="h-10 shrink-0"
+            >
+              <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
+              Add to diary
+            </Button>
+          )}
+        </div>
+
+        {trip.destination && (
+          // dir="auto" on the whole row, so the pin moves to the right of a
+          // Kurdish or Arabic place name
           <p
             dir="auto"
-            className="p-5 text-base leading-relaxed whitespace-pre-line text-ink/80 sm:px-8 sm:py-6 sm:text-lg"
+            className="flex items-center gap-1.5 text-sm font-semibold text-ink/70"
+          >
+            <HugeiconsIcon
+              icon={PinLocation02Icon}
+              size={15}
+              strokeWidth={2.5}
+              className="shrink-0"
+            />
+            <span className="min-w-0 wrap-break-word">{trip.destination}</span>
+          </p>
+        )}
+
+        {hasTags && <Tags tags={tags} />}
+
+        {trip.description && (
+          <p
+            dir="auto"
+            className="text-sm leading-relaxed whitespace-pre-line text-ink/70 sm:text-base"
           >
             {trip.description}
           </p>
-          {/* Ticket divider: the stub below "tears off" along this line */}
-          <div
-            aria-hidden="true"
-            className="mx-5 border-t-2 border-dashed border-ink/20 sm:mx-8"
-          />
-        </>
-      )}
+        )}
+      </div>
 
+      {/* Ticket divider: the stub below "tears off" along this line */}
+      <div
+        aria-hidden="true"
+        className="mx-5 border-t-2 border-dashed border-ink/20 sm:mx-6"
+      />
       <TicketStub
         startDate={trip.startDate}
         endDate={trip.endDate}
         palette={palette}
       />
     </section>
-  )
-}
-
-/** The countdown ("12 days to go"), styled like a postage stamp on the postcard. */
-function CountdownStamp({ big, small }: { big: string; small: string }) {
-  return (
-    <div className="shrink-0 rotate-3 rounded-2xl border-2 border-ink bg-white p-1 shadow-pop">
-      {/* Dashed inner frame, like the perforated edge of a stamp */}
-      <p className="rounded-xl border-2 border-dashed border-ink/25 px-3 py-2 text-center text-ink sm:px-5 sm:py-3">
-        <span className="block text-3xl leading-none font-black tracking-tight sm:text-5xl">
-          {big}
-        </span>
-        <span className="mt-1 block text-[11px] font-extrabold tracking-widest text-ink/70 uppercase">
-          {small}
-        </span>
-      </p>
-    </div>
   )
 }
 
@@ -163,7 +138,7 @@ function formatDay(iso: string): string {
 }
 
 /**
- * The dates as a boarding-pass stub: START -> END | DURATION.
+ * The dates as a ticket stub: START -> END | DURATION.
  * Trips without dates show "Dates TBD" instead.
  */
 function TicketStub({
@@ -177,18 +152,16 @@ function TicketStub({
 }) {
   if (!startDate) {
     return (
-      <div className="flex items-center gap-3 px-5 py-4 sm:px-8 sm:py-5">
+      <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
         <span
           className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-ink text-ink',
+            'flex size-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink',
             palette.soft,
           )}
         >
-          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={2.5} />
+          <HugeiconsIcon icon={Calendar03Icon} size={17} strokeWidth={2.5} />
         </span>
-        <p className="text-xl font-black tracking-tight text-ink uppercase">
-          Dates TBD
-        </p>
+        <p className="text-lg font-black text-ink uppercase">Dates TBD</p>
       </div>
     )
   }
@@ -198,7 +171,7 @@ function TicketStub({
   return (
     // divide-x draws the dashed lines between the columns (on logical sides,
     // so it also works right-to-left)
-    <dl className="flex divide-x-2 divide-dashed divide-ink/20 px-1 py-4 sm:px-2 sm:py-5">
+    <dl className="flex divide-x-2 divide-dashed divide-ink/15 px-1 py-4">
       <StubItem label="Start">
         <StubValue small={new Date(startDate).getFullYear()}>
           {formatDay(startDate)}
@@ -206,11 +179,11 @@ function TicketStub({
       </StubItem>
 
       <StubItem label="End">
-        {/* Arrow badge sitting on the dashed line between START and END */}
+        {/* Small arrow sitting on the dashed line between START and END */}
         <span
           aria-hidden="true"
           className={cn(
-            'absolute top-1/2 -start-2.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink text-ink sm:-start-3 sm:size-6',
+            'absolute top-1/2 -start-2.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 text-ink',
             palette.soft,
           )}
         >
@@ -242,8 +215,8 @@ function TicketStub({
 /** One column of the stub: a small uppercase label over a big value. */
 function StubItem({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="relative min-w-0 flex-1 px-4 sm:px-6">
-      <dt className="text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+    <div className="relative min-w-0 flex-1 px-4 sm:px-5">
+      <dt className="text-[11px] font-extrabold text-ink/60 uppercase">
         {label}
       </dt>
       <dd className="mt-1">{children}</dd>
@@ -251,7 +224,7 @@ function StubItem({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** A big value with an optional small word after it: "DEC 21 2026", "6 days". */
+/** A value with an optional small word after it: "DEC 21 2026", "6 days". */
 function StubValue({
   children,
   small,
@@ -262,7 +235,7 @@ function StubValue({
   return (
     // flex-wrap lets the small word drop below the value on narrow phones
     <span className="flex flex-wrap items-baseline gap-x-1.5">
-      <span className="text-xl leading-tight font-black tracking-tight text-ink uppercase sm:text-3xl">
+      <span className="text-lg leading-tight font-black text-ink uppercase sm:text-xl">
         {children}
       </span>
       {small && <span className="text-xs font-bold text-ink/60">{small}</span>}

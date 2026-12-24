@@ -116,9 +116,7 @@ function EmptyState({
           <span className="flex size-14 -rotate-6 items-center justify-center rounded-2xl border-2 border-ink bg-white shadow-pop-sm">
             <Icon className="size-6 text-ink" strokeWidth={2.25} />
           </span>
-          <p className="mt-4 text-lg font-black tracking-tight text-ink">
-            {title}
-          </p>
+          <p className="mt-4 text-lg font-black text-ink">{title}</p>
           <p className="mt-1 max-w-xs text-sm text-ink/70">{text}</p>
           {action && <div className="mt-5">{action}</div>}
         </div>
@@ -164,7 +162,7 @@ function DiaryEntry({
         <span className="absolute -top-4 -right-4 size-10 rounded-full bg-white/30" />
       </span>
 
-      <span className="flex min-w-0 flex-1 items-center px-4 py-3 text-base leading-snug font-black tracking-tight text-ink">
+      <span className="flex min-w-0 flex-1 items-center px-4 py-3 text-base leading-snug font-black text-ink">
         <span dir="auto" className="line-clamp-2 wrap-break-word">
           {tripName}
         </span>
@@ -203,7 +201,7 @@ function DiaryTab({
       <EmptyState
         icon={BookOpen}
         palette="citrus"
-        pattern="dots"
+        pattern="topography"
         title="No trips recorded yet."
         text="Finished a trip? Add it to your diary from the trip's page and it will show up here."
         action={
@@ -250,7 +248,7 @@ function FriendsList({
       <EmptyState
         icon={Users}
         palette="lagoon"
-        pattern="rings"
+        pattern="topography"
         title="You're not following anyone yet."
         text="Find other travellers and follow them to keep them close."
         action={
@@ -296,7 +294,7 @@ function FriendsList({
               <span className="flex min-w-0 flex-col items-start">
                 <span
                   dir="auto"
-                  className="max-w-full truncate font-black tracking-tight text-ink underline-offset-2 group-hover:underline"
+                  className="max-w-full truncate font-black text-ink underline-offset-2 group-hover:underline"
                 >
                   {user.name}
                 </span>
@@ -355,7 +353,7 @@ function FriendsTab() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-black tracking-tight text-ink">
+            <AlertDialogTitle className="font-black text-ink">
               {/* <bdi> keeps the "?" in place when the name is Arabic or Kurdish */}
               Unfollow <bdi>{pendingUnfollow?.name}</bdi>?
             </AlertDialogTitle>

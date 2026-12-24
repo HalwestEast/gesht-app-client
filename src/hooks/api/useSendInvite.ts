@@ -3,7 +3,8 @@ import { apiFetch } from '@/utils/apiClient'
 
 interface SendInviteParams {
   tripId: number
-  invitedUserId: number
+  /** The user's id (search results give it as a string) */
+  invitedUserId: number | string
 }
 
 interface SendInviteResponse {

@@ -165,7 +165,7 @@ export function UserProfilePage() {
                   strokeWidth={2}
                 />
               </span>
-              <h1 className="mt-4 text-xl font-black tracking-tight text-ink">
+              <h1 className="mt-4 text-xl font-black text-ink">
                 User not found.
               </h1>
               {/* wrap-anywhere: a long username without spaces still wraps */}
@@ -225,7 +225,7 @@ export function UserProfilePage() {
 
         {/* Name. The inner dir="auto" lets Arabic and Kurdish names read
             right-to-left while the heading stays lined up with the avatar. */}
-        <h1 className="mt-4 text-3xl leading-tight font-black tracking-tight wrap-break-word text-ink sm:text-4xl">
+        <h1 className="mt-4 text-3xl leading-tight font-black wrap-break-word text-ink sm:text-4xl">
           <span dir="auto">{profile.name}</span>
         </h1>
         <p className="mt-0.5 text-sm font-bold text-ink/60">
@@ -242,7 +242,7 @@ export function UserProfilePage() {
           {profile.location && (
             // Normal case and spacing: it's a place name the user typed,
             // possibly in Arabic or Kurdish script
-            <Sticker className="max-w-full text-xs tracking-normal normal-case">
+            <Sticker className="max-w-full text-xs normal-case">
               <HugeiconsIcon
                 icon={PinLocation02Icon}
                 size={13}
@@ -266,7 +266,7 @@ export function UserProfilePage() {
       {/* Bio */}
       {profile.bio && (
         <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
-          <h2 className="text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+          <h2 className="text-[11px] font-extrabold text-ink/60 uppercase">
             About
           </h2>
           <p

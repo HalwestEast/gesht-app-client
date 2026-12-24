@@ -37,8 +37,7 @@ type TripFormData = {
 }
 
 /** Small uppercase field labels, like the labels on a boarding pass */
-const LABEL_CLASS =
-  'text-[11px] font-extrabold tracking-widest text-ink/60 uppercase'
+const LABEL_CLASS = 'text-[11px] font-extrabold text-ink/60 uppercase'
 
 export function EditTripDetails({
   trip,
@@ -298,7 +297,7 @@ export function EditTripDetails({
               <AlertDialogMedia className="size-14 rounded-2xl border-2 border-ink bg-rose-200 text-ink shadow-pop-sm">
                 <Trash2 className="size-6" />
               </AlertDialogMedia>
-              <AlertDialogTitle className="text-xl font-black tracking-tight text-ink">
+              <AlertDialogTitle className="text-xl font-black text-ink">
                 {trip.status === 'completed'
                   ? 'Remove this trip from your feed?'
                   : 'Are you sure you want to delete this trip?'}

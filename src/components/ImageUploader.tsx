@@ -46,7 +46,7 @@ export function ProfilePictureUpload() {
 
   return (
     <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border-2 border-ink bg-pink-50 p-4">
-      <Pattern name="confetti" className="text-ink/[0.07]" />
+      <Pattern name="topography" className="text-ink/[0.07]" />
 
       <div className="relative shrink-0">
         <Avatar className="size-16 border-2 border-ink">
@@ -108,7 +108,7 @@ export function ProfilePictureUpload() {
       </div>
 
       <div className="relative min-w-0">
-        <p className="text-[11px] font-extrabold tracking-widest text-ink/70 uppercase">
+        <p className="text-[11px] font-extrabold text-ink/70 uppercase">
           Profile photo
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">

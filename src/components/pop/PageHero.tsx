@@ -3,7 +3,7 @@ import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
 import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
-import { getPalette } from '@/lib/palettes'
+import { getPalette, toSeed } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
 /**
@@ -11,12 +11,12 @@ import { cn } from '@/lib/utils'
  * an optional sticker above the title, a description, and an optional slot
  * on the right (or below, on phones) for actions or stats.
  *
- *   <PageHero palette="lagoon" pattern="waves" eyebrow="People"
+ *   <PageHero palette="lagoon" pattern="topography" eyebrow="People"
  *     title="Find people" description="Search by name or username" />
  */
 export function PageHero({
   palette = 'lagoon',
-  pattern = 'dots',
+  pattern = 'topography',
   eyebrow,
   title,
   description,
@@ -40,14 +40,15 @@ export function PageHero({
         className,
       )}
     >
-      <Pattern name={pattern} className="text-ink/15" />
+      {/* Seeded by the palette, so each page shows a different part of the map */}
+      <Pattern name={pattern} seed={toSeed(palette)} className="text-ink/15" />
       <div className="relative flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div className="min-w-0">
           {eyebrow && <Sticker>{eyebrow}</Sticker>}
           <h1
             dir="auto"
             className={cn(
-              'text-3xl font-black tracking-tight text-ink sm:text-4xl',
+              'text-3xl font-black text-ink sm:text-4xl',
               eyebrow && 'mt-3',
             )}
           >

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
  * - Desktop (md and up): a tall, bright hero on the left, the form on the right.
  * - Phones: the hero shrinks to a short banner above the form.
  *
- *   <AuthLayout palette="citrus" pattern="bubbles"
+ *   <AuthLayout palette="citrus" pattern="topography"
  *     tagline="Plan trips with your people." description="...">
  *     <LoginForm />
  *   </AuthLayout>
@@ -99,7 +99,7 @@ function AuthHero({ palette, pattern, tagline, description }: HeroProps) {
         </ul>
 
         <div>
-          <p className="text-[1.75rem] leading-[1.05] font-black tracking-tight text-balance text-ink md:text-5xl">
+          <p className="text-[1.75rem] leading-[1.05] font-black text-balance text-ink md:text-5xl">
             {tagline}
           </p>
           <p className="mt-2 max-w-sm text-sm font-semibold text-pretty text-ink/70 md:mt-4 md:text-base">

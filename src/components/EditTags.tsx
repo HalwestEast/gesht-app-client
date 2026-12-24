@@ -87,7 +87,7 @@ export function EditTags({
       <DialogContent className="overflow-hidden pt-9">
         <TripStrip tripId={Number(tripId)} />
         <DialogHeader>
-          <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+          <DialogTitle className="text-2xl font-black text-ink">
             Edit Tags
           </DialogTitle>
         </DialogHeader>
@@ -96,7 +96,7 @@ export function EditTags({
           <div className="space-y-2">
             <label
               htmlFor="tag-input"
-              className="block text-[11px] font-extrabold tracking-widest text-ink/60 uppercase"
+              className="block text-[11px] font-extrabold text-ink/60 uppercase"
             >
               Add tags separated by commas
             </label>
@@ -120,7 +120,7 @@ export function EditTags({
             >
               <Pattern name={pattern} className="text-ink/[0.06]" />
               <div className="relative">
-                <p className="mb-3 text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+                <p className="mb-3 text-[11px] font-extrabold text-ink/60 uppercase">
                   Preview ({previewTags.length})
                 </p>
                 <ul className="flex flex-wrap gap-2">

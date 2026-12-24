@@ -11,6 +11,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Comment01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import {
   AlertDialog,
@@ -45,6 +46,51 @@ interface Props {
   currentUserId: string
 }
 
+/** Where the placeholder bubbles sit and how long their text bar is */
+const SKELETON_BUBBLES = [
+  { own: false, width: 'w-44' },
+  { own: true, width: 'w-36' },
+  { own: false, width: 'w-56' },
+]
+
+/**
+ * Shown while the comments load: bubbles in the same places as real ones
+ * (others on the start side with an avatar, yours on the end side).
+ */
+function CommentsSkeleton() {
+  return (
+    <div aria-busy="true" className="space-y-4">
+      <p role="status" className="sr-only">
+        Loading comments
+      </p>
+      {SKELETON_BUBBLES.map(({ own, width }, i) => (
+        <div
+          key={i}
+          className={cn('flex items-start gap-2.5', own && 'justify-end')}
+        >
+          {!own && (
+            <Skeleton className="size-8 shrink-0 rounded-full bg-ink/10 motion-reduce:animate-none" />
+          )}
+          <div
+            className={cn(
+              'max-w-[85%] space-y-2 rounded-2xl border border-ink/15 px-4 py-3',
+              own ? 'rounded-se-sm bg-yellow-50' : 'rounded-ss-sm bg-white',
+            )}
+          >
+            <Skeleton className="h-3 w-20 bg-ink/10 motion-reduce:animate-none" />
+            <Skeleton
+              className={cn(
+                'h-3.5 max-w-full bg-ink/10 motion-reduce:animate-none',
+                width,
+              )}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** A short date and time in the reader's own language, e.g. "Dec 22, 7:21 PM". */
 function formatCommentTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -58,7 +104,9 @@ function formatCommentTime(iso: string) {
 const CommentsSection = ({ tripId, currentUserId }: Props) => {
   const queryClient = useQueryClient()
 
-  const { data: comments = [] } = useQuery(getTripCommentsQueryOptions(tripId))
+  const { data: comments = [], isPending } = useQuery(
+    getTripCommentsQueryOptions(tripId),
+  )
 
   const createMutation = useMutation({
     ...createTripCommentMutationOptions(),
@@ -130,9 +178,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
       {/* Header: title, comment count and the "write a comment" button */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-black tracking-tight text-ink">
-            Comments
-          </h2>
+          <h2 className="text-lg font-black text-ink">Comments</h2>
           {comments.length > 0 && (
             <Sticker tilt="none">{comments.length}</Sticker>
           )}
@@ -152,7 +198,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
 
       {/* Composer */}
       {showCommentBox && (
-        <div className="rounded-2xl border-2 border-ink bg-yellow-100 p-3 shadow-pop-sm">
+        <div className="rounded-2xl border border-ink/15 bg-yellow-50 p-3">
           <Textarea
             dir="auto"
             placeholder="Write a comment..."
@@ -184,8 +230,11 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
         </div>
       )}
 
+      {/* Placeholder bubbles while the comments load */}
+      {isPending && <CommentsSkeleton />}
+
       {/* Empty state: a pale panel in the trip's colours */}
-      {!showCommentBox && comments.length === 0 && (
+      {!isPending && !showCommentBox && comments.length === 0 && (
         <div
           className={cn(
             'relative overflow-hidden rounded-2xl px-6 py-10 text-center',
@@ -197,9 +246,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
             <span className="mb-2 grid size-14 -rotate-3 place-items-center rounded-2xl border-2 border-ink bg-white text-ink shadow-pop-sm">
               <HugeiconsIcon icon={Comment01Icon} size={26} strokeWidth={2} />
             </span>
-            <p className="text-base font-black tracking-tight text-ink">
-              No comments yet
-            </p>
+            <p className="text-base font-black text-ink">No comments yet</p>
             <p className="text-sm text-ink/70">
               Ask a question or share a plan with the group.
             </p>
@@ -248,9 +295,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
                   {/* The bubble. Its pointy corner faces the writer's side. */}
                   <div
                     className={cn(
-                      'max-w-full rounded-2xl border-2 border-ink px-4 py-2.5 shadow-pop-sm',
+                      'max-w-full rounded-2xl border border-ink/15 px-4 py-2.5',
                       isOwn
-                        ? 'rounded-se-sm bg-yellow-200'
+                        ? 'rounded-se-sm bg-yellow-100'
                         : 'rounded-ss-sm bg-white',
                       isEditing && 'w-full',
                     )}

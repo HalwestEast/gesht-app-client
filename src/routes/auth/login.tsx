@@ -18,7 +18,7 @@ function LoginPage() {
   return (
     <AuthLayout
       palette="citrus"
-      pattern="bubbles"
+      pattern="topography"
       tagline="Plan trips with your people."
       description="Dates, plans, photos and memories, shared with everyone on the trip."
     >
@@ -54,9 +54,7 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
       {...props}
     >
       <div>
-        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
-          Welcome back
-        </h1>
+        <h1 className="text-2xl font-black sm:text-3xl">Welcome back</h1>
         <p className="mt-1 text-sm font-semibold text-ink/70">
           Pick up where you left off.
         </p>

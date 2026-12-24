@@ -97,7 +97,7 @@ export function ResponsiveModal({
         >
           {banner}
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black tracking-tight text-ink">
+            <DialogTitle className="text-2xl font-black text-ink">
               {title}
             </DialogTitle>
             {description && (
@@ -138,7 +138,7 @@ export function ResponsiveModal({
       <DrawerContent className="flex max-h-[90dvh] flex-col overflow-hidden">
         {banner}
         <DrawerHeader>
-          <DrawerTitle className="text-2xl font-black tracking-tight text-ink">
+          <DrawerTitle className="text-2xl font-black text-ink">
             {title}
           </DrawerTitle>
           {description && (

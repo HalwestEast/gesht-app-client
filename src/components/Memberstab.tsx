@@ -253,7 +253,7 @@ function ResponsibilityRow({
   }
 
   const chipClassName = cn(
-    'inline-flex h-10 items-center gap-2 rounded-full border-2 border-ink ps-1 pe-3 text-sm font-bold text-ink shadow-pop-sm md:h-9',
+    'inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 ps-1 pe-3 text-sm font-bold text-ink md:h-9',
     expanded ? 'bg-yellow-200' : 'bg-white',
   )
 
@@ -291,7 +291,7 @@ function ResponsibilityRow({
           aria-expanded={expanded}
           className={cn(
             chipClassName,
-            'transition-[translate,box-shadow,background-color] outline-none hover:shadow-pop focus-visible:ring-4 focus-visible:ring-sky-300/70 motion-safe:hover:-translate-y-px',
+            'transition-colors outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
             !expanded && 'hover:bg-yellow-100',
           )}
         >
@@ -303,7 +303,7 @@ function ResponsibilityRow({
 
       {/* Expanded panel: the notes, like a sticky note under the chip */}
       {expanded && (
-        <div className="w-full rounded-2xl border-2 border-ink bg-yellow-50 p-3">
+        <div className="w-full rounded-2xl border border-ink/15 bg-yellow-50 p-3">
           {editing ? (
             <div className="space-y-2.5">
               <Textarea
@@ -432,14 +432,14 @@ function AssignResponsibilityDropdown({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="px-2 pb-1 font-black tracking-tight text-ink">
+        <DropdownMenuLabel className="px-2 pb-1 font-black text-ink">
           Assign responsibility
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-ink/10" />
         {groups.map((group, gi) => (
           <div key={group.group}>
             {gi > 0 && <DropdownMenuSeparator className="bg-ink/10" />}
-            <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-extrabold tracking-widest text-ink/60 uppercase">
+            <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-extrabold text-ink/60 uppercase">
               {group.group}
             </DropdownMenuLabel>
             {group.items.map(([key, config]) => {
@@ -487,13 +487,11 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
   )
 
   return (
-    <section className="w-full rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+    <section className="w-full rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
       {/* Header: title and count, who's coming, and the invite button */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-black tracking-tight text-ink">
-            Members
-          </h2>
+          <h2 className="text-lg font-black text-ink">Members</h2>
           <Sticker tilt="none">{trip.members.length}</Sticker>
         </div>
         <div className="flex items-center gap-3">
@@ -502,7 +500,7 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
         </div>
       </div>
 
-      <ul className="space-y-3">
+      <ul className="divide-y divide-ink/10">
         {trip.members.map((member: Member) => {
           const memberResponsibilities =
             responsibilitiesByUser[member.user.id] ?? []
@@ -514,10 +512,7 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
           const rating = member.rating ?? 0
 
           return (
-            <li
-              key={member.id}
-              className="rounded-2xl border-2 border-ink bg-white p-3 shadow-pop-sm"
-            >
+            <li key={member.id} className="py-3 first:pt-0 last:pb-0">
               {/* Member header row */}
               <div className="flex items-center gap-3">
                 <PersonAvatar
@@ -537,9 +532,9 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
                   {(isCreator || rating > 0) && (
                     <div className="flex flex-wrap items-center gap-2">
                       {isCreator && (
-                        <Sticker tone="yellow" tilt="right">
+                        <span className="rounded-full border border-ink/15 bg-yellow-100 px-2 py-0.5 text-[11px] font-bold text-ink">
                           Creator
-                        </Sticker>
+                        </span>
                       )}
                       {rating > 0 && (
                         <Rating
@@ -562,9 +557,9 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
                 )}
               </div>
 
-              {/* Their roles, below a dashed "ticket" line */}
+              {/* Their roles, lined up under the name (ps-13 = avatar + gap) */}
               {memberResponsibilities.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-2 border-t-2 border-dashed border-ink/20 pt-3">
+                <ul className="mt-2.5 flex flex-wrap gap-2 ps-13">
                   {memberResponsibilities.map((r) => (
                     <ResponsibilityRow
                       key={r.id}

@@ -33,7 +33,7 @@ export function Sticker({
   return (
     <span
       className={cn(
-        'inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider whitespace-nowrap uppercase shadow-pop-sm',
+        'inline-flex w-fit items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-0.5 text-[11px] font-extrabold whitespace-nowrap uppercase shadow-pop-sm',
         TONES[tone],
         TILTS[tilt],
         className,
