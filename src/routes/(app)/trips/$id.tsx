@@ -58,6 +58,7 @@ import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
 import { TripHero } from '@/components/trip-hero/TripHero'
 import { TripStrip } from '@/components/trip-hero/TripStrip'
+import { TripMap } from '@/components/trip-map/TripMap'
 import { getTripTheme } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
@@ -105,6 +106,10 @@ function RouteComponent() {
   const isTripCreator = String(userId) === String(trip.createdBy)
   const isMember = trip.members.some(
     (member) => String(member.user.id) === String(userId),
+  )
+  const isTripAdmin = trip.members.some(
+    (member) =>
+      member.role === 'admin' && String(member.user.id) === String(userId),
   )
   const isInDiary = trip.isInDiary
   const removeFromDiary = useDeleteDiaryEntry()
@@ -171,6 +176,11 @@ function RouteComponent() {
             ? () => setShowDiaryDialog(true)
             : undefined
         }
+      />
+
+      <TripMap
+        trip={trip}
+        canEdit={(isTripCreator || isTripAdmin) && !isInDiary}
       />
 
       {/* Images */}

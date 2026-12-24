@@ -29,6 +29,9 @@ export interface Trip {
   createdAt: string
   status: string
   destination: string
+  /** The map pin, in degrees: both set, or both null when there is none */
+  destinationLat: number | null
+  destinationLng: number | null
   members: Array<TripMember>
   isInDiary: boolean
   diaryId: number

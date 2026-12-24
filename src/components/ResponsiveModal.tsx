@@ -35,6 +35,7 @@ interface ResponsiveModalAction {
     | 'ghost'
     | 'link'
   asChild?: boolean
+  disabled?: boolean
   /** Whether this button closes the modal (adds DrawerClose wrapper on mobile) */
   closes?: boolean
 }
@@ -116,6 +117,7 @@ export function ResponsiveModal({
                   key={action.label}
                   variant={action.variant ?? 'default'}
                   className="h-10"
+                  disabled={action.disabled}
                   onClick={() => {
                     action.onClick?.()
                     if (action.closes) setIsOpen(false)
@@ -159,6 +161,7 @@ export function ResponsiveModal({
                   <Button
                     variant={action.variant ?? 'default'}
                     className="h-11"
+                    disabled={action.disabled}
                     onClick={action.onClick}
                   >
                     {action.label}
@@ -169,6 +172,7 @@ export function ResponsiveModal({
                   key={action.label}
                   variant={action.variant ?? 'default'}
                   className="h-11"
+                  disabled={action.disabled}
                   onClick={action.onClick}
                 >
                   {action.label}

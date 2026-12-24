@@ -4,6 +4,9 @@ import { apiFetch } from '@/utils/apiClient'
 type UpdateTripRequest = {
   title?: string
   destination?: string
+  /** The map pin, in degrees. Send both together; null for both removes it. */
+  destinationLat?: number | null
+  destinationLng?: number | null
   startDate?: string
   endDate?: string
   description?: string
