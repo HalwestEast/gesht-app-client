@@ -107,7 +107,7 @@ function EmptyActivity() {
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
       {/* Pale grape panel with a faint zigzag, matching the header */}
       <div className="relative overflow-hidden rounded-2xl bg-violet-50 px-6 py-12 text-center">
-        <Pattern name="topography" className="text-ink/[0.06]" />
+        <Pattern name="wiggle" scale={1.25} className="text-ink/[0.06]" />
         <div className="relative flex flex-col items-center gap-3">
           <span className="mb-1 grid size-14 -rotate-6 place-items-center rounded-2xl border-2 border-ink bg-violet-300 text-ink shadow-pop-sm">
             <HugeiconsIcon
@@ -150,7 +150,8 @@ function RouteComponent() {
     <>
       <PageHero
         palette="grape"
-        pattern="topography"
+        pattern="zigzag"
+        patternScale={1.25}
         eyebrow="Activity"
         title="What's new"
         description="Invites, follows and trip updates"

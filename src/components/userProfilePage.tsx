@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useUserProfile } from '@/hooks/api/useUserProfile'
 import { useFollowUser, useUnfollowUser } from '@/hooks/api/useFollow'
 import { pickPalette, toSeed } from '@/lib/palettes'
-import { pickPattern } from '@/lib/patterns'
+import { pickPattern, pickPatternScale } from '@/lib/patterns'
 import { cn } from '@/lib/utils'
 
 // ── helpers ────────────────────────────────────────────────────────────────
@@ -38,6 +38,7 @@ function getProfileTheme(username: string) {
   return {
     palette: pickPalette(username),
     pattern: pickPattern(toSeed(username)),
+    patternScale: pickPatternScale(toSeed(username)),
   }
 }
 
@@ -53,7 +54,7 @@ function ProfileCard({
   username: string
   children: ReactNode
 }) {
-  const { palette, pattern } = getProfileTheme(username)
+  const { palette, pattern, patternScale } = getProfileTheme(username)
 
   return (
     <article className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
@@ -63,7 +64,7 @@ function ProfileCard({
           palette.cover,
         )}
       >
-        <Pattern name={pattern} className="text-ink/15" />
+        <Pattern name={pattern} scale={patternScale} className="text-ink/15" />
         {/* Two soft translucent "suns" give the banner some depth */}
         <div
           aria-hidden="true"
@@ -140,7 +141,7 @@ export function UserProfilePage() {
   if (isLoading) return <ProfileSkeleton username={username} />
 
   if (isError || !profile) {
-    const { palette, pattern } = getProfileTheme(username)
+    const { palette, pattern, patternScale } = getProfileTheme(username)
 
     return (
       <div className="mx-auto w-full max-w-2xl">
@@ -151,7 +152,11 @@ export function UserProfilePage() {
               palette.tint,
             )}
           >
-            <Pattern name={pattern} className="text-ink/6" />
+            <Pattern
+              name={pattern}
+              scale={patternScale}
+              className="text-ink/6"
+            />
             <div className="relative flex flex-col items-center">
               <span
                 className={cn(

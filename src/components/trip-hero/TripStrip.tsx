@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
  * the band follows its rounded corners.
  */
 export function TripStrip({ tripId }: { tripId: number }) {
-  const { palette, pattern } = getTripTheme(tripId)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
 
   return (
     <div
@@ -23,7 +23,7 @@ export function TripStrip({ tripId }: { tripId: number }) {
       <Pattern
         name={pattern}
         seed={tripId}
-        scale={0.75}
+        scale={patternScale * 0.75}
         className="text-ink/25"
       />
     </div>

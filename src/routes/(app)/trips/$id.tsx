@@ -366,7 +366,7 @@ export function AddToDiaryDialog({
 }: AddToDiaryDialogProps) {
   const [rating, setRating] = useState(0)
   const [notes, setNotes] = useState('')
-  const { palette, pattern } = getTripTheme(tripId)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
 
   const handleSubmit = () => {
     onSubmit(rating, notes)
@@ -400,7 +400,12 @@ export function AddToDiaryDialog({
             palette.tint,
           )}
         >
-          <Pattern name={pattern} seed={tripId} className="text-ink/[0.06]" />
+          <Pattern
+            name={pattern}
+            seed={tripId}
+            scale={patternScale}
+            className="text-ink/[0.06]"
+          />
           <Rating
             value={rating}
             onChange={setRating}

@@ -30,7 +30,7 @@ export function EditTags({
   const { mutate: createTags, isPending } = useUpdateTripTags()
   const [tagInput, setTagInput] = useState('')
   const [previewTags, setPreviewTags] = useState<Array<string>>([])
-  const { palette, pattern } = getTripTheme(Number(tripId))
+  const { palette, pattern, patternScale } = getTripTheme(Number(tripId))
 
   useEffect(() => {
     if (open && tags && tags.length > 0) {
@@ -118,7 +118,12 @@ export function EditTags({
                 palette.tint,
               )}
             >
-              <Pattern name={pattern} className="text-ink/[0.06]" />
+              <Pattern
+                name={pattern}
+                seed={Number(tripId)}
+                scale={patternScale}
+                className="text-ink/[0.06]"
+              />
               <div className="relative">
                 <p className="mb-3 text-[11px] font-extrabold text-ink/60 uppercase">
                   Preview ({previewTags.length})

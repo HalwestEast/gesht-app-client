@@ -1,4 +1,4 @@
-import { pickPattern } from './patterns'
+import { pickPattern, pickPatternScale } from './patterns'
 import type { PatternName } from './patterns'
 
 /*
@@ -99,10 +99,18 @@ export function pickPalette(seed: string | number): Palette {
   return PALETTES[toSeed(seed) % PALETTES.length]
 }
 
-/** The colour and pattern of a trip: the same on its card and its page. */
+/**
+ * The colour, pattern and pattern size of a trip: the same on its card and
+ * its page. Use with <Pattern name={pattern} seed={tripId} scale={patternScale} />.
+ */
 export function getTripTheme(tripId: number): {
   palette: Palette
   pattern: PatternName
+  patternScale: number
 } {
-  return { palette: pickPalette(tripId), pattern: pickPattern(tripId) }
+  return {
+    palette: pickPalette(tripId),
+    pattern: pickPattern(tripId),
+    patternScale: pickPatternScale(tripId),
+  }
 }

@@ -47,7 +47,7 @@ export function UsersList() {
         <SearchMessage
           icon={UserSearch}
           palette="lagoon"
-          pattern="topography"
+          pattern="dots"
           title="Find your travel crew"
         >
           Type a name or @username to find people.
@@ -60,7 +60,7 @@ export function UsersList() {
         <SearchMessage
           icon={AlertCircle}
           palette="bubblegum"
-          pattern="topography"
+          pattern="stripes"
           title="Something went wrong"
         >
           {error.message}
@@ -78,7 +78,7 @@ export function UsersList() {
         <SearchMessage
           icon={SearchX}
           palette="citrus"
-          pattern="topography"
+          pattern="zigzag"
           title={
             <>
               No people match “<bdi>{searchText}</bdi>”
@@ -105,7 +105,7 @@ export function UsersList() {
         </ul>
         {data.hasMore && (
           <div className="relative overflow-hidden rounded-2xl bg-sky-100 px-4 py-3.5 text-center">
-            <Pattern name="topography" className="text-ink/6" />
+            <Pattern name="rings" className="text-ink/6" />
             <p className="relative text-sm font-semibold text-balance text-ink/70">
               Showing the first {SEARCH_RESULTS_LIMIT} matches. Type more to
               narrow it down.

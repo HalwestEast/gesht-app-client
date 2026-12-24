@@ -46,7 +46,7 @@ export function ProfilePictureUpload() {
 
   return (
     <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border-2 border-ink bg-pink-50 p-4">
-      <Pattern name="topography" className="text-ink/[0.07]" />
+      <Pattern name="diamonds" className="text-ink/[0.07]" />
 
       <div className="relative shrink-0">
         <Avatar className="size-16 border-2 border-ink">

@@ -35,7 +35,7 @@ export function TripHero({
   /** When given, shows an "Add to diary" button next to the title */
   onAddToDiary?: () => void
 }) {
-  const { palette, pattern } = getTripTheme(trip.id)
+  const { palette, pattern, patternScale } = getTripTheme(trip.id)
   const moment = getTripMoment(trip)
   const hasTags = !!tags && tags.length > 0
 
@@ -48,7 +48,12 @@ export function TripHero({
           palette.cover,
         )}
       >
-        <Pattern name={pattern} seed={trip.id} className="text-ink/15" />
+        <Pattern
+          name={pattern}
+          seed={trip.id}
+          scale={patternScale}
+          className="text-ink/15"
+        />
         <div
           aria-hidden="true"
           className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30"

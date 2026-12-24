@@ -385,7 +385,7 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
         ACCOUNT_PALETTE.cover,
       )}
     >
-      <Pattern name="topography" className="text-ink/15" />
+      <Pattern name="confetti" scale={1.25} className="text-ink/15" />
       {/* Two soft translucent "suns" give the banner some depth */}
       <div
         aria-hidden="true"
@@ -497,7 +497,7 @@ export function ProfileTab01() {
           ACCOUNT_PALETTE.tint,
         )}
       >
-        <Pattern name="topography" className="text-ink/[0.06]" />
+        <Pattern name="overlap" className="text-ink/[0.06]" />
         {profile.bio ? (
           <p
             dir="auto"

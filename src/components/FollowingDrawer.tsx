@@ -184,7 +184,7 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
   const isSearching = normalizeSearchText(searchInput).length > 0
 
   // Same colour and pattern as the trip's card and header
-  const { palette, pattern } = getTripTheme(tripId)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
 
   const memberIds = new Set(
     (trip?.members ?? []).map((member: any) => String(member.user.id)),
@@ -273,7 +273,12 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
             palette.tint,
           )}
         >
-          <Pattern name={pattern} seed={tripId} className="text-ink/[0.07]" />
+          <Pattern
+            name={pattern}
+            seed={tripId}
+            scale={patternScale}
+            className="text-ink/[0.07]"
+          />
           <div className="relative">
             <p className="text-base font-black text-ink">
               No one to invite right now

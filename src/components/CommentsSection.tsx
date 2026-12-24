@@ -136,7 +136,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
   const [showCommentBox, setShowCommentBox] = useState(false)
 
   // Same colour and pattern as the trip's card and header
-  const { palette, pattern } = getTripTheme(tripId)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
 
   const handleAddComment = () => {
     if (!newComment.trim()) return
@@ -241,7 +241,12 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
             palette.tint,
           )}
         >
-          <Pattern name={pattern} className="text-ink/[0.07]" />
+          <Pattern
+            name={pattern}
+            seed={tripId}
+            scale={patternScale}
+            className="text-ink/[0.07]"
+          />
           <div className="relative flex flex-col items-center gap-1.5">
             <span className="mb-2 grid size-14 -rotate-3 place-items-center rounded-2xl border-2 border-ink bg-white text-ink shadow-pop-sm">
               <HugeiconsIcon icon={Comment01Icon} size={26} strokeWidth={2} />

@@ -11,12 +11,15 @@ import { cn } from '@/lib/utils'
  * an optional sticker above the title, a description, and an optional slot
  * on the right (or below, on phones) for actions or stats.
  *
- *   <PageHero palette="lagoon" pattern="topography" eyebrow="People"
- *     title="Find people" description="Search by name or username" />
+ *   <PageHero palette="lagoon" pattern="rings" patternScale={1.5}
+ *     eyebrow="People" title="Find people" description="Search by name or username" />
+ *
+ * Give each page its own pattern and size, so pages feel different.
  */
 export function PageHero({
   palette = 'lagoon',
   pattern = 'topography',
+  patternScale = 1,
   eyebrow,
   title,
   description,
@@ -25,6 +28,8 @@ export function PageHero({
 }: {
   palette?: PaletteName
   pattern?: PatternName
+  /** Draw the pattern bigger (1.5) or smaller (0.85) than its tile size */
+  patternScale?: number
   eyebrow?: ReactNode
   title: ReactNode
   description?: ReactNode
@@ -40,8 +45,13 @@ export function PageHero({
         className,
       )}
     >
-      {/* Seeded by the palette, so each page shows a different part of the map */}
-      <Pattern name={pattern} seed={toSeed(palette)} className="text-ink/15" />
+      {/* Seeded by the palette, so pages with the same pattern still differ */}
+      <Pattern
+        name={pattern}
+        seed={toSeed(palette)}
+        scale={patternScale}
+        className="text-ink/15"
+      />
       <div className="relative flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div className="min-w-0">
           {eyebrow && <Sticker>{eyebrow}</Sticker>}

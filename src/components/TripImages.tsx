@@ -68,7 +68,7 @@ export function TripImages({
   const currentUserId = session?.user.id
 
   // Same colour and pattern as the trip's card and header
-  const { palette, pattern } = getTripTheme(Number(tripId))
+  const { palette, pattern, patternScale } = getTripTheme(Number(tripId))
 
   const { startUpload, isUploading } = useUploadThing('imageUploader', {
     headers: () => ({
@@ -150,6 +150,7 @@ export function TripImages({
             <Pattern
               name={pattern}
               seed={Number(tripId)}
+              scale={patternScale}
               className="text-ink/[0.07]"
             />
             <div className="relative flex flex-col items-center gap-1.5">
@@ -269,11 +270,7 @@ export function TripImages({
           // Focus the viewer as it opens, so the arrow keys and Escape work straight away
           autoFocus
         >
-          <Pattern
-            name="topography"
-            scale={1.5}
-            className="text-white/[0.06]"
-          />
+          <Pattern name="dots" scale={1.5} className="text-white/[0.06]" />
 
           <button
             type="button"

@@ -203,7 +203,7 @@ function NoTrips() {
           getPalette('mango').tint,
         )}
       >
-        <Pattern name="topography" className="text-ink/[0.06]" />
+        <Pattern name="sparkles" scale={1.25} className="text-ink/[0.06]" />
         <div className="relative flex flex-col items-center">
           <div className="flex size-14 -rotate-3 items-center justify-center rounded-2xl border-2 border-ink bg-amber-300 shadow-pop-sm">
             <HugeiconsIcon
@@ -240,7 +240,7 @@ function NoMatchingTrips({ filter }: { filter: string }) {
           filterColors[filter].tint,
         )}
       >
-        <Pattern name="topography" className="text-ink/[0.07]" />
+        <Pattern name="dots" className="text-ink/[0.07]" />
         <div className="relative flex flex-col items-center">
           <div className="flex size-10 rotate-3 items-center justify-center rounded-xl border-2 border-ink bg-white shadow-pop-sm">
             <HugeiconsIcon

@@ -274,7 +274,7 @@ export function TripForm() {
                 MANGO.tint,
               )}
             >
-              <Pattern name="topography" className="text-ink/[0.06]" />
+              <Pattern name="plus" scale={1.25} className="text-ink/[0.06]" />
               <div className="relative flex flex-wrap items-center gap-2">
                 {selectedFriends.length === 0 ? (
                   <p className="flex items-center gap-2 ps-1 text-sm font-semibold text-ink/70">
@@ -526,7 +526,7 @@ function FriendsListDrawer({
                 MANGO.tint,
               )}
             >
-              <Pattern name="topography" className="text-ink/[0.06]" />
+              <Pattern name="grid" className="text-ink/[0.06]" />
               <div className="relative flex flex-col items-center gap-1">
                 <p className="font-black text-ink">No friends here yet</p>
                 <p className="text-sm text-ink/70">

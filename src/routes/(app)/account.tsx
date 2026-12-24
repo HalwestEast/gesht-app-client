@@ -139,7 +139,7 @@ function DiaryEntry({
   tripId: number
   tripName: string
 }) {
-  const { palette, pattern } = getTripTheme(tripId)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
 
   return (
     <Link
@@ -158,7 +158,12 @@ function DiaryEntry({
           palette.cover,
         )}
       >
-        <Pattern name={pattern} className="text-ink/15" />
+        <Pattern
+          name={pattern}
+          seed={tripId}
+          scale={patternScale}
+          className="text-ink/15"
+        />
         <span className="absolute -top-4 -right-4 size-10 rounded-full bg-white/30" />
       </span>
 
@@ -201,7 +206,7 @@ function DiaryTab({
       <EmptyState
         icon={BookOpen}
         palette="citrus"
-        pattern="topography"
+        pattern="scales"
         title="No trips recorded yet."
         text="Finished a trip? Add it to your diary from the trip's page and it will show up here."
         action={
@@ -248,7 +253,7 @@ function FriendsList({
       <EmptyState
         icon={Users}
         palette="lagoon"
-        pattern="topography"
+        pattern="crosshatch"
         title="You're not following anyone yet."
         text="Find other travellers and follow them to keep them close."
         action={

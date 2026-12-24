@@ -10,8 +10,10 @@ import { cn } from '@/lib/utils'
  *
  * The pattern is painted in the current text colour, so choose its shade with a
  * text class:
- *   <Pattern name="topography" className="text-ink/15" />
+ *   <Pattern name="hexagons" className="text-ink/15" />
  *   <Pattern name="topography" seed={trip.id} scale={1.5} className="text-white/40" />
+ *
+ * The pattern names are in lib/patterns.ts (topography, dots, waves, hexagons…).
  */
 export function Pattern({
   name,

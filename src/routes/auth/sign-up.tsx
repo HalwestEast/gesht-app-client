@@ -24,7 +24,7 @@ function SignUpPage() {
   return (
     <AuthLayout
       palette="lime"
-      pattern="topography"
+      pattern="hexagons"
       tagline="Your next trip starts here."
       description="Make an account, invite your friends and plan it together."
     >

@@ -22,6 +22,7 @@ export function TripsHero({
     <PageHero
       palette="citrus"
       pattern="topography"
+      patternScale={1.25}
       eyebrow="Your trips"
       title="Where to next?"
       description="Plan it, live it, remember it."

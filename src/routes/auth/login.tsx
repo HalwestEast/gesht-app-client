@@ -18,7 +18,7 @@ function LoginPage() {
   return (
     <AuthLayout
       palette="citrus"
-      pattern="topography"
+      pattern="bubbles"
       tagline="Plan trips with your people."
       description="Dates, plans, photos and memories, shared with everyone on the trip."
     >

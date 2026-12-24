@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
  * - Desktop (md and up): a tall, bright hero on the left, the form on the right.
  * - Phones: the hero shrinks to a short banner above the form.
  *
- *   <AuthLayout palette="citrus" pattern="topography"
+ *   <AuthLayout palette="citrus" pattern="bubbles"
  *     tagline="Plan trips with your people." description="...">
  *     <LoginForm />
  *   </AuthLayout>

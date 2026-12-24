@@ -103,7 +103,7 @@ export function TripCard({
   index?: number
 }) {
   const moment = getTripMoment(trip)
-  const { palette, pattern } = getTripTheme(trip.id)
+  const { palette, pattern, patternScale } = getTripTheme(trip.id)
 
   return (
     <Link
@@ -135,7 +135,12 @@ export function TripCard({
           )}
         >
           {/* seed: each trip shows its own part of the map (its page shows the same) */}
-          <Pattern name={pattern} seed={trip.id} className="text-ink/15" />
+          <Pattern
+            name={pattern}
+            seed={trip.id}
+            scale={patternScale}
+            className="text-ink/15"
+          />
           <div
             aria-hidden="true"
             className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30 transition-transform duration-500 motion-safe:group-hover:scale-110"

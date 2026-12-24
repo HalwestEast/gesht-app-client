@@ -71,7 +71,7 @@ export default function TripsSkeleton() {
         <div className="grid gap-5 md:contents">
           <TripCardSkeleton
             palette="bubblegum"
-            pattern="topography"
+            pattern="dots"
             titleWidth="w-2/3"
           />
         </div>
@@ -79,17 +79,17 @@ export default function TripsSkeleton() {
         <div className="grid gap-5 md:contents">
           <TripCardSkeleton
             palette="lagoon"
-            pattern="topography"
+            pattern="waves"
             titleWidth="w-1/2"
           />
           <TripCardSkeleton
             palette="lime"
-            pattern="topography"
+            pattern="hexagons"
             titleWidth="w-3/5"
           />
           <TripCardSkeleton
             palette="grape"
-            pattern="topography"
+            pattern="stripes"
             titleWidth="w-2/5"
           />
         </div>
