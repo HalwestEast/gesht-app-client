@@ -325,7 +325,8 @@ const FallbackRenderer: NotificationRenderer = ({ notification }) => (
 
 // ---------------------------------------------------------------------------
 // Registry — the only place you touch when adding a new notification type
-// (and TYPE_BADGES above, for its icon and colour)
+// (plus TYPE_BADGES above, for its icon and colour, and describeNotification
+// below, for its toast)
 // ---------------------------------------------------------------------------
 
 export const notificationRegistry: Record<string, NotificationRenderer> = {
@@ -342,4 +343,53 @@ export function renderNotification(
   const renderer =
     notificationRegistry[props.notification.type] ?? FallbackRenderer
   return renderer(props)
+}
+
+/**
+ * One short sentence about a notification, for the toast that pops up when it
+ * arrives live (see hooks/api/useLiveNotifications.ts).
+ */
+export function describeNotification(notification: Notification): ReactNode {
+  const actor = <Highlight>{notification.actor.name || 'Someone'}</Highlight>
+
+  switch (notification.type) {
+    case 'trip_invite': {
+      const { entity } = notification as TripInviteNotification
+      return (
+        <>
+          {actor} invited you to{' '}
+          <Highlight>{entity?.trip.title ?? 'a trip'}</Highlight>
+        </>
+      )
+    }
+    case 'user_follow':
+      return <>{actor} started following you</>
+    case 'trip_member_removed': {
+      const { entity } = notification as TripMemberRemovedNotification
+      return (
+        <>
+          {actor} removed you from{' '}
+          <Highlight>{entity?.title ?? 'a trip'}</Highlight>
+        </>
+      )
+    }
+    case 'trip_member_joined': {
+      const { entity } = notification as TripMemberJoinedNotification
+      return (
+        <>
+          {actor} joined <Highlight>{entity?.title ?? 'your trip'}</Highlight>
+        </>
+      )
+    }
+    case 'trip_member_left': {
+      const { entity } = notification as TripMemberLeftNotification
+      return (
+        <>
+          {actor} left <Highlight>{entity?.title ?? 'your trip'}</Highlight>
+        </>
+      )
+    }
+    default:
+      return 'You have a new notification'
+  }
 }

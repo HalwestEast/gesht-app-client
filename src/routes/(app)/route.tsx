@@ -3,6 +3,7 @@ import { Outlet, createFileRoute } from '@tanstack/react-router'
 import { Container } from '@/components/Container'
 import { DesktopNav, MobileHeader, MobileTabBar } from '@/components/AppNav'
 import { CreateTripModal } from '@/components/create-trip/CreateTripModal'
+import { useLiveNotifications } from '@/hooks/api/useLiveNotifications'
 import { requireAuth } from '@/utils/authUtils.ts'
 
 /** Search params that every page inside the app understands. */
@@ -23,6 +24,9 @@ export const Route = createFileRoute('/(app)')({
 })
 
 function AppLayout() {
+  // While signed in, new notifications arrive live (toast + activity feed)
+  useLiveNotifications()
+
   return (
     // Warm "paper" background with a faint dot grid. On mobile, pad the bottom
     // by the tab bar's height (h-14 = 3.5rem, plus its 2px top border and the
