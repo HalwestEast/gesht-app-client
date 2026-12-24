@@ -1,9 +1,11 @@
+import type { TripComment } from '@/hooks/api/commentsQueryOptions'
 import type { Notification } from '@/types/notifications.types'
 import { apiFetch } from '@/utils/apiClient'
 
 /*
- * Live notifications: a WebSocket to the API that delivers each new
- * notification the moment it is created, instead of on the next page load.
+ * Live updates: a WebSocket to the API that delivers each new notification,
+ * and each comment change on your trips, the moment it happens instead of on
+ * the next page load.
  *
  * Connecting takes two steps (the API side is in gesht-app-api/src/realtime/):
  * 1. Ask the API for a ticket (POST /api/notifications/live-ticket). This goes
@@ -31,9 +33,16 @@ interface LiveTicketResponse {
   data: LiveTicket
 }
 
+/** A comment was added, edited or deleted on one of your trips */
+export type LiveCommentEvent =
+  | { type: 'comment.created' | 'comment.updated'; data: TripComment }
+  | { type: 'comment.deleted'; data: { id: number; tripId: number } }
+
 export interface LiveNotificationHandlers {
   /** A notification was just created for the signed-in user */
   onNotification: (notification: Notification) => void
+  /** Also called for your own changes, so your other tabs update too */
+  onCommentEvent: (event: LiveCommentEvent) => void
   /**
    * Connected again after the connection had dropped. Anything created in
    * between was missed, so refetch what's on screen.
@@ -108,8 +117,15 @@ export function connectLiveNotifications(
       }
 
       // Other message types may be added later; ignore the ones we don't know
-      if (message.type === 'notification.created') {
-        handlers.onNotification(message.data as Notification)
+      switch (message.type) {
+        case 'notification.created':
+          handlers.onNotification(message.data as Notification)
+          break
+        case 'comment.created':
+        case 'comment.updated':
+        case 'comment.deleted':
+          handlers.onCommentEvent(message as LiveCommentEvent)
+          break
       }
     }
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { applyLiveCommentEvent } from './liveComments'
 import type { InfiniteData } from '@tanstack/react-query'
 import type { ActivityPage } from './useActivity'
 import type { Notification } from '@/types/notifications.types'
@@ -33,6 +34,8 @@ function addToActivityFeed(
  * is created. The feed is also what lights the dot on the Activity tab (see
  * useHasUnreadActivity), so that dot appears straight away too.
  *
+ * Trip comments arrive over the same connection (see liveComments.ts).
+ *
  * Call it once, in the signed-in app layout (routes/(app)/route.tsx).
  */
 export function useLiveNotifications() {
@@ -63,9 +66,14 @@ export function useLiveNotifications() {
         )
       },
 
-      // Notifications created while we were disconnected were missed
+      onCommentEvent: (event) => {
+        void applyLiveCommentEvent(queryClient, event)
+      },
+
+      // Whatever happened while we were disconnected was missed
       onReconnect: () => {
         void queryClient.invalidateQueries({ queryKey: ACTIVITY_KEY })
+        void queryClient.invalidateQueries({ queryKey: ['trip-comments'] })
       },
     })
   }, [userId, queryClient])

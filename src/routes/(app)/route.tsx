@@ -24,8 +24,8 @@ export const Route = createFileRoute('/(app)')({
 })
 
 function AppLayout() {
-  // While signed in, new notifications arrive live (activity feed + the dot
-  // on the Activity tab)
+  // While signed in, new notifications (activity feed + the dot on the
+  // Activity tab) and trip comments arrive live
   useLiveNotifications()
 
   return (

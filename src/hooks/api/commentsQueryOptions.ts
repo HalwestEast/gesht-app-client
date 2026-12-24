@@ -8,7 +8,7 @@ import { apiFetch } from '@/utils/apiClient'
 export interface CommentAuthor {
   id: string
   name?: string
-  avatar?: string
+  image?: string | null
 }
 
 export interface CommentMention {

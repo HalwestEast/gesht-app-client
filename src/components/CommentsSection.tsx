@@ -285,7 +285,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
                 {!isOwn && (
                   <PersonAvatar
                     name={comment.author?.name}
-                    image={comment.author?.avatar}
+                    image={comment.author?.image}
                     seed={comment.authorId}
                   />
                 )}
