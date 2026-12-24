@@ -15,6 +15,10 @@ import { useAuth } from '@/context/AuthContext'
 import Logo from '@/components/logo'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import {
+  useIsCreateTripOpen,
+  useOpenCreateTrip,
+} from '@/hooks/useCreateTripModal'
 import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
@@ -34,14 +38,13 @@ import getInitials from '@/utils/getInitials'
  * always marked with a yellow sticker (a pill with an ink outline).
  */
 
-type NavKey = 'home' | 'search' | 'create' | 'activity' | 'account'
-type NavPath = '/' | '/search' | '/create-trip' | '/activity' | '/account'
+type NavKey = 'home' | 'search' | 'activity' | 'account'
+type NavPath = '/' | '/search' | '/activity' | '/account'
 
 /** Which nav item the current page belongs to. Trip pages count as "home". */
 function getActiveNavKey(pathname: string): NavKey | null {
   if (pathname === '/' || pathname.startsWith('/trips/')) return 'home'
   if (pathname.startsWith('/search')) return 'search'
-  if (pathname.startsWith('/create-trip')) return 'create'
   if (pathname.startsWith('/activity')) return 'activity'
   if (pathname.startsWith('/account')) return 'account'
   return null
@@ -112,6 +115,8 @@ export function DesktopNav() {
   const activeKey = useActiveNavKey()
   const { session } = useAuth()
   const user = session?.user
+  const isCreatingTrip = useIsCreateTripOpen()
+  const openCreateTrip = useOpenCreateTrip()
 
   return (
     <header className="sticky top-0 z-40 hidden border-b-2 border-ink bg-white px-6 md:block">
@@ -160,21 +165,18 @@ export function DesktopNav() {
             </Link>
           ))}
 
-          {/* The main action: an ink button that turns into the yellow sticker
-              while you're on the "New trip" page */}
+          {/* The main action: an ink button that opens the "Plan a trip"
+              modal, and turns into the yellow sticker while it's open */}
           <Button
-            asChild
+            type="button"
             size="sm"
-            variant={activeKey === 'create' ? 'secondary' : 'default'}
+            variant={isCreatingTrip ? 'secondary' : 'default'}
+            aria-haspopup="dialog"
+            onClick={openCreateTrip}
             className="ms-3 h-9 shrink-0 rounded-full px-4 text-xs font-extrabold uppercase has-[>svg]:px-4"
           >
-            <Link
-              to="/create-trip"
-              aria-current={activeKey === 'create' ? 'page' : undefined}
-            >
-              <FaPlus className="size-3" aria-hidden="true" />
-              New trip
-            </Link>
+            <FaPlus className="size-3" aria-hidden="true" />
+            New trip
           </Button>
         </div>
       </nav>
@@ -223,7 +225,7 @@ export function MobileTabBar() {
         </TabLink>
 
         {/* The main action stands out, like the "+ Log" button on Letterboxd */}
-        <CreateTabLink isActive={activeKey === 'create'} />
+        <CreateTripTab />
 
         <TabLink
           to="/activity"
@@ -285,14 +287,22 @@ function TabLink({
   )
 }
 
-/** The "+" tab: a round ink button with a hard shadow that presses down when tapped. */
-function CreateTabLink({ isActive }: { isActive: boolean }) {
+/**
+ * The "+" tab: a round ink button with a hard shadow that presses down when
+ * tapped. It opens the "Plan a trip" modal (a button, not a link, because it
+ * opens something on this page instead of going to another one).
+ */
+function CreateTripTab() {
+  const isCreatingTrip = useIsCreateTripOpen()
+  const openCreateTrip = useOpenCreateTrip()
+
   return (
     <li className="flex">
-      <Link
-        to="/create-trip"
+      <button
+        type="button"
         aria-label="New trip"
-        aria-current={isActive ? 'page' : undefined}
+        aria-haspopup="dialog"
+        onClick={openCreateTrip}
         className="group flex flex-1 items-center justify-center outline-none"
       >
         <span
@@ -300,13 +310,13 @@ function CreateTabLink({ isActive }: { isActive: boolean }) {
             'flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition-[translate,box-shadow]',
             'group-active:shadow-none motion-safe:group-active:translate-y-0.5',
             'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
-            // Yellow like the other active tabs while you're creating a trip
-            isActive ? 'bg-yellow-300 text-ink' : 'bg-ink text-white',
+            // Yellow like the other active tabs while the modal is open
+            isCreatingTrip ? 'bg-yellow-300 text-ink' : 'bg-ink text-white',
           )}
         >
           <FaPlus className="size-4" aria-hidden="true" />
         </span>
-      </Link>
+      </button>
     </li>
   )
 }

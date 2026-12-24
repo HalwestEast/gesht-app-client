@@ -1,25 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { PageHero } from '@/components/pop/PageHero'
-import { TripForm } from '@/components/TripsFrom'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
+/**
+ * Planning a trip is a modal now (components/create-trip/CreateTripModal.tsx),
+ * not a page. This keeps old links and bookmarks working: it opens the trips
+ * list with the modal on top.
+ */
 export const Route = createFileRoute('/(app)/create-trip')({
-  component: RouteComponent,
+  beforeLoad: () => {
+    throw redirect({ to: '/', search: { newTrip: true }, replace: true })
+  },
 })
-
-function RouteComponent() {
-  return (
-    // One centred column, narrower than the other pages, so the form is easy
-    // to fill in from top to bottom
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <PageHero
-        palette="mango"
-        pattern="waves"
-        patternScale={1.6}
-        eyebrow="New trip"
-        title="Plan a trip"
-        description="Name it, pick dates, bring your people"
-      />
-      <TripForm />
-    </div>
-  )
-}

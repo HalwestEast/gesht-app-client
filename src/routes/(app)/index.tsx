@@ -1,4 +1,4 @@
-import { Link, createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { MapsGlobal01Icon, PlusSignIcon } from '@hugeicons/core-free-icons'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -11,6 +11,7 @@ import { TripsHero } from '@/components/trips/TripsHero'
 import { Button } from '@/components/ui/button'
 import { useGetTripsQueryOptions } from '@/hooks/api/useGetTrip'
 import { statusConfig } from '@/config/StatusConfig'
+import { useOpenCreateTrip } from '@/hooks/useCreateTripModal'
 import { getPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
@@ -194,9 +195,11 @@ function App() {
 
 /** Shown when the user has no trips at all. */
 function NoTrips() {
+  const openCreateTrip = useOpenCreateTrip()
+
   return (
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
-      {/* Mango and waves: the colours of the "Plan your trip" page it leads to */}
+      {/* Mango: the colour the "Plan a trip" modal opens with */}
       <div
         className={cn(
           'relative overflow-hidden rounded-2xl px-6 py-12 text-center',
@@ -217,11 +220,15 @@ function NoTrips() {
           <p className="mt-1.5 max-w-sm text-sm text-balance text-ink/70">
             Your next adventure is one click away. Start planning!
           </p>
-          <Button asChild size="lg" className="mt-6">
-            <Link to="/create-trip">
-              <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2.5} />
-              Plan a trip
-            </Link>
+          <Button
+            type="button"
+            size="lg"
+            aria-haspopup="dialog"
+            onClick={openCreateTrip}
+            className="mt-6"
+          >
+            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2.5} />
+            Plan a trip
           </Button>
         </div>
       </div>

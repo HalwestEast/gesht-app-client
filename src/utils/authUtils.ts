@@ -49,12 +49,10 @@ export function requireRole(
   if (!session) return
 
   if (!session.user.role || session.user.role !== role) {
-    throw redirect({
-      to: '/',
-      search: {
-        error: 'unauthorized',
-      },
-    })
+    // Written as a plain address because `error` isn't one of the search
+    // params the app declares (see routes/(app)/route.tsx), so a typed
+    // `search: { error }` wouldn't compile. Nothing reads it yet.
+    throw redirect({ href: '/?error=unauthorized' })
   }
 
   return session

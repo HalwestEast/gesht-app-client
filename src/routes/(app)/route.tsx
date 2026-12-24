@@ -2,9 +2,20 @@ import { Outlet, createFileRoute } from '@tanstack/react-router'
 
 import { Container } from '@/components/Container'
 import { DesktopNav, MobileHeader, MobileTabBar } from '@/components/AppNav'
+import { CreateTripModal } from '@/components/create-trip/CreateTripModal'
 import { requireAuth } from '@/utils/authUtils.ts'
 
+/** Search params that every page inside the app understands. */
+interface AppSearch {
+  /** `?newTrip=true` opens the "Plan a trip" modal on top of the page */
+  newTrip?: true
+}
+
 export const Route = createFileRoute('/(app)')({
+  validateSearch: (search: Record<string, unknown>): AppSearch =>
+    search.newTrip === true || search.newTrip === 'true'
+      ? { newTrip: true }
+      : {},
   beforeLoad: ({ context, location }) => {
     requireAuth(context.auth, location.pathname)
   },
@@ -25,6 +36,8 @@ function AppLayout() {
         </Container>
       </main>
       <MobileTabBar />
+      {/* Opens on top of any page when the address has ?newTrip=true */}
+      <CreateTripModal />
     </div>
   )
 }

@@ -1,9 +1,9 @@
-import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { PlusSignIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 import { PageHero } from '@/components/pop/PageHero'
 import { Button } from '@/components/ui/button'
+import { useOpenCreateTrip } from '@/hooks/useCreateTripModal'
 
 /**
  * The header of the trips list (the home page), with the "Plan a trip"
@@ -18,6 +18,8 @@ export function TripsHero({
   /** Hidden when the page already shows a bigger "plan your first trip" button */
   showCreateButton?: boolean
 }) {
+  const openCreateTrip = useOpenCreateTrip()
+
   return (
     <PageHero
       palette="citrus"
@@ -31,11 +33,15 @@ export function TripsHero({
       <div className="flex flex-col gap-4 sm:items-end">
         {children}
         {showCreateButton && (
-          <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link to="/create-trip">
-              <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
-              Plan a trip
-            </Link>
+          <Button
+            type="button"
+            size="lg"
+            aria-haspopup="dialog"
+            onClick={openCreateTrip}
+            className="w-full sm:w-auto"
+          >
+            <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
+            Plan a trip
           </Button>
         )}
       </div>
