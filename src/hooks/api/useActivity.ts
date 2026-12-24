@@ -45,3 +45,21 @@ export function getActivityInfiniteQueryOptions() {
 export function useActivityInfinite() {
   return useInfiniteQuery(getActivityInfiniteQueryOptions())
 }
+
+/**
+ * True when the activity feed has unread notifications (the ones with a
+ * "New" sticker). It lights the dot on the Activity tab.
+ *
+ * It reads the same cached feed as the activity page, so the dot appears as
+ * soon as a live notification arrives (useLiveNotifications adds it to the
+ * feed) and goes away after "Mark all as read". Only loaded pages count, so
+ * until you scroll the activity page that is the newest 20.
+ */
+export function useHasUnreadActivity() {
+  const { data } = useInfiniteQuery({
+    ...getActivityInfiniteQueryOptions(),
+    select: (feed) =>
+      feed.pages.some((page) => page.data.some((n) => !n.isRead)),
+  })
+  return data ?? false
+}

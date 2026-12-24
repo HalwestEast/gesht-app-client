@@ -19,6 +19,7 @@ import {
   useIsCreateTripOpen,
   useOpenCreateTrip,
 } from '@/hooks/useCreateTripModal'
+import { useHasUnreadActivity } from '@/hooks/api/useActivity'
 import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
@@ -84,6 +85,26 @@ function UserAvatar({
   )
 }
 
+/** Read out after "Activity" by screen readers while the dot is showing */
+const UNREAD_ACTIVITY_LABEL = '(new notifications)'
+
+/**
+ * The dot on the Activity tab that says there is unread activity: violet
+ * with an ink outline, like the "New" stickers on the activity page. Its
+ * parent must be `relative`; `className` places it.
+ */
+function UnreadDot({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'absolute size-3 rounded-full border-2 border-ink bg-violet-300',
+        className,
+      )}
+    />
+  )
+}
+
 // ── Desktop ────────────────────────────────────────────────────────────────
 
 const DESKTOP_LINKS: Array<{
@@ -117,6 +138,7 @@ export function DesktopNav() {
   const user = session?.user
   const isCreatingTrip = useIsCreateTripOpen()
   const openCreateTrip = useOpenCreateTrip()
+  const hasUnreadActivity = useHasUnreadActivity()
 
   return (
     <header className="sticky top-0 z-40 hidden border-b-2 border-ink bg-white px-6 md:block">
@@ -158,10 +180,20 @@ export function DesktopNav() {
               key={key}
               to={to}
               aria-current={activeKey === key ? 'page' : undefined}
-              className={cn(desktopLinkClass(activeKey === key), 'shrink-0')}
+              className={cn(
+                desktopLinkClass(activeKey === key),
+                'relative shrink-0',
+              )}
             >
               {Icon && <Icon className="size-3.5" aria-hidden="true" />}
               {label}
+              {key === 'activity' && hasUnreadActivity && (
+                <>
+                  <span className="sr-only">{UNREAD_ACTIVITY_LABEL}</span>
+                  {/* Stuck on the pill's top corner, like a sticker */}
+                  <UnreadDot className="-end-1 -top-1" />
+                </>
+              )}
             </Link>
           ))}
 
@@ -209,6 +241,7 @@ export function MobileHeader() {
 export function MobileTabBar() {
   const activeKey = useActiveNavKey()
   const { session } = useAuth()
+  const hasUnreadActivity = useHasUnreadActivity()
 
   return (
     <nav
@@ -229,8 +262,11 @@ export function MobileTabBar() {
 
         <TabLink
           to="/activity"
-          label="Activity"
+          label={
+            hasUnreadActivity ? `Activity ${UNREAD_ACTIVITY_LABEL}` : 'Activity'
+          }
           isActive={activeKey === 'activity'}
+          showUnreadDot={hasUnreadActivity}
         >
           {activeKey === 'activity' ? <IoFlash /> : <IoFlashOutline />}
         </TabLink>
@@ -255,11 +291,14 @@ function TabLink({
   to,
   label,
   isActive,
+  showUnreadDot = false,
   children,
 }: {
   to: NavPath
   label: string
   isActive: boolean
+  /** Put the unread dot on the icon's top corner */
+  showUnreadDot?: boolean
   children: ReactNode
 }) {
   return (
@@ -273,7 +312,7 @@ function TabLink({
       >
         <span
           className={cn(
-            'flex h-9 w-14 items-center justify-center rounded-full border-2 transition-colors [&>svg]:size-6',
+            'relative flex h-9 w-14 items-center justify-center rounded-full border-2 transition-colors [&>svg]:size-6',
             'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
             isActive
               ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
@@ -281,6 +320,9 @@ function TabLink({
           )}
         >
           {children}
+          {/* The 24px icon sits in the middle of this 52×32 box, so these
+              offsets put the dot on its top-right corner */}
+          {showUnreadDot && <UnreadDot className="end-2.5 top-0.5" />}
         </span>
       </Link>
     </li>
