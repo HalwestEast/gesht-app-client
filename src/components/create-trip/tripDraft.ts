@@ -2,9 +2,10 @@ import type { StepName } from './steps'
 
 /**
  * The answers so far, kept in React state for the live ticket and for checks
- * like "back before you leave". What actually gets sent is read from the form
- * when it is submitted (see handleSubmit in CreateTripModal.tsx), so skipped
- * answers are always left out.
+ * like "back before you leave". The required answers (title, destination) are
+ * sent from here. The optional ones are read from the form when it is
+ * submitted (see handleSubmit in CreateTripModal.tsx), so skipped answers are
+ * always left out.
  */
 export interface Draft {
   title: string

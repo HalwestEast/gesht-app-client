@@ -44,6 +44,8 @@ export function useLeaveTrip() {
       // Invalidate and refetch trip data
       queryClient.invalidateQueries({ queryKey: ['trips', tripId] })
       queryClient.invalidateQueries({ queryKey: ['trips'] })
+      // Leaving deleted your notifications about this trip
+      queryClient.invalidateQueries({ queryKey: ['activity'] })
     },
   })
 }

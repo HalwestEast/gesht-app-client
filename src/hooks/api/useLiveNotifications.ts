@@ -49,15 +49,18 @@ export function useLiveNotifications() {
         const feed =
           queryClient.getQueryData<InfiniteData<ActivityPage>>(ACTIVITY_KEY)
 
-        if (feed) {
-          queryClient.setQueryData(
-            ACTIVITY_KEY,
-            addToActivityFeed(feed, notification),
-          )
-        } else {
-          // The feed hasn't loaded yet: (re)load it, so it includes this one
+        // Reload the whole feed instead of adding to it when it hasn't loaded
+        // yet, or when you were removed from a trip: the API then deleted
+        // your other notifications about that trip, so they must go too
+        if (!feed || notification.type === 'trip_member_removed') {
           void queryClient.invalidateQueries({ queryKey: ACTIVITY_KEY })
+          return
         }
+
+        queryClient.setQueryData(
+          ACTIVITY_KEY,
+          addToActivityFeed(feed, notification),
+        )
       },
 
       // Notifications created while we were disconnected were missed

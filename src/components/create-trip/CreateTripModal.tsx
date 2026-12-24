@@ -247,8 +247,13 @@ function TripQuestionnaire({
     let trip: Trip
     try {
       trip = await createTrip.mutateAsync({
-        title: text('title'),
-        destination: text('destination'),
+        // The two required answers come from our copy (what the ticket shows),
+        // not the form. The questionnaire only gives a typed box its `name`
+        // while it counts it as the answer, and on the live site the name
+        // was sometimes missing from the form, which the API rejects. They
+        // can't be skipped, so our copy is always the real answer.
+        title: draft.title.trim(),
+        destination: draft.destination.trim(),
         description: text('description'),
         startDate,
         // The return date is a plain date box, not a questionnaire answer
