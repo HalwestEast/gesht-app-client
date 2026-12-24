@@ -9,16 +9,16 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from '@/components/ui/avatar'
-import { TripCover } from '@/components/trip-hero/TripCover'
+import { CoverStickers, TripCover } from '@/components/trip-hero/TripCover'
 import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
 
 /*
- * A trip card styled like a pop-art travel postcard with a ticket stub:
- * a cover (a photo, or a bright pattern) with a status sticker and a countdown,
- * then the title, and the dates and travellers at the bottom.
- * The trip's own page starts with the same cover (see TripCover).
+ * A trip card styled like a pop-art travel postcard with a ticket stub. The
+ * trip's photo (or bright pattern) fills the whole card, with the status and
+ * the countdown in the corners, then the title, and the dates and travellers
+ * at the bottom. The trip's own page starts with the same cover (see TripCover).
  */
 
 function formatDay(iso: string): string {
@@ -37,14 +37,14 @@ function TripDates({
 }) {
   if (!start) {
     return (
-      <span className="text-xs font-extrabold text-ink/60 uppercase">
-        Dates TBD
+      <span className="text-xs font-extrabold text-current/85 uppercase">
+        No dates yet
       </span>
     )
   }
 
   return (
-    <span className="flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap text-ink uppercase">
+    <span className="flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap uppercase">
       {formatDay(start)}
       {end && (
         <>
@@ -52,7 +52,7 @@ function TripDates({
             icon={ArrowRight02Icon}
             size={12}
             strokeWidth={2.5}
-            className="text-ink/40"
+            className="text-current/60"
           />
           {formatDay(end)}
         </>
@@ -69,7 +69,7 @@ function TripMembers({ members }: { members: Trip['members'] }) {
     // them), so the next avatar doesn't cover the initials
     <AvatarGroup className="shrink-0 -space-x-1.5 *:data-[slot=avatar]:ring-0">
       {members.slice(0, 3).map(({ user }) => (
-        <Avatar key={user.id} className="size-7 border-2 border-ink">
+        <Avatar key={user.id} className="size-7 border-2 border-ink bg-white">
           <AvatarImage src={user.image} alt={user.name} />
           {/* Each person keeps the same colour everywhere in the app */}
           <AvatarFallback
@@ -109,7 +109,7 @@ export function TripCard({
     >
       <article
         className={cn(
-          'flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-white',
+          'h-full overflow-hidden rounded-3xl border-2 border-ink bg-ink',
           // Hard "sticker" shadow that grows when you hover and shrinks when you press
           'shadow-pop transition-[translate,rotate,box-shadow] duration-200 ease-out',
           'group-hover:shadow-pop-lg motion-safe:group-hover:-translate-y-1',
@@ -121,48 +121,52 @@ export function TripCard({
           'group-focus-visible:ring-4 group-focus-visible:ring-sky-400',
         )}
       >
-        <TripCover trip={trip} className="h-36 shrink-0" />
-
-        {/* Title, place and description (dir="auto" for Arabic/Kurdish text) */}
-        <div className="flex flex-1 flex-col gap-1.5 border-t-2 border-ink p-5">
-          <h3
-            dir="auto"
-            className="line-clamp-2 text-xl leading-tight font-black text-ink"
-          >
-            {trip.title}
-          </h3>
-          {trip.destination && (
-            // dir="auto" on the whole row, so for a right-to-left place the
-            // pin moves to the right of the name too
-            <p
+        <TripCover
+          trip={trip}
+          top={<CoverStickers trip={trip} />}
+          className="h-full"
+        >
+          {/* Title, place and description (dir="auto" for Arabic/Kurdish text) */}
+          <div className="flex flex-col gap-1.5 px-5 pb-4">
+            <h3
               dir="auto"
-              className="flex items-center gap-1 text-sm font-semibold text-ink/80"
+              className="line-clamp-2 text-2xl leading-tight font-black"
             >
-              <HugeiconsIcon
-                icon={PinLocation02Icon}
-                size={14}
-                strokeWidth={2.5}
-                className="shrink-0"
-              />
-              <span className="truncate">{trip.destination}</span>
-            </p>
-          )}
-          {trip.description && (
-            <p dir="auto" className="line-clamp-2 text-sm text-ink/70">
-              {trip.description}
-            </p>
-          )}
-        </div>
+              {trip.title}
+            </h3>
+            {trip.destination && (
+              // dir="auto" on the whole row, so for a right-to-left place the
+              // pin moves to the right of the name too
+              <p
+                dir="auto"
+                className="flex items-center gap-1 text-sm font-semibold"
+              >
+                <HugeiconsIcon
+                  icon={PinLocation02Icon}
+                  size={14}
+                  strokeWidth={2.5}
+                  className="shrink-0"
+                />
+                <span className="truncate">{trip.destination}</span>
+              </p>
+            )}
+            {trip.description && (
+              <p dir="auto" className="line-clamp-2 text-sm text-current/85">
+                {trip.description}
+              </p>
+            )}
+          </div>
 
-        {/* Ticket stub */}
-        <div
-          aria-hidden="true"
-          className="mx-5 border-t-2 border-dashed border-ink/20"
-        />
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-          <TripDates start={trip.startDate} end={trip.endDate} />
-          <TripMembers members={trip.members} />
-        </div>
+          {/* Ticket stub */}
+          <div
+            aria-hidden="true"
+            className="mx-5 border-t-2 border-dashed border-current/30"
+          />
+          <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+            <TripDates start={trip.startDate} end={trip.endDate} />
+            <TripMembers members={trip.members} />
+          </div>
+        </TripCover>
       </article>
     </Link>
   )

@@ -41,8 +41,8 @@ export default function TripsSkeleton() {
       </p>
 
       <TripsHero>
-        {/* Count stickers: a row on phones, a stack from sm up */}
-        <div className="flex flex-wrap gap-x-1.5 gap-y-2 sm:flex-col sm:items-end">
+        {/* Count stickers */}
+        <div className="flex flex-wrap gap-x-1.5 gap-y-2 sm:justify-end">
           {['w-24', 'w-26', 'w-18'].map((width) => (
             <Bar
               key={width}
@@ -108,29 +108,27 @@ function TripCardSkeleton({
   /** Width class for the title bar, so the cards don't all look the same */
   titleWidth: string
 }) {
-  // Same shape as components/TripCard.tsx: cover, title block, ticket stub
+  // Same shape as components/TripCard.tsx, in a soft trip colour
   return (
-    <div className="flex flex-col overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
-      {/* Cover in a soft trip colour: status sticker + countdown */}
-      <div
-        className={cn(
-          'relative h-36 overflow-hidden',
-          getPalette(palette).soft,
-        )}
-      >
+    <div
+      className={cn(
+        'relative isolate flex flex-col overflow-hidden rounded-3xl border-2 border-ink shadow-pop',
+        getPalette(palette).soft,
+      )}
+    >
+      <div className="absolute inset-0 -z-10 mask-b-from-20%">
         <Pattern name={pattern} className="text-ink/[0.07]" />
-        <div className="relative flex h-full flex-col justify-between p-4">
-          <Bar className="h-6 w-24 border-2 border-ink/20 bg-white/80" />
-          <div className="space-y-2">
-            <Bar className="h-9 w-16 rounded-xl" />
-            <Bar className="h-3 w-24" />
-          </div>
-        </div>
+      </div>
+
+      {/* Status sticker and countdown stamp */}
+      <div className="flex flex-1 items-start justify-between p-4 pb-6">
+        <Bar className="h-6 w-24 border-2 border-ink/20 bg-white/80" />
+        <Bar className="h-14 w-20 rounded-2xl border-2 border-ink/20 bg-white/80" />
       </div>
 
       {/* Title, place, description */}
-      <div className="space-y-2.5 border-t-2 border-ink p-5">
-        <Bar className={cn('h-6', titleWidth)} />
+      <div className="space-y-2.5 px-5 pb-4">
+        <Bar className={cn('h-7', titleWidth)} />
         <Bar className="h-4 w-28" />
         <Bar className="h-3.5 w-3/4" />
       </div>

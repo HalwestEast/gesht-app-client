@@ -14,7 +14,7 @@ import { getPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
 /**
- * The top of the "Plan a trip" modal: a postcard in the current question's
+ * The top of the "New trip" modal: a postcard in the current question's
  * colour and pattern, with the progress drawn as a route with a stop for
  * every question.
  */
@@ -47,7 +47,7 @@ export function StepHeader({
 
       <div className="relative flex items-center justify-between gap-3">
         <DialogTitle className="inline-flex w-fit -rotate-2 items-center rounded-full border-2 border-ink bg-white px-3 py-1 text-xs font-extrabold text-ink uppercase shadow-pop-sm">
-          Plan a trip
+          New trip
         </DialogTitle>
         <DialogClose asChild>
           <Button
@@ -62,8 +62,7 @@ export function StepHeader({
         </DialogClose>
       </div>
       <DialogDescription className="sr-only">
-        A few quick questions, one at a time. Only the name and the place are
-        needed; you can skip the rest.
+        Only the name and place are required.
       </DialogDescription>
 
       {/* The questionnaire gives the progress its numbers (`state`) and its
@@ -93,7 +92,7 @@ export function StepHeader({
               ))}
             </ol>
             <p className="mt-2 text-xs font-extrabold text-ink">
-              Stop {state.current} of {state.total} · {step.label}
+              Step {state.current} of {state.total} · {step.label}
             </p>
           </div>
         )}

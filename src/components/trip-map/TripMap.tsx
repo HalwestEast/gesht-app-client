@@ -57,11 +57,9 @@ export function TripMap({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
               <MapPin className="size-6" aria-hidden="true" />
             </span>
             <p className="text-base font-black text-ink">No pin yet</p>
-            <p className="text-sm text-ink/70">
-              {canEdit
-                ? 'Drop a pin so your crew knows exactly where to go.'
-                : 'When an admin adds a pin, it will show up here.'}
-            </p>
+            {!canEdit && (
+              <p className="text-sm text-ink/70">An admin can add one.</p>
+            )}
           </div>
         </div>
       )}

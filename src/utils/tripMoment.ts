@@ -19,35 +19,31 @@ export function getTripLengthDays(
 }
 
 /**
- * The big countdown line for a trip, split into a big part and a small label:
- * "12" + "days to go", "Day 3" + "of 6", "8" + "days of memories", "TBD" + "pick some dates".
+ * Where a trip is in time, as a big part and a small label: "12" + "days to go",
+ * "Starts" + "today", "Day 3" + "of 6", or "8" + "days" once it's over.
+ * Null when the trip has no dates.
  */
-export function getTripMoment(trip: TripTiming): {
-  big: string
-  small: string
-} {
+export function getTripMoment(
+  trip: TripTiming,
+): { big: string; small: string } | null {
+  const daysToGo = daysUntilStart(trip.startDate)
+  if (daysToGo === null) return null
+
   const totalDays = getTripLengthDays(trip.startDate, trip.endDate)
 
-  if (trip.status === 'ongoing') {
-    if (!trip.startDate) return { big: 'Now', small: 'on the road' }
-    const elapsed = Date.now() - new Date(trip.startDate).getTime()
-    const day = Math.max(1, Math.floor(elapsed / MS_PER_DAY) + 1)
-    return totalDays
-      ? { big: `Day ${Math.min(day, totalDays)}`, small: `of ${totalDays}` }
-      : { big: `Day ${day}`, small: 'on the road' }
+  if (trip.status === 'completed' && totalDays) {
+    return { big: String(totalDays), small: totalDays === 1 ? 'day' : 'days' }
   }
-
-  if (trip.status === 'completed') {
-    if (!totalDays) return { big: 'Done', small: 'memories made' }
+  if (daysToGo > 0) {
     return {
-      big: String(totalDays),
-      small: totalDays === 1 ? 'day of memories' : 'days of memories',
+      big: String(daysToGo),
+      small: daysToGo === 1 ? 'day to go' : 'days to go',
     }
   }
+  if (daysToGo === 0 && !totalDays) return { big: 'Starts', small: 'today' }
 
-  // Planning (and anything else): count down to the start
-  const days = daysUntilStart(trip.startDate)
-  if (days === null) return { big: 'TBD', small: 'pick some dates' }
-  if (days === 0) return { big: 'Today', small: 'adventure starts' }
-  return { big: String(days), small: days === 1 ? 'day to go' : 'days to go' }
+  const day = 1 - daysToGo
+  return totalDays
+    ? { big: `Day ${Math.min(day, totalDays)}`, small: `of ${totalDays}` }
+    : { big: `Day ${day}`, small: 'no end date' }
 }

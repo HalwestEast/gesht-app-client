@@ -59,6 +59,8 @@ export function useAddTripToDiary() {
       // Refetch relevant queries
       queryClient.invalidateQueries({ queryKey: ['trips'] })
       queryClient.invalidateQueries({ queryKey: ['trips-diary'] })
+      // Your profile shows how many trips are in your diary
+      queryClient.invalidateQueries({ queryKey: ['users', 'profile'] })
       queryClient.invalidateQueries({ queryKey: ['trips', tripId] })
     },
   })

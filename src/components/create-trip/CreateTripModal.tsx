@@ -58,7 +58,7 @@ import { getPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
 /*
- * "Plan a trip": a modal that asks one question at a time, built with the
+ * "New trip": a modal that asks one question at a time, built with the
  * shadcn Questionnaire (components/ui/questionnaire.tsx).
  *
  * How the Questionnaire works, in short:
@@ -85,7 +85,7 @@ const PALE_UNTIL_ANSWERED = 'data-[status=unanswered]:opacity-60'
 
 // When only the return date is wrong, the questionnaire still marks every
 // answer in the dates question as invalid. This keeps the start-day answers
-// in their normal colours, so only the "Back on" box turns red.
+// in their normal colours, so only the "End date" box turns red.
 const NOT_THE_PROBLEM =
   'data-invalid:border-ink aria-invalid:border-ink aria-invalid:ring-sky-300/60'
 
@@ -210,7 +210,7 @@ function TripQuestionnaire({
   const update = (changes: Partial<Draft>) =>
     setDraft((prev) => ({ ...prev, ...changes }))
 
-  /** Adds a picked vibe or friend to our copy, or takes it off */
+  /** Adds a picked tag or friend to our copy, or takes it off */
   const toggle = (list: 'vibes' | 'crew', value: string, add: boolean) =>
     setDraft((prev) => ({
       ...prev,
@@ -262,7 +262,7 @@ function TripQuestionnaire({
       })
     } catch {
       setIsSaving(false) // let them try again
-      toast.error("Couldn't create your trip. Please try again.", {
+      toast.error("Couldn't create the trip. Try again.", {
         position: 'bottom-center',
       })
       return
@@ -274,13 +274,13 @@ function TripQuestionnaire({
         await updateTags.mutateAsync({ tripId: String(trip.id), tags })
       } catch {
         toast.error(
-          "Your trip is saved, but its vibes aren't. Add them as tags on the trip page.",
+          'Trip created, but without its tags. Add them on its page.',
           { position: 'bottom-center' },
         )
       }
     }
 
-    toast.success("Trip's on! Time to pack.", { position: 'bottom-center' })
+    toast.success('Trip created', { position: 'bottom-center' })
     // Replace the modal's place in the history, so Back from the new trip
     // returns to the page you started on
     await navigate({
@@ -317,11 +317,9 @@ function TripQuestionnaire({
           onStatusChange={handleStatusChange('title')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>
-            First things first: what's this trip called?
-          </QuestionnaireTitle>
+          <QuestionnaireTitle>Trip name</QuestionnaireTitle>
           <QuestionnaireDescription>
-            Make it fun. You can rename it later.
+            You can change it later.
           </QuestionnaireDescription>
           <QuestionnaireInput
             data-autofocus
@@ -334,12 +332,12 @@ function TripQuestionnaire({
           />
           {usesKeyboard && (
             <p className="text-xs font-semibold text-ink/50">
-              Press Enter to go to the next question
+              Press Enter to continue
             </p>
           )}
           <QuestionnaireError>
             <ErrorIcon />
-            Every trip needs a name.
+            Enter a name.
           </QuestionnaireError>
         </QuestionnaireItem>
 
@@ -350,9 +348,9 @@ function TripQuestionnaire({
           onStatusChange={handleStatusChange('destination')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>Where are you headed?</QuestionnaireTitle>
+          <QuestionnaireTitle>Where to?</QuestionnaireTitle>
           <QuestionnaireDescription>
-            Pick a favourite, or type anywhere in the world.
+            Pick a place or type your own.
           </QuestionnaireDescription>
           <QuestionnaireChoices className="flex flex-wrap">
             {POPULAR_DESTINATIONS.map((place) => (
@@ -364,7 +362,7 @@ function TripQuestionnaire({
                   getStep('destination').checkedClass,
                 )}
                 onChange={(e) => {
-                  // Choosing a place clears the "Somewhere else" box
+                  // Choosing a place clears the "Other place" box
                   if (e.target.checked) {
                     update({ destination: place, otherDestination: '' })
                   }
@@ -376,8 +374,8 @@ function TripQuestionnaire({
           </QuestionnaireChoices>
           {/* Typing here un-picks the quick pick: it's one answer or the other */}
           <QuestionnaireInput
-            aria-label="Somewhere else"
-            placeholder="Somewhere else…"
+            aria-label="Other place"
+            placeholder="Other place"
             autoComplete="off"
             dir="auto"
             value={draft.otherDestination}
@@ -390,12 +388,11 @@ function TripQuestionnaire({
           />
           <QuestionnaireError>
             <ErrorIcon />
-            Pick a place, or type your own.
+            Pick or type a place.
           </QuestionnaireError>
         </QuestionnaireItem>
 
-        {/* 3. Dates (optional): when you leave, then (if you know it) when
-            you're back */}
+        {/* 3. Dates (optional): the start, then (if you know it) the end */}
         <QuestionnaireItem
           name="when"
           // Our own check on top of the questionnaire's: a return date
@@ -404,10 +401,7 @@ function TripQuestionnaire({
           onStatusChange={handleStatusChange('when')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>When do you leave?</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            Pick a day, then add when you're back if you know it.
-          </QuestionnaireDescription>
+          <QuestionnaireTitle>Start date</QuestionnaireTitle>
           <QuestionnaireChoices className="grid-cols-2">
             {[
               { label: 'Today', date: days.today },
@@ -433,7 +427,7 @@ function TripQuestionnaire({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-extrabold text-ink/70">
-                Or pick a day
+                Other date
               </span>
               <QuestionnaireInput
                 type="date"
@@ -455,7 +449,7 @@ function TripQuestionnaire({
             {draft.startDate && (
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-extrabold text-ink/70">
-                  Back on (optional)
+                  End date (optional)
                 </span>
                 <Input
                   type="date"
@@ -477,21 +471,21 @@ function TripQuestionnaire({
           <QuestionnaireError>
             <ErrorIcon />
             {endsBeforeStart
-              ? "You can't come back before you leave!"
-              : 'Pick a day, or tap “Not sure yet”.'}
+              ? 'The end date is before the start date.'
+              : 'Pick a date, or tap “No dates yet”.'}
           </QuestionnaireError>
         </QuestionnaireItem>
 
-        {/* 4. Vibe (optional, as many as you like): saved as the trip's tags */}
+        {/* 4. Tags (optional, as many as you like) */}
         <QuestionnaireItem
           name="vibe"
           multiple
           onStatusChange={handleStatusChange('vibe')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>What's the vibe?</QuestionnaireTitle>
+          <QuestionnaireTitle>Tags</QuestionnaireTitle>
           <QuestionnaireDescription>
-            Pick as many as you like. They become your trip's tags.
+            Pick as many as you like.
           </QuestionnaireDescription>
           <QuestionnaireChoices className="flex flex-wrap">
             {VIBES.map((vibe) => (
@@ -509,8 +503,8 @@ function TripQuestionnaire({
             ))}
           </QuestionnaireChoices>
           <QuestionnaireInput
-            aria-label="Your own vibes, separated by commas"
-            placeholder="Your own, separated by commas"
+            aria-label="Other tags, separated by commas"
+            placeholder="Other tags, separated by commas"
             autoComplete="off"
             dir="auto"
             value={draft.otherVibes}
@@ -518,7 +512,7 @@ function TripQuestionnaire({
           />
           <QuestionnaireError>
             <ErrorIcon />
-            Pick a vibe, or skip this one.
+            Pick a tag, or skip.
           </QuestionnaireError>
         </QuestionnaireItem>
 
@@ -528,9 +522,7 @@ function TripQuestionnaire({
           onStatusChange={handleStatusChange('description')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>
-            Anything your crew should know?
-          </QuestionnaireTitle>
+          <QuestionnaireTitle>Notes</QuestionnaireTitle>
           <QuestionnaireDescription>
             Plans, what to bring, where to meet.
             {usesKeyboard && ' Shift + Enter starts a new line.'}
@@ -538,7 +530,7 @@ function TripQuestionnaire({
           <QuestionnaireInput
             data-autofocus
             aria-label="Trip notes"
-            placeholder="Meet at 7 by the bakery. Bring water!"
+            placeholder="e.g. Meet at 7:00. Bring water."
             dir="auto"
             className="h-auto min-h-28 resize-none py-2.5"
             value={draft.description}
@@ -560,22 +552,22 @@ function TripQuestionnaire({
           />
           <QuestionnaireError>
             <ErrorIcon />
-            Write a note, or skip this one.
+            Write a note, or skip.
           </QuestionnaireError>
         </QuestionnaireItem>
 
-        {/* 6. Crew (optional, as many as you like): everyone you follow can
-            be invited. The last question, so Submit creates the trip and
-            Skip ("Going solo") creates it without invites. */}
+        {/* 6. Friends (optional, as many as you like): everyone you follow
+            can be invited. The last question, so Submit creates the trip and
+            Skip ("Just me") creates it without invites. */}
         <QuestionnaireItem
           name="crew"
           multiple
           onStatusChange={handleStatusChange('crew')}
           className={ITEM_ANIMATION}
         >
-          <QuestionnaireTitle>Who's coming along?</QuestionnaireTitle>
+          <QuestionnaireTitle>Invite friends</QuestionnaireTitle>
           <QuestionnaireDescription>
-            We'll send them an invite. You can invite more people later.
+            You can invite more later.
           </QuestionnaireDescription>
 
           {following.isPending ? (
@@ -585,8 +577,8 @@ function TripQuestionnaire({
               {friends.length >= FRIEND_FILTER_FROM && (
                 <Input
                   type="search"
-                  aria-label="Find a friend"
-                  placeholder="Find a friend"
+                  aria-label="Search friends"
+                  placeholder="Search friends"
                   className="h-11"
                   value={friendQuery}
                   onChange={(e) => setFriendQuery(e.target.value)}
@@ -637,24 +629,24 @@ function TripQuestionnaire({
                 ))}
               </QuestionnaireChoices>
               {shownFriends.length === 0 && (
-                <CrewNote>No one you follow matches “{friendQuery}”.</CrewNote>
+                <CrewNote>
+                  No results for “<bdi>{friendQuery}</bdi>”
+                </CrewNote>
               )}
             </>
           ) : following.isError ? (
             <CrewNote>
-              We couldn't load the people you follow. You can invite them from
-              the trip page later.
+              Couldn't load your friends. Invite them later on the trip page.
             </CrewNote>
           ) : (
             <CrewNote>
-              You're not following anyone yet. Find people in Search, then
-              invite them from the trip page.
+              Not following anyone yet. Invite people later on the trip page.
             </CrewNote>
           )}
 
           <QuestionnaireError>
             <ErrorIcon />
-            Pick your crew, or tap “Going solo”.
+            Pick a friend, or tap “Just me”.
           </QuestionnaireError>
         </QuestionnaireItem>
       </div>

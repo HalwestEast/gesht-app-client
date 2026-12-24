@@ -54,7 +54,9 @@ export function useDeleteDiaryEntry() {
     },
     onSuccess: (_data, { diaryId, tripId }) => {
       queryClient.invalidateQueries({ queryKey: ['diary', diaryId] })
-      queryClient.invalidateQueries({ queryKey: ['diary'] })
+      queryClient.invalidateQueries({ queryKey: ['trips-diary'] })
+      // Your profile shows how many trips are in your diary
+      queryClient.invalidateQueries({ queryKey: ['users', 'profile'] })
       if (tripId) {
         queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'diary'] })
       }

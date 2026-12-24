@@ -20,6 +20,8 @@ export interface Trip {
   id: number
   tripId: number
   tripName: string
+  /** The first photo added to the trip, or null. It's the trip's cover. */
+  coverImage: string | null
   description: string
   destination: string
   startDate: string | null

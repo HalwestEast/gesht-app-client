@@ -15,7 +15,7 @@ export async function apiFetch<T>(
   })
 
   if (response.status === 401 && authRequired) {
-    throw new Error('Unauthorized - Please sign in')
+    throw new Error('Please sign in')
   }
 
   if (!response.ok) {

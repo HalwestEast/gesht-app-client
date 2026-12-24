@@ -124,7 +124,7 @@ function RouteComponent() {
           setShowDiaryDialog(false)
         },
         onError: () => {
-          toast.error('Failed to add to diary')
+          toast.error("Couldn't add to diary. Try again.")
         },
       },
     )
@@ -164,7 +164,7 @@ function RouteComponent() {
   if (error)
     return (
       <p className="rounded-3xl border-2 border-ink bg-rose-100 p-5 font-bold text-ink shadow-pop">
-        Error loading trip
+        Couldn't load the trip. Reload the page.
       </p>
     )
 
@@ -367,17 +367,15 @@ export function TripMenu({
     confirmDialog === 'diary'
       ? {
           icon: <BookX className="size-6" />,
-          title: 'Remove from Diary?',
-          description:
-            'This trip will be removed from your diary and you will lose access to it.',
+          title: 'Remove from diary?',
+          description: "You'll lose access to this trip.",
           action: isLoading ? 'Removing...' : 'Remove',
         }
       : {
           icon: <LogOut className="size-6" />,
-          title: 'Leave Trip?',
-          description:
-            'Are you sure you want to leave this trip? You will no longer have access to trip details and updates.',
-          action: isLoading ? 'Leaving...' : 'Leave Trip',
+          title: 'Leave trip?',
+          description: "You'll lose access to this trip.",
+          action: isLoading ? 'Leaving...' : 'Leave',
         }
 
   return (
@@ -401,7 +399,7 @@ export function TripMenu({
               onSelect={() => setConfirmDialog('leave')}
             >
               <LogOut />
-              Leave Trip
+              Leave trip
             </DropdownMenuItem>
           )}
           {onRemoveFromDiary && (
@@ -411,7 +409,7 @@ export function TripMenu({
               onSelect={() => setConfirmDialog('diary')}
             >
               <BookX />
-              Remove from Diary
+              Remove from diary
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -501,10 +499,10 @@ export function AddToDiaryDialog({
         <TripStrip tripId={tripId} />
         <DialogHeader>
           <DialogTitle className="text-2xl font-black text-ink">
-            Add to Diary
+            Add to diary
           </DialogTitle>
           <DialogDescription className="text-ink/70">
-            Rate your trip experience
+            Rate this trip
           </DialogDescription>
         </DialogHeader>
         {/* The stars sit on a pale panel in the trip's colours */}
@@ -543,7 +541,7 @@ export function AddToDiaryDialog({
             onClick={handleSubmit}
             disabled={isLoading || rating === 0}
           >
-            {isLoading ? 'Adding...' : 'Add to Diary'}
+            {isLoading ? 'Adding...' : 'Add'}
           </Button>
         </DialogFooter>
       </DialogContent>

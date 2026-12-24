@@ -15,9 +15,7 @@ function RouteComponent() {
         palette="lagoon"
         pattern="rings"
         patternScale={1.5}
-        eyebrow="People"
         title="Find people"
-        description="Search by name or username"
         className="pb-6"
       />
       <UsersList />

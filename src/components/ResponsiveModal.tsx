@@ -80,6 +80,9 @@ export function ResponsiveModal({
   const [internalOpen, setInternalOpen] = useState(false)
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
+  // Without a description, screen readers have to be told there is none
+  const describedBy = description ? {} : { 'aria-describedby': undefined }
+
   const isOpen = open ?? internalOpen
   const setIsOpen = onOpenChange ?? setInternalOpen
 
@@ -88,6 +91,7 @@ export function ResponsiveModal({
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
         <DialogContent
+          {...describedBy}
           className={cn(
             // Scroll inside the dialog when it is taller than the screen
             'max-h-[calc(100dvh-2rem)] overflow-y-auto',
@@ -137,7 +141,10 @@ export function ResponsiveModal({
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       {trigger && <DrawerTrigger asChild>{trigger}</DrawerTrigger>}
       {/* overflow-hidden keeps the banner inside the rounded top corners */}
-      <DrawerContent className="flex max-h-[90dvh] flex-col overflow-hidden">
+      <DrawerContent
+        {...describedBy}
+        className="flex max-h-[90dvh] flex-col overflow-hidden"
+      >
         {banner}
         <DrawerHeader>
           <DrawerTitle className="text-2xl font-black text-ink">

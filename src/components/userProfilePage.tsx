@@ -134,7 +134,7 @@ export function UserProfilePage() {
       }
     } catch {
       setOptimisticFollowing(!next) // revert
-      toast.error('Something went wrong')
+      toast.error(`Couldn't ${next ? 'follow' : 'unfollow'}. Try again.`)
     }
   }
 
@@ -171,12 +171,11 @@ export function UserProfilePage() {
                 />
               </span>
               <h1 className="mt-4 text-xl font-black text-ink">
-                User not found.
+                User not found
               </h1>
               {/* wrap-anywhere: a long username without spaces still wraps */}
               <p className="mt-1 max-w-xs text-sm text-balance wrap-anywhere text-ink/70">
-                We couldn't find <bdi>@{username}</bdi>. Check the spelling, or
-                search for them by name.
+                Check the spelling of <bdi>@{username}</bdi>.
               </p>
               <Button asChild variant="outline" className="mt-5 h-10">
                 <Link to="/search">Find people</Link>
@@ -187,8 +186,6 @@ export function UserProfilePage() {
       </div>
     )
   }
-
-  const tripCount = (profile as any).tripCount ?? 0
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
@@ -261,9 +258,9 @@ export function UserProfilePage() {
           )}
           <Sticker tone="yellow" tilt="right">
             <span className="text-[13px] font-black tabular-nums">
-              {tripCount}
+              {profile.tripCount}
             </span>
-            {tripCount === 1 ? 'Trip' : 'Trips'}
+            {profile.tripCount === 1 ? 'Trip' : 'Trips'}
           </Sticker>
         </div>
       </ProfileCard>

@@ -2,7 +2,7 @@ import type { StepName } from './steps'
 
 /**
  * The answers so far, kept in React state for the live ticket and for checks
- * like "back before you leave". The required answers (title, destination) are
+ * like "ends before it starts". The required answers (title, destination) are
  * sent from here. The optional ones are read from the form when it is
  * submitted (see handleSubmit in CreateTripModal.tsx), so skipped answers are
  * always left out.
@@ -11,7 +11,7 @@ export interface Draft {
   title: string
   /** The place on the ticket: a quick pick or what was typed */
   destination: string
-  /** The "Somewhere else" box */
+  /** The "Other place" box */
   otherDestination: string
   /** YYYY-MM-DD, from Today, Tomorrow or the date box */
   startDate: string
@@ -19,7 +19,7 @@ export interface Draft {
   pickedStartDate: string
   endDate: string
   vibes: Array<string>
-  /** The "your own" vibes box: comma-separated */
+  /** The "Other tags" box: comma-separated */
   otherVibes: string
   description: string
   /** Ids of the friends being invited */

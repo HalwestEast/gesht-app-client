@@ -8,7 +8,7 @@ export const USERNAME_MIN_LENGTH = 3
 export const USERNAME_MAX_LENGTH = 30
 export const USERNAME_PATTERN = /^[a-z0-9_.]{3,30}$/
 
-export const USERNAME_TAKEN_MESSAGE = 'That username is taken. Try another one.'
+export const USERNAME_TAKEN_MESSAGE = 'That username is taken.'
 const TAKEN = USERNAME_TAKEN_MESSAGE
 const TOO_SHORT = `Use at least ${USERNAME_MIN_LENGTH} characters.`
 const TOO_LONG = `Use at most ${USERNAME_MAX_LENGTH} characters.`

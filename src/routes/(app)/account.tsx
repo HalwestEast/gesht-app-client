@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import type { Follow, FollowingUser } from '@/hooks/api/useFollowing'
 import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
+import type { Trip as DiaryTrip } from '@/hooks/api/getTripsDiaryOptions'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -27,9 +28,10 @@ import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
 import getInitials from '@/utils/getInitials'
 import { useUnfollowUser } from '@/hooks/api/useFollow'
-import { getPalette, getTripTheme, pickPalette } from '@/lib/palettes'
+import { getPalette, pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import { Pattern } from '@/components/pop/Pattern'
+import { TripCover } from '@/components/trip-hero/TripCover'
 
 import {
   AlertDialog,
@@ -65,14 +67,17 @@ const LIST_GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2'
 const ROW_HOVER =
   'transition-[translate,box-shadow] hover:shadow-pop motion-safe:hover:-translate-y-0.5'
 
-/** Grey placeholder rows while a list loads */
-function RowSkeletons() {
+/** Grey placeholder rows while a list loads. Set their height with `className`. */
+function RowSkeletons({ className }: { className: string }) {
   return (
     <div className={LIST_GRID}>
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
-          className="h-16 rounded-2xl border-2 border-ink/15 bg-white motion-safe:animate-pulse"
+          className={cn(
+            'rounded-2xl border-2 border-ink/15 bg-white motion-safe:animate-pulse',
+            className,
+          )}
         />
       ))}
     </div>
@@ -127,61 +132,36 @@ function EmptyState({
 
 // ── Diary ──────────────────────────────────────────────────────────────────
 
-/**
- * One diary entry, drawn as a ticket stub: the trip's own colour and pattern
- * (the same as on its trip card) on one end, a dashed perforation and an
- * arrow on the other.
- */
-function DiaryEntry({
-  tripId,
-  tripName,
-}: {
-  tripId: number
-  tripName: string
-}) {
-  const { palette, pattern, patternScale } = getTripTheme(tripId)
-
+/** One diary entry: a small ticket with the trip's cover and name. */
+function DiaryEntry({ trip }: { trip: DiaryTrip }) {
   return (
     <Link
       to="/trips/$id"
-      params={{ id: tripId.toString() }}
+      params={{ id: String(trip.tripId) }}
       className={cn(
-        'group flex h-full min-h-16 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop-sm',
+        'group block h-full overflow-hidden rounded-2xl border-2 border-ink bg-ink shadow-pop-sm',
         'outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
         ROW_HOVER,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'relative w-14 shrink-0 overflow-hidden border-e-2 border-ink bg-linear-to-br',
-          palette.cover,
-        )}
+      <TripCover
+        trip={{ id: trip.tripId, coverImage: trip.coverImage }}
+        className="h-full"
       >
-        <Pattern
-          name={pattern}
-          seed={tripId}
-          scale={patternScale}
-          className="text-ink/15"
-        />
-        <span className="absolute -top-4 -right-4 size-10 rounded-full bg-white/30" />
-      </span>
-
-      <span className="flex min-w-0 flex-1 items-center px-4 py-3 text-base leading-snug font-black text-ink">
-        <span dir="auto" className="line-clamp-2 wrap-break-word">
-          {tripName}
+        <span className="flex items-center gap-3 px-4 pb-3.5">
+          <span
+            dir="auto"
+            className="line-clamp-2 min-w-0 flex-1 text-lg leading-snug font-black wrap-break-word"
+          >
+            {trip.tripName}
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className="size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180"
+            strokeWidth={2.5}
+          />
         </span>
-      </span>
-
-      <span
-        aria-hidden="true"
-        className="my-2 flex w-12 shrink-0 items-center justify-center border-s-2 border-dashed border-ink/20"
-      >
-        <ChevronRight
-          className="size-5 text-ink transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180"
-          strokeWidth={2.5}
-        />
-      </span>
+      </TripCover>
     </Link>
   )
 }
@@ -191,14 +171,14 @@ function DiaryTab({
   isLoading,
   isError,
 }: {
-  tripsDiary: Array<{ tripId: number; tripName: string }>
+  tripsDiary: Array<DiaryTrip>
   isLoading: boolean
   isError: boolean
 }) {
-  if (isLoading) return <RowSkeletons />
+  if (isLoading) return <RowSkeletons className="h-32" />
 
   if (isError) {
-    return <LoadError>Couldn't load your diary. Please try again.</LoadError>
+    return <LoadError>Couldn't load your diary. Reload the page.</LoadError>
   }
 
   if (tripsDiary.length === 0) {
@@ -207,11 +187,11 @@ function DiaryTab({
         icon={BookOpen}
         palette="citrus"
         pattern="scales"
-        title="No trips recorded yet."
-        text="Finished a trip? Add it to your diary from the trip's page and it will show up here."
+        title="No trips yet"
+        text="Add finished trips from their page."
         action={
           <Button asChild variant="outline" className="h-10">
-            <Link to="/">See your trips</Link>
+            <Link to="/">View trips</Link>
           </Button>
         }
       />
@@ -222,7 +202,7 @@ function DiaryTab({
     <ul className={LIST_GRID}>
       {tripsDiary.map((trip) => (
         <li key={trip.tripId}>
-          <DiaryEntry tripId={trip.tripId} tripName={trip.tripName} />
+          <DiaryEntry trip={trip} />
         </li>
       ))}
     </ul>
@@ -242,10 +222,10 @@ function FriendsList({
   isError: boolean
   onUnfollow: (user: FollowingUser) => void
 }) {
-  if (isLoading) return <RowSkeletons />
+  if (isLoading) return <RowSkeletons className="h-16" />
 
   if (isError) {
-    return <LoadError>Couldn't load your friends. Please try again.</LoadError>
+    return <LoadError>Couldn't load your friends. Reload the page.</LoadError>
   }
 
   if (following.length === 0) {
@@ -254,8 +234,8 @@ function FriendsList({
         icon={Users}
         palette="lagoon"
         pattern="crosshatch"
-        title="You're not following anyone yet."
-        text="Find other travellers and follow them to keep them close."
+        title="Not following anyone yet"
+        text="Follow people to invite them to trips."
         action={
           <Button asChild variant="secondary" className="h-10">
             <Link to="/search">Find people</Link>
@@ -363,7 +343,7 @@ function FriendsTab() {
               Unfollow <bdi>{pendingUnfollow?.name}</bdi>?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-ink/70">
-              You can follow them again any time from their profile.
+              You can follow them again later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -387,11 +367,8 @@ function RouteComponent() {
   const router = useRouter()
   const { logout } = useAuth()
 
-  const {
-    data: tripsDiary = [],
-    isLoading,
-    isError,
-  } = useQuery(getTripDiaryOptions())
+  const { data: diary, isLoading, isError } = useQuery(getTripDiaryOptions())
+  const tripsDiary = diary ?? []
 
   function handleSignOut() {
     logout()
@@ -400,7 +377,8 @@ function RouteComponent() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <ProfileBanner>
+      {/* The trips you've finished: the ones in your diary */}
+      <ProfileBanner tripCount={diary?.length}>
         <Button variant="outline" onClick={handleSignOut} className="h-10">
           <LogOut className="size-4" strokeWidth={2.5} />
           Sign out

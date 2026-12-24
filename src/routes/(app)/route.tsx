@@ -8,7 +8,7 @@ import { requireAuth } from '@/utils/authUtils.ts'
 
 /** Search params that every page inside the app understands. */
 interface AppSearch {
-  /** `?newTrip=true` opens the "Plan a trip" modal on top of the page */
+  /** `?newTrip=true` opens the "New trip" modal on top of the page */
   newTrip?: true
 }
 

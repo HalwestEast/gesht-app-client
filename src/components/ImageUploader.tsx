@@ -35,7 +35,7 @@ export function ProfilePictureUpload() {
       toast.success('Photo updated')
     },
     onUploadError: () => {
-      toast.error('Failed to upload photo')
+      toast.error("Couldn't upload the photo")
     },
   })
 

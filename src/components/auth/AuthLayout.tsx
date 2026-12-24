@@ -12,18 +12,15 @@ import { cn } from '@/lib/utils'
  * - Desktop (md and up): a tall, bright hero on the left, the form on the right.
  * - Phones: the hero shrinks to a short banner above the form.
  *
- *   <AuthLayout palette="citrus" pattern="bubbles"
- *     tagline="Plan trips with your people." description="...">
+ *   <AuthLayout palette="citrus" pattern="bubbles" tagline="Plan trips with friends.">
  *     <LoginForm />
  *   </AuthLayout>
  */
 interface HeroProps {
   palette: PaletteName
   pattern: PatternName
-  /** The big headline, e.g. "Plan trips with your people." */
+  /** The big headline, e.g. "Plan trips with friends." */
   tagline: string
-  /** One supporting line under the tagline */
-  description: string
 }
 
 export function AuthLayout({
@@ -50,7 +47,7 @@ export function AuthLayout({
   )
 }
 
-function AuthHero({ palette, pattern, tagline, description }: HeroProps) {
+function AuthHero({ palette, pattern, tagline }: HeroProps) {
   return (
     <section
       className={cn(
@@ -83,29 +80,24 @@ function AuthHero({ palette, pattern, tagline, description }: HeroProps) {
         <ul className="hidden flex-col items-end gap-3 md:flex">
           <li>
             <Sticker tone="white" tilt="right" className="px-3.5 py-1 text-sm">
-              Road trips
+              Dates
             </Sticker>
           </li>
           <li className="me-12">
             <Sticker tone="pink" tilt="left" className="px-3.5 py-1 text-sm">
-              Weekend escapes
+              Photos
             </Sticker>
           </li>
           <li className="me-4">
             <Sticker tone="sky" tilt="right" className="px-3.5 py-1 text-sm">
-              Group plans
+              Map
             </Sticker>
           </li>
         </ul>
 
-        <div>
-          <p className="text-[1.75rem] leading-[1.05] font-black text-balance text-ink md:text-5xl">
-            {tagline}
-          </p>
-          <p className="mt-2 max-w-sm text-sm font-semibold text-pretty text-ink/70 md:mt-4 md:text-base">
-            {description}
-          </p>
-        </div>
+        <p className="text-[1.75rem] leading-[1.05] font-black text-balance text-ink md:text-5xl">
+          {tagline}
+        </p>
       </div>
     </section>
   )

@@ -71,7 +71,7 @@ function InfiniteScrollSentinel({
   )
 }
 
-/** "3 unread" (or "All caught up") sticker in the page header */
+/** "3 unread" (or "All read") sticker in the page header */
 function UnreadSticker({ count }: { count: number }) {
   if (count === 0) {
     return (
@@ -82,7 +82,7 @@ function UnreadSticker({ count }: { count: number }) {
           strokeWidth={2.5}
           aria-hidden="true"
         />
-        All caught up
+        All read
       </Sticker>
     )
   }
@@ -117,10 +117,7 @@ function EmptyActivity() {
               aria-hidden="true"
             />
           </span>
-          <h2 className="text-lg font-black text-ink">No Activities</h2>
-          <p className="max-w-xs text-sm text-ink/70">
-            When someone follows you or invites you on a trip, it shows up here.
-          </p>
+          <h2 className="text-lg font-black text-ink">No activity yet</h2>
           <Button asChild variant="outline" className="mt-2 h-10">
             <Link to="/search">Find people</Link>
           </Button>
@@ -142,7 +139,7 @@ function RouteComponent() {
 
   function handleMarkAllRead() {
     markRead.mutate(unreadIds, {
-      onError: () => toast.error("Couldn't mark your activity as read"),
+      onError: () => toast.error("Couldn't mark as read"),
     })
   }
 
@@ -152,8 +149,7 @@ function RouteComponent() {
         palette="grape"
         pattern="zigzag"
         patternScale={1.25}
-        eyebrow="Activity"
-        title="What's new"
+        title="Activity"
         description="Invites, follows and trip updates"
       >
         {/* The unread count, and the button that clears it (side by side on

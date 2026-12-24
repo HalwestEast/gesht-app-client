@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-router'
 
 /*
- * The "Plan a trip" modal is opened by the address bar: `?newTrip=true` on any
+ * The "New trip" modal is opened by the address bar: `?newTrip=true` on any
  * page inside the app (the search param is declared in routes/(app)/route.tsx,
  * and the modal is mounted there too). Keeping it in the URL means:
  * - the phone's back button closes the modal, the way it closes a screen
@@ -15,7 +15,7 @@ import {
  * - the old /create-trip address can redirect straight to it
  */
 
-/** Whether the "Plan a trip" modal is open. */
+/** Whether the "New trip" modal is open. */
 export function useIsCreateTripOpen() {
   return useSearch({
     from: '/(app)',

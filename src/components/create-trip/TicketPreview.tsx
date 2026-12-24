@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * A boarding pass that fills in as you answer: the place as a pretend
- * airport code, the trip's name, dates and vibes, and who's coming.
+ * airport code, the trip's name, dates and tags, and who's coming.
  */
 export function TicketPreview({
   draft,
@@ -34,7 +34,7 @@ export function TicketPreview({
   return (
     <div
       role="group"
-      aria-label="Your trip so far"
+      aria-label="Trip preview"
       className="flex min-h-16 items-stretch overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-pop-sm"
     >
       {/* The stub, torn off along the dashed line */}
@@ -63,12 +63,10 @@ export function TicketPreview({
             title ? 'text-ink' : 'text-ink/40',
           )}
         >
-          {title || 'Your next trip'}
+          {title || 'New trip'}
         </p>
         <p dir="auto" className="truncate text-xs font-semibold text-ink/60">
-          {details.length > 0
-            ? details.join(' · ')
-            : 'Your answers show up here'}
+          {details.length > 0 ? details.join(' · ') : 'Place · Dates · Tags'}
         </p>
       </div>
 

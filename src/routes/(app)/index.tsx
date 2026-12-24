@@ -47,11 +47,7 @@ const filterColors: Record<string, { chip: string; tint: string }> = {
 }
 
 function App() {
-  const {
-    data: trips,
-    isError,
-    error,
-  } = useSuspenseQuery(useGetTripsQueryOptions())
+  const { data: trips, isError } = useSuspenseQuery(useGetTripsQueryOptions())
   const [activeFilter, setActiveFilter] = useState('All')
 
   if (isError) {
@@ -62,7 +58,7 @@ function App() {
           role="alert"
           className="rounded-2xl border-2 border-ink bg-rose-100 p-4 text-sm font-bold text-rose-950 shadow-pop-sm"
         >
-          Error: {error.message}
+          Couldn't load your trips. Reload the page.
         </p>
       </div>
     )
@@ -71,7 +67,7 @@ function App() {
   if (trips.length === 0) {
     return (
       <div className="space-y-5">
-        {/* NoTrips has its own big "Plan a trip" button */}
+        {/* NoTrips has its own big "New trip" button */}
         <TripsHero showCreateButton={false} />
         <NoTrips />
       </div>
@@ -108,12 +104,11 @@ function App() {
     <div className="space-y-5">
       <TripsHero>
         {counts.length > 0 && (
-          // A row on phones, a little stack on the right from sm up.
           // The stickers are a bit tighter than usual so all three fit in
-          // one row on a phone.
+          // one row on a phone
           <ul
             aria-label="Trip counts"
-            className="flex flex-wrap gap-x-1.5 gap-y-2 sm:flex-col sm:items-end"
+            className="flex flex-wrap gap-x-1.5 gap-y-2 sm:justify-end"
           >
             {counts.map(({ status, count }, i) => (
               <li key={status}>
@@ -199,7 +194,7 @@ function NoTrips() {
 
   return (
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
-      {/* Mango: the colour the "Plan a trip" modal opens with */}
+      {/* Mango: the colour the "New trip" modal opens with */}
       <div
         className={cn(
           'relative overflow-hidden rounded-2xl px-6 py-12 text-center',
@@ -217,9 +212,6 @@ function NoTrips() {
             />
           </div>
           <h2 className="mt-5 text-2xl font-black text-ink">No trips yet</h2>
-          <p className="mt-1.5 max-w-sm text-sm text-balance text-ink/70">
-            Your next adventure is one click away. Start planning!
-          </p>
           <Button
             type="button"
             size="lg"
@@ -228,7 +220,7 @@ function NoTrips() {
             className="mt-6"
           >
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2.5} />
-            Plan a trip
+            New trip
           </Button>
         </div>
       </div>
@@ -259,9 +251,6 @@ function NoMatchingTrips({ filter }: { filter: string }) {
           </div>
           <p className="mt-3 text-base font-black text-ink">
             No {filter.toLowerCase()} trips
-          </p>
-          <p className="mt-0.5 text-sm text-ink/70">
-            Try another filter to see the rest of your trips.
           </p>
         </div>
       </div>

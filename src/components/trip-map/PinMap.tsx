@@ -46,7 +46,7 @@ function MapFailed() {
       role="alert"
       className="flex size-full items-center justify-center bg-ink/5 p-6 text-center text-sm font-semibold text-ink/70"
     >
-      The map couldn't load. Check your connection, then reload the page.
+      Couldn't load the map. Check your connection and reload.
     </p>
   )
 }

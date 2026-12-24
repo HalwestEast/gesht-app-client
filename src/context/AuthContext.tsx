@@ -92,9 +92,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await authClient.signIn.email({ email, password })
         if (error) throw error
         await refetch()
-        toast.success('Logged in successfully!')
+        toast.success('Signed in')
       } catch (err: unknown) {
-        toast.error(getErrorMessage(err, 'Login failed'))
+        toast.error(getErrorMessage(err, "Couldn't sign in"))
         throw err
       }
     },
@@ -112,9 +112,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         if (error) throw error
         await refetch()
-        toast.success('Account created successfully!')
+        toast.success('Account created')
       } catch (err: unknown) {
-        toast.error(getErrorMessage(err, 'Sign up failed'))
+        toast.error(getErrorMessage(err, "Couldn't create the account"))
         throw err
       }
     },
@@ -139,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         callbackURL: `${window.location.origin}/`,
       })
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, 'Google sign in failed'))
+      toast.error(getErrorMessage(err, "Couldn't sign in with Google"))
       throw err
     }
   }, [])

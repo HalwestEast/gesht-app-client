@@ -37,16 +37,27 @@ interface NominatimPlace {
   boundingbox: [string, string, string, string]
 }
 
+/**
+ * We write "Slemani", but the search calls it "Sulaymaniyah". Only for places
+ * in Iraq: Riyadh also has a district called As Sulaymaniyah.
+ */
+function withLocalSpelling(text: string, address: string): string {
+  return address.endsWith('Iraq')
+    ? text.replace(/\b(?:as[- ])?sula[iy]maniyah?\b/gi, 'Slemani')
+    : text
+}
+
 function toPlace(result: NominatimPlace): Place {
   const [south, north, west, east] = result.boundingbox.map(Number)
   // display_name is the name and the address in one line. Street addresses
   // have no name of their own, so the first part of the line stands in.
   const [firstPart, ...rest] = result.display_name.split(', ')
+  const address = rest.join(', ')
 
   return {
     id: result.place_id,
-    name: result.name || firstPart,
-    address: rest.join(', '),
+    name: withLocalSpelling(result.name || firstPart, address),
+    address: withLocalSpelling(address, address),
     pin: { lat: Number(result.lat), lng: Number(result.lon) },
     area: [
       [south, west],

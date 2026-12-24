@@ -197,7 +197,7 @@ export function DesktopNav() {
             </Link>
           ))}
 
-          {/* The main action: an ink button that opens the "Plan a trip"
+          {/* The main action: an ink button that opens the "New trip"
               modal, and turns into the yellow sticker while it's open */}
           <Button
             type="button"
@@ -331,7 +331,7 @@ function TabLink({
 
 /**
  * The "+" tab: a round ink button with a hard shadow that presses down when
- * tapped. It opens the "Plan a trip" modal (a button, not a link, because it
+ * tapped. It opens the "New trip" modal (a button, not a link, because it
  * opens something on this page instead of going to another one).
  */
 function CreateTripTab() {

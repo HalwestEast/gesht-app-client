@@ -232,7 +232,7 @@ const TripInviteRenderer: NotificationRenderer = ({
                   className="size-3.5"
                   strokeWidth={2.5}
                 />
-                Invite Accepted
+                Accepted
               </Sticker>
               <ViewTripLink tripId={entity.trip.id} />
             </div>
@@ -245,7 +245,7 @@ const TripInviteRenderer: NotificationRenderer = ({
                 className="size-3.5"
                 strokeWidth={2.5}
               />
-              Invite Declined
+              Declined
             </Sticker>
           )}
         </div>
@@ -258,7 +258,6 @@ const TripInviteRenderer: NotificationRenderer = ({
 
       {entity.trip.destination && (
         <p className="mt-1 text-sm wrap-break-word text-ink/70">
-          Destination:{' '}
           <span dir="auto" className="font-semibold">
             {entity.trip.destination}
           </span>

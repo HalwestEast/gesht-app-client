@@ -5,7 +5,7 @@ import {
   PinLocation02Icon,
   PlusSignIcon,
 } from '@hugeicons/core-free-icons'
-import { TripCover } from './TripCover'
+import { CoverStickers, TripCover } from './TripCover'
 import type { ReactNode } from 'react'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import type { Trip } from '@/hooks/api/useGetTrip'
@@ -18,10 +18,9 @@ import { getTripLengthDays } from '@/utils/tripMoment'
 
 /*
  * The top of a trip's page: the trip's card from the home page
- * (components/TripCard.tsx), opened up. Only its cover band is bright:
- *   1. The cover band, the same as the card's (see TripCover).
- *   2. The title, place, tags and description on white.
- *   3. A ticket stub with the dates.
+ * (components/TripCard.tsx), opened up. The same photo or pattern fills it (see
+ * TripCover), with everything about the trip on top: the status and countdown,
+ * the title, place, tags and description, and a ticket stub with the dates.
  */
 export function TripHero({
   trip,
@@ -37,76 +36,75 @@ export function TripHero({
   const hasTags = !!tags && tags.length > 0
 
   return (
-    <section className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
-      <TripCover
-        trip={trip}
-        className={cn(
-          'border-b-2 border-ink sm:p-5',
-          // Taller with a photo, so less of it is cut off
-          trip.coverImage ? 'h-44 sm:h-64' : 'h-32 sm:h-36',
-        )}
-      />
-
-      {/* Title, place, tags and description */}
-      <div className="space-y-3 p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1
-            dir="auto"
-            className="min-w-0 text-3xl leading-tight font-black text-balance wrap-break-word text-ink sm:text-4xl"
-          >
-            {trip.title}
-          </h1>
-          {onAddToDiary && (
-            <Button
-              variant="outline"
-              onClick={onAddToDiary}
-              className="h-10 shrink-0"
+    <section className="overflow-hidden rounded-3xl border-2 border-ink bg-ink shadow-pop">
+      <TripCover trip={trip} top={<CoverStickers trip={trip} />}>
+        {/* Title, place, tags and description */}
+        <div className="space-y-3 px-5 pb-5 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1
+              dir="auto"
+              className="min-w-0 text-3xl leading-tight font-black text-balance wrap-break-word sm:text-4xl"
             >
-              <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
-              Add to diary
-            </Button>
+              {trip.title}
+            </h1>
+            {onAddToDiary && (
+              <Button
+                variant="outline"
+                onClick={onAddToDiary}
+                className="h-10 shrink-0"
+              >
+                <HugeiconsIcon
+                  icon={PlusSignIcon}
+                  size={16}
+                  strokeWidth={2.5}
+                />
+                Add to diary
+              </Button>
+            )}
+          </div>
+
+          {trip.destination && (
+            // dir="auto" on the whole row, so the pin moves to the right of a
+            // Kurdish or Arabic place name
+            <p
+              dir="auto"
+              className="flex items-center gap-1.5 text-sm font-semibold"
+            >
+              <HugeiconsIcon
+                icon={PinLocation02Icon}
+                size={15}
+                strokeWidth={2.5}
+                className="shrink-0"
+              />
+              <span className="min-w-0 wrap-break-word">
+                {trip.destination}
+              </span>
+            </p>
+          )}
+
+          {hasTags && <Tags tags={tags} />}
+
+          {trip.description && (
+            <p
+              dir="auto"
+              className="text-sm leading-relaxed whitespace-pre-line text-current/85 sm:text-base"
+            >
+              {trip.description}
+            </p>
           )}
         </div>
 
-        {trip.destination && (
-          // dir="auto" on the whole row, so the pin moves to the right of a
-          // Kurdish or Arabic place name
-          <p
-            dir="auto"
-            className="flex items-center gap-1.5 text-sm font-semibold text-ink/70"
-          >
-            <HugeiconsIcon
-              icon={PinLocation02Icon}
-              size={15}
-              strokeWidth={2.5}
-              className="shrink-0"
-            />
-            <span className="min-w-0 wrap-break-word">{trip.destination}</span>
-          </p>
-        )}
-
-        {hasTags && <Tags tags={tags} />}
-
-        {trip.description && (
-          <p
-            dir="auto"
-            className="text-sm leading-relaxed whitespace-pre-line text-ink/70 sm:text-base"
-          >
-            {trip.description}
-          </p>
-        )}
-      </div>
-
-      {/* Ticket divider: the stub below "tears off" along this line */}
-      <div
-        aria-hidden="true"
-        className="mx-5 border-t-2 border-dashed border-ink/20 sm:mx-6"
-      />
-      <TicketStub
-        startDate={trip.startDate}
-        endDate={trip.endDate}
-        palette={palette}
-      />
+        {/* Ticket divider: the stub below "tears off" along this line */}
+        <div
+          aria-hidden="true"
+          className="mx-5 border-t-2 border-dashed border-current/30 sm:mx-6"
+        />
+        <TicketStub
+          startDate={trip.startDate}
+          endDate={trip.endDate}
+          palette={palette}
+        />
+      </TripCover>
     </section>
   )
 }
@@ -120,7 +118,7 @@ function formatDay(iso: string): string {
 
 /**
  * The dates as a ticket stub: START -> END | DURATION.
- * Trips without dates show "Dates TBD" instead.
+ * Trips without dates show "No dates yet" instead.
  */
 function TicketStub({
   startDate,
@@ -142,7 +140,7 @@ function TicketStub({
         >
           <HugeiconsIcon icon={Calendar03Icon} size={17} strokeWidth={2.5} />
         </span>
-        <p className="text-lg font-black text-ink uppercase">Dates TBD</p>
+        <p className="text-lg font-black uppercase">No dates yet</p>
       </div>
     )
   }
@@ -152,7 +150,7 @@ function TicketStub({
   return (
     // divide-x draws the dashed lines between the columns (on logical sides,
     // so it also works right-to-left)
-    <dl className="flex divide-x-2 divide-dashed divide-ink/15 px-1 py-4">
+    <dl className="flex divide-x-2 divide-dashed divide-current/30 px-1 py-4">
       <StubItem label="Start">
         <StubValue small={new Date(startDate).getFullYear()}>
           {formatDay(startDate)}
@@ -180,7 +178,7 @@ function TicketStub({
             {formatDay(endDate)}
           </StubValue>
         ) : (
-          <StubValue>TBD</StubValue>
+          <StubValue>Not set</StubValue>
         )}
       </StubItem>
 
@@ -197,7 +195,7 @@ function TicketStub({
 function StubItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="relative min-w-0 flex-1 px-4 sm:px-5">
-      <dt className="text-[11px] font-extrabold text-ink/60 uppercase">
+      <dt className="text-[11px] font-extrabold text-current/85 uppercase">
         {label}
       </dt>
       <dd className="mt-1">{children}</dd>
@@ -216,10 +214,12 @@ function StubValue({
   return (
     // flex-wrap lets the small word drop below the value on narrow phones
     <span className="flex flex-wrap items-baseline gap-x-1.5">
-      <span className="text-lg leading-tight font-black text-ink uppercase sm:text-xl">
+      <span className="text-lg leading-tight font-black uppercase sm:text-xl">
         {children}
       </span>
-      {small && <span className="text-xs font-bold text-ink/60">{small}</span>}
+      {small && (
+        <span className="text-xs font-bold text-current/85">{small}</span>
+      )}
     </span>
   )
 }

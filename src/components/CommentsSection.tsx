@@ -201,7 +201,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
         <div className="rounded-2xl border border-ink/15 bg-yellow-50 p-3">
           <Textarea
             dir="auto"
-            placeholder="Write a comment..."
+            placeholder="Write a comment"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             rows={3}
@@ -224,7 +224,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
               disabled={!newComment.trim() || createMutation.isPending}
             >
               <SendHorizontal />
-              Post Comment
+              Post
             </Button>
           </div>
         </div>
@@ -252,15 +252,12 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
               <HugeiconsIcon icon={Comment01Icon} size={26} strokeWidth={2} />
             </span>
             <p className="text-base font-black text-ink">No comments yet</p>
-            <p className="text-sm text-ink/70">
-              Ask a question or share a plan with the group.
-            </p>
             <Button
               variant="outline"
               className="mt-3 h-10"
               onClick={() => setShowCommentBox(true)}
             >
-              Write the first comment
+              Write a comment
             </Button>
           </div>
         </div>
@@ -401,10 +398,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Comment</AlertDialogTitle>
+            <AlertDialogTitle>Delete comment?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this comment? This action cannot
-              be undone.
+              This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

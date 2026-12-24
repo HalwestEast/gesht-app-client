@@ -88,7 +88,7 @@ export function EditTags({
         <TripStrip tripId={Number(tripId)} />
         <DialogHeader>
           <DialogTitle className="text-2xl font-black text-ink">
-            Edit Tags
+            Edit tags
           </DialogTitle>
         </DialogHeader>
 
@@ -98,7 +98,7 @@ export function EditTags({
               htmlFor="tag-input"
               className="block text-[11px] font-extrabold text-ink/60 uppercase"
             >
-              Add tags separated by commas
+              Separate tags with commas
             </label>
             <Textarea
               id="tag-input"

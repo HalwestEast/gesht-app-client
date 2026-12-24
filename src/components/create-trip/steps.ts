@@ -11,7 +11,7 @@ import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
 
 /*
- * The questions in the "Plan a trip" modal, in order, and how each one looks.
+ * The questions in the "New trip" modal, in order, and how each one looks.
  * The questions' words and inputs are in CreateTripModal.tsx.
  */
 
@@ -26,7 +26,7 @@ export type StepName =
 export interface Step {
   /** The question's name: its answer is sent under this name */
   name: StepName
-  /** Short name, shown and read out with the progress ("Stop 2 of 6 · Place") */
+  /** Short name, shown and read out with the progress ("Step 2 of 6 · Place") */
   label: string
   icon: LucideIcon
   /** The header's colour and pattern change with every question */
@@ -67,11 +67,11 @@ export const STEPS: ReadonlyArray<Step> = [
     palette: 'citrus',
     pattern: 'grid',
     patternScale: 1.25,
-    skipLabel: 'Not sure yet',
+    skipLabel: 'No dates yet',
   },
   {
     name: 'vibe',
-    label: 'Vibe',
+    label: 'Tags',
     icon: Sparkles,
     palette: 'bubblegum',
     pattern: 'confetti',
@@ -90,13 +90,13 @@ export const STEPS: ReadonlyArray<Step> = [
   },
   {
     name: 'crew',
-    label: 'Crew',
+    label: 'Friends',
     icon: Users,
     palette: 'grape',
     pattern: 'overlap',
     patternScale: 1,
     checkedClass: 'data-checked:bg-violet-200 data-checked:hover:bg-violet-200',
-    skipLabel: 'Going solo',
+    skipLabel: 'Just me',
   },
 ]
 
@@ -105,19 +105,19 @@ export function getStep(name: StepName): Step {
 }
 
 /**
- * Quick picks for "Where are you headed?". Change them to the places your
- * users go most; anyone can still type somewhere else.
+ * Quick picks for the place. Change them to the places your users go most;
+ * anyone can still type another one.
  */
 export const POPULAR_DESTINATIONS = [
   'Erbil',
   'Duhok',
-  'Sulaymaniyah',
+  'Slemani',
   'Shaqlawa',
   'Amedi',
   'Dukan',
 ]
 
-/** Quick picks for "What's the vibe?". They're saved as the trip's tags. */
+/** Quick picks for the tags. */
 export const VIBES = [
   { value: 'hiking', label: 'Hiking' },
   { value: 'road trip', label: 'Road trip' },
@@ -129,5 +129,5 @@ export const VIBES = [
   { value: 'chill', label: 'Chill' },
 ]
 
-/** The "Find a friend" box shows once you follow at least this many people. */
+/** The "Search friends" box shows once you follow at least this many people. */
 export const FRIEND_FILTER_FROM = 7

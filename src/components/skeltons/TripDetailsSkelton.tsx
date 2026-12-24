@@ -16,8 +16,8 @@ function Bone({ className }: { className?: string }) {
 
 /**
  * Loading state for a trip's page, in the same shapes as its Details tab:
- * top bar, page tabs, header card (cover band, title block and ticket stub,
- * see components/trip-hero/TripHero.tsx), Members / Comments tabs and members.
+ * top bar, page tabs, header card (see components/trip-hero/TripHero.tsx),
+ * Members / Comments tabs and members.
  */
 export function TripDetailsSkeleton() {
   return (
@@ -31,22 +31,20 @@ export function TripDetailsSkeleton() {
       {/* Details / Photos / Map tabs */}
       <Bone className="h-13 w-full rounded-2xl" />
 
-      {/* Header card */}
-      <section className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
-        {/* Cover band: plain and patterned until the trip's colours arrive */}
-        <div className="relative h-32 overflow-hidden border-b-2 border-ink bg-ink/5 sm:h-36">
+      {/* Header card: plain and patterned until the trip's colours arrive */}
+      <section className="relative isolate overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
+        <div className="absolute inset-0 -z-10 bg-ink/5 mask-b-from-20%">
           <Pattern name="topography" className="text-ink/10" />
-          <div className="relative flex h-full flex-col justify-between p-4 sm:p-5">
-            <Bone className="h-6 w-24 rounded-full" />
-            <div className="space-y-2">
-              <Bone className="h-9 w-16 rounded-xl" />
-              <Bone className="h-3 w-24" />
-            </div>
-          </div>
+        </div>
+
+        {/* Status sticker and countdown stamp */}
+        <div className="flex items-start justify-between p-4 pb-6">
+          <Bone className="h-6 w-24 rounded-full" />
+          <Bone className="h-14 w-20 rounded-2xl" />
         </div>
 
         {/* Title, place, tags and description */}
-        <div className="space-y-3 p-5 sm:p-6">
+        <div className="space-y-3 px-5 pb-5 sm:px-6">
           <Bone className="h-8 w-3/4 sm:h-10" />
           <Bone className="h-4 w-32" />
           <div className="flex gap-2">

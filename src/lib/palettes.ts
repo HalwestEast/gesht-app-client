@@ -19,6 +19,8 @@ export interface Palette {
   strong: string
   /** Dark text that reads well on the tint and soft shades */
   text: string
+  /** Dark, slightly see-through shade behind white text on a photo: use with bg-linear-to-b */
+  shade: string
 }
 
 export type PaletteName =
@@ -39,6 +41,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-orange-200',
     strong: 'bg-orange-400',
     text: 'text-orange-950',
+    shade: 'via-orange-950/75 to-orange-950/95',
   },
   {
     name: 'bubblegum',
@@ -47,6 +50,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-pink-200',
     strong: 'bg-rose-400',
     text: 'text-rose-950',
+    shade: 'via-rose-950/75 to-rose-950/95',
   },
   {
     name: 'lagoon',
@@ -55,6 +59,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-sky-200',
     strong: 'bg-sky-400',
     text: 'text-sky-950',
+    shade: 'via-sky-950/75 to-sky-950/95',
   },
   {
     name: 'lime',
@@ -63,6 +68,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-lime-200',
     strong: 'bg-emerald-400',
     text: 'text-emerald-950',
+    shade: 'via-emerald-950/75 to-emerald-950/95',
   },
   {
     name: 'grape',
@@ -71,6 +77,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-violet-200',
     strong: 'bg-fuchsia-400',
     text: 'text-violet-950',
+    shade: 'via-violet-950/75 to-violet-950/95',
   },
   {
     name: 'citrus',
@@ -79,6 +86,7 @@ export const PALETTES: Array<Palette> = [
     soft: 'bg-yellow-200',
     strong: 'bg-amber-400',
     text: 'text-amber-950',
+    shade: 'via-amber-950/75 to-amber-950/95',
   },
 ]
 

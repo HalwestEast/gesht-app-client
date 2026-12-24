@@ -77,7 +77,7 @@ export function EditPinModal({ trip }: { trip: Trip }) {
           })
         },
         onError: () => {
-          toast.error("Couldn't save the pin. Please try again.", {
+          toast.error("Couldn't save the pin. Try again.", {
             position: 'bottom-center',
           })
         },
@@ -92,11 +92,11 @@ export function EditPinModal({ trip }: { trip: Trip }) {
       trigger={
         <Button variant="outline" className="h-10">
           <MapPin aria-hidden="true" />
-          {savedPin ? 'Move pin' : 'Add a pin'}
+          {savedPin ? 'Move pin' : 'Add pin'}
         </Button>
       }
-      title={savedPin ? 'Move the pin' : 'Add a pin'}
-      description="Search for a place, or tap the map."
+      title={savedPin ? 'Move pin' : 'Add pin'}
+      description="Search or tap the map."
       dialogClassName="sm:max-w-xl"
       banner={<TripStrip tripId={trip.id} />}
       actions={[
@@ -142,21 +142,22 @@ export function EditPinModal({ trip }: { trip: Trip }) {
           className="h-64 sm:h-80"
         />
 
+        {/* min-h-10 keeps its place, so nothing jumps when a pin appears */}
         <div className="flex min-h-10 items-center justify-between gap-3">
-          <p className="text-sm text-ink/70">
-            {pin
-              ? 'Tap the map or drag the pin to move it.'
-              : 'Tap the map to drop your pin.'}
-          </p>
           {pin && (
-            <Button
-              variant="ghost"
-              className="h-10 text-rose-600"
-              onClick={() => setPin(null)}
-            >
-              <Trash2 aria-hidden="true" />
-              Remove pin
-            </Button>
+            <>
+              <p className="text-sm text-ink/70">
+                Tap or drag to move the pin.
+              </p>
+              <Button
+                variant="ghost"
+                className="h-10 text-rose-600"
+                onClick={() => setPin(null)}
+              >
+                <Trash2 aria-hidden="true" />
+                Remove pin
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -174,7 +175,7 @@ function SearchResults({
   if (search.isError) {
     return (
       <p role="alert" className="text-sm font-semibold text-rose-700">
-        Search isn't working right now. You can still tap the map.
+        Search isn't working. Tap the map instead.
       </p>
     )
   }
@@ -184,8 +185,7 @@ function SearchResults({
   if (search.data.length === 0) {
     return (
       <p role="status" className="text-sm font-semibold text-ink/70">
-        No places found for “<bdi>{search.variables}</bdi>”. Try another
-        spelling, or tap the map.
+        No results for “<bdi>{search.variables}</bdi>”. Tap the map instead.
       </p>
     )
   }

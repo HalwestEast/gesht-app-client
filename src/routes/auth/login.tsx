@@ -19,8 +19,7 @@ function LoginPage() {
     <AuthLayout
       palette="citrus"
       pattern="bubbles"
-      tagline="Plan trips with your people."
-      description="Dates, plans, photos and memories, shared with everyone on the trip."
+      tagline="Plan trips with friends."
     >
       <LoginForm />
     </AuthLayout>
@@ -53,12 +52,7 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
       className={cn('w-full gap-6 p-6 text-ink sm:p-8', className)}
       {...props}
     >
-      <div>
-        <h1 className="text-2xl font-black sm:text-3xl">Welcome back</h1>
-        <p className="mt-1 text-sm font-semibold text-ink/70">
-          Pick up where you left off.
-        </p>
-      </div>
+      <h1 className="text-2xl font-black sm:text-3xl">Sign in</h1>
 
       <form onSubmit={handleSubmit}>
         <FieldGroup className="gap-5">
@@ -124,7 +118,7 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
 
       {/* Ticket stub, like the bottom of the trip cards */}
       <p className="-mb-2 border-t-2 border-dashed border-ink/20 pt-2 text-center text-sm font-semibold text-ink/70">
-        Don&apos;t have an account?{' '}
+        No account?{' '}
         <a
           href="/auth/sign-up"
           className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 outline-none hover:decoration-amber-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"

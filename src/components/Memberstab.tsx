@@ -81,7 +81,7 @@ const NOTES_PLACEHOLDER: Partial<Record<ResponsibilityType, string>> = {
   activity_booker: 'e.g. Booking the waterfall hike tickets',
   photographer: 'e.g. Bringing DSLR + drone',
   group_communicator: 'e.g. Managing the WhatsApp group',
-  other: 'Add any relevant notes…',
+  other: 'Add a note',
 }
 
 /** Rating stars in the pop style: yellow (#facc15) with ink (#18181b) outlines. */
@@ -161,15 +161,12 @@ function RemoveResponsibilityDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove responsibility?</AlertDialogTitle>
+          <AlertDialogTitle>Remove this role?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will remove{' '}
-            <span className="font-bold text-ink">{responsibilityLabel}</span>{' '}
-            from{' '}
+            <span className="font-bold text-ink">{responsibilityLabel}</span> ·{' '}
             <span dir="auto" className="font-bold text-ink">
               {memberName}
             </span>
-            .
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -311,9 +308,7 @@ function ResponsibilityRow({
                 dir="auto"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={
-                  NOTES_PLACEHOLDER[responsibility] ?? 'Add any relevant notes…'
-                }
+                placeholder={NOTES_PLACEHOLDER[responsibility] ?? 'Add a note'}
                 className="min-h-22 resize-none text-sm"
                 onKeyDown={(e) => e.stopPropagation()}
               />
@@ -331,7 +326,7 @@ function ResponsibilityRow({
                   onClick={handleSave}
                   disabled={!isDirty || updateResponsibility.isPending}
                 >
-                  {updateResponsibility.isPending ? 'Saving…' : 'Save note'}
+                  {updateResponsibility.isPending ? 'Saving…' : 'Save'}
                 </Button>
               </div>
             </div>
@@ -345,7 +340,7 @@ function ResponsibilityRow({
                   {notes}
                 </p>
               ) : (
-                <p className="text-sm text-ink/60 italic">No notes yet.</p>
+                <p className="text-sm text-ink/60 italic">No notes yet</p>
               )}
 
               {(canEdit || canRemove) && (
@@ -433,7 +428,7 @@ function AssignResponsibilityDropdown({
 
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="px-2 pb-1 font-black text-ink">
-          Assign responsibility
+          Roles
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-ink/10" />
         {groups.map((group, gi) => (

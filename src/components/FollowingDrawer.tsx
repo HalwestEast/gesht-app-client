@@ -213,12 +213,12 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
       },
       {
         onSuccess: () => {
-          toast.success('Member removed successfully', {
+          toast.success('Member removed', {
             position: 'top-center',
           })
         },
         onError: () => {
-          toast.error('Failed to remove member', {
+          toast.error("Couldn't remove the member", {
             position: 'top-center',
           })
         },
@@ -240,7 +240,7 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
       if (search.isPlaceholderData) return null
       return (
         <p className="py-4 text-sm text-ink/70">
-          No people match “<bdi>{search.searchText}</bdi>”
+          No results for “<bdi>{search.searchText}</bdi>”
         </p>
       )
     }
@@ -280,11 +280,9 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
             className="text-ink/[0.07]"
           />
           <div className="relative">
-            <p className="text-base font-black text-ink">
-              No one to invite right now
-            </p>
+            <p className="text-base font-black text-ink">No one to invite</p>
             <p className="mt-1 text-sm text-ink/70">
-              Search above to find people. Follow someone to invite them.
+              Follow people to invite them.
             </p>
           </div>
         </div>
@@ -345,12 +343,12 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
         <div className="mx-auto w-full max-w-lg">
           <DrawerHeader>
             <DrawerTitle className="text-xl font-black text-ink">
-              <span dir="auto">{trip.title}</span> Members
+              Members
             </DrawerTitle>
           </DrawerHeader>
           <Tabs defaultValue="trip-members" className="w-full px-4">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="trip-members">Trip Members</TabsTrigger>
+              <TabsTrigger value="trip-members">On this trip</TabsTrigger>
               <TabsTrigger value="invite-friends">Invite</TabsTrigger>
             </TabsList>
 
@@ -428,7 +426,7 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
                   type="search"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search by name or @username"
+                  placeholder="Name or @username"
                   aria-label="Search people to invite"
                   autoComplete="off"
                   autoCapitalize="none"

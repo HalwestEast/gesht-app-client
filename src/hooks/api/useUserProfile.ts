@@ -10,6 +10,8 @@ export interface PublicProfile {
   bio: string | null
   location: string | null
   createdAt: string
+  /** How many trips are in their diary */
+  tripCount: number
   isFollowing: boolean
   isOwnProfile: boolean
 }

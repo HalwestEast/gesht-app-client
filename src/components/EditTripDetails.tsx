@@ -58,12 +58,12 @@ export function EditTripDetails({
     if (tripStatus === 'completed') {
       removeTrip.mutate(tripId, {
         onSuccess: () => {
-          toast.success('Trip removed from your feed', {
+          toast.success('Trip removed', {
             position: 'bottom-center',
           })
         },
-        onError: (error) => {
-          toast.error(`Failed to remove trip: ${error}`)
+        onError: () => {
+          toast.error("Couldn't remove the trip. Try again.")
         },
       })
     } else {
@@ -71,8 +71,8 @@ export function EditTripDetails({
         onSuccess: () => {
           toast.success('Trip deleted', { position: 'bottom-center' })
         },
-        onError: (error) => {
-          toast.error(`Failed to delete trip: ${error}`)
+        onError: () => {
+          toast.error("Couldn't delete the trip. Try again.")
         },
       })
     }
@@ -123,7 +123,7 @@ export function EditTripDetails({
         {
           onSuccess: () => {
             setIsOpen(false)
-            toast.success('Trip updated successfully', {
+            toast.success('Trip updated', {
               position: 'bottom-center',
             })
           },
@@ -187,7 +187,7 @@ export function EditTripDetails({
             <Textarea
               id="description"
               dir="auto"
-              placeholder="Activities, goals, must-eats — anything goes..."
+              placeholder="Plans, what to bring, where to meet"
               rows={3}
               className="resize-none"
               value={field.state.value}
@@ -205,7 +205,7 @@ export function EditTripDetails({
             <div className="flex flex-col gap-2">
               <Label htmlFor="startDate" className={LABEL_CLASS}>
                 <Calendar size={14} strokeWidth={2.5} />
-                Departing
+                Start date
               </Label>
               <Input
                 id="startDate"
@@ -225,7 +225,7 @@ export function EditTripDetails({
             <div className="flex flex-col gap-2">
               <Label htmlFor="endDate" className={LABEL_CLASS}>
                 <Calendar size={14} strokeWidth={2.5} />
-                Returning
+                End date
               </Label>
               <Input
                 id="endDate"
@@ -265,9 +265,7 @@ export function EditTripDetails({
                 </Sticker>
               ))
             ) : (
-              <span className="text-sm font-medium text-ink/60">
-                Click to add tags...
-              </span>
+              <span className="text-sm font-medium text-ink/60">Add tags</span>
             )}
           </span>
           <Pencil
@@ -287,9 +285,7 @@ export function EditTripDetails({
               className="h-11 w-full text-rose-600 hover:bg-rose-50"
             >
               <Trash2 size={15} />
-              {trip.status === 'completed'
-                ? 'Remove from feed'
-                : 'Delete this trip'}
+              {trip.status === 'completed' ? 'Remove trip' : 'Delete trip'}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -299,8 +295,8 @@ export function EditTripDetails({
               </AlertDialogMedia>
               <AlertDialogTitle className="text-xl font-black text-ink">
                 {trip.status === 'completed'
-                  ? 'Remove this trip from your feed?'
-                  : 'Are you sure you want to delete this trip?'}
+                  ? 'Remove this trip from your list?'
+                  : 'Delete this trip for everyone?'}
               </AlertDialogTitle>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -311,7 +307,7 @@ export function EditTripDetails({
                 size="lg"
                 onClick={() => handleDelete(trip.id, trip.status)}
               >
-                Continue
+                {trip.status === 'completed' ? 'Remove' : 'Delete'}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -322,7 +318,7 @@ export function EditTripDetails({
 
   const footerActions = [
     {
-      label: updateTrip.isPending ? 'Saving...' : 'Save changes',
+      label: updateTrip.isPending ? 'Saving...' : 'Save',
       onClick: () => form.handleSubmit(),
     },
   ]
@@ -347,7 +343,6 @@ export function EditTripDetails({
           </Button>
         }
         title="Edit trip"
-        description="Update your trip details below."
         actions={footerActions}
         banner={<TripStrip tripId={trip.id} />}
       >

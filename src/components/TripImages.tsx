@@ -151,19 +151,7 @@ export function TripImages({
               <span className="mb-2 grid size-14 rotate-3 place-items-center rounded-2xl border-2 border-ink bg-white text-ink shadow-pop-sm">
                 <ImageIcon className="size-6" />
               </span>
-              <p className="text-base font-black text-ink">No photos yet.</p>
-              <p className="text-sm text-ink/70">
-                Photos the group adds will show up here.
-              </p>
-              {isMember && (
-                <Button
-                  variant="outline"
-                  className="mt-3 h-10"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  Add the first photo
-                </Button>
-              )}
+              <p className="text-base font-black text-ink">No photos yet</p>
             </div>
           </div>
         )}

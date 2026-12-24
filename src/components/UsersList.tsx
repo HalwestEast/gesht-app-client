@@ -48,10 +48,8 @@ export function UsersList() {
           icon={UserSearch}
           palette="lagoon"
           pattern="dots"
-          title="Find your travel crew"
-        >
-          Type a name or @username to find people.
-        </SearchMessage>
+          title="Follow people to invite them to trips"
+        />
       )
     }
 
@@ -61,7 +59,7 @@ export function UsersList() {
           icon={AlertCircle}
           palette="bubblegum"
           pattern="stripes"
-          title="Something went wrong"
+          title="Search isn't working"
         >
           {error.message}
         </SearchMessage>
@@ -81,12 +79,10 @@ export function UsersList() {
           pattern="zigzag"
           title={
             <>
-              No people match “<bdi>{searchText}</bdi>”
+              No results for “<bdi>{searchText}</bdi>”
             </>
           }
-        >
-          Check the spelling, or try their @username.
-        </SearchMessage>
+        />
       )
     }
 
@@ -107,8 +103,7 @@ export function UsersList() {
           <div className="relative overflow-hidden rounded-2xl bg-sky-100 px-4 py-3.5 text-center">
             <Pattern name="rings" className="text-ink/6" />
             <p className="relative text-sm font-semibold text-balance text-ink/70">
-              Showing the first {SEARCH_RESULTS_LIMIT} matches. Type more to
-              narrow it down.
+              First {SEARCH_RESULTS_LIMIT} results. Type more to narrow down.
             </p>
           </div>
         )}
@@ -134,7 +129,7 @@ export function UsersList() {
           type="search"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Search by name or @username"
+          placeholder="Name or @username"
           aria-label="Search people by name or username"
           autoComplete="off"
           autoCapitalize="none"
@@ -155,7 +150,8 @@ export function UsersList() {
 
 /**
  * A friendly message for the hint, "no results" and error states: a white
- * card holding a pale patterned panel with an icon, a bold title and one line.
+ * card holding a pale patterned panel with an icon, a bold title and sometimes
+ * a line of text.
  */
 function SearchMessage({
   icon: Icon,
@@ -168,7 +164,7 @@ function SearchMessage({
   palette: PaletteName
   pattern: PatternName
   title: ReactNode
-  children: ReactNode
+  children?: ReactNode
 }) {
   const colors = getPalette(palette)
 
@@ -191,12 +187,14 @@ function SearchMessage({
             <Icon aria-hidden="true" className="size-6 text-ink" />
           </span>
           {/* wrap-anywhere: a long search text without spaces still wraps */}
-          <h2 className="mt-4 text-lg font-black wrap-anywhere text-ink">
+          <h2 className="mt-4 text-lg font-black text-balance wrap-anywhere text-ink">
             {title}
           </h2>
-          <p className="mt-1 max-w-xs text-sm text-balance text-ink/70">
-            {children}
-          </p>
+          {children && (
+            <p className="mt-1 max-w-xs text-sm text-balance text-ink/70">
+              {children}
+            </p>
+          )}
         </div>
       </div>
     </div>

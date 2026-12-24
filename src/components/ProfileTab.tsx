@@ -29,7 +29,6 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -54,15 +53,14 @@ interface MyProfile {
   createdAt: Date | undefined
   location: string | null
   bio: string | null
-  tripCount: number
 }
 
 /** The signed-in user's profile, read from the session. */
 function useMyProfile(): MyProfile {
   const { data: session } = authClient.useSession()
   const user = session?.user
-  // bio, location and tripCount are extra fields from our server that the
-  // auth client's types don't know about
+  // bio and location are extra fields from our server that the auth client's
+  // types don't know about
   const extra = user as any
 
   return {
@@ -74,7 +72,6 @@ function useMyProfile(): MyProfile {
     createdAt: user?.createdAt,
     location: extra?.location ?? null,
     bio: extra?.bio ?? null,
-    tripCount: extra?.tripCount ?? 0,
   }
 }
 
@@ -194,7 +191,7 @@ function EditProfileDrawer({
       toast.success('Profile updated')
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : 'Failed to update profile',
+        err instanceof Error ? err.message : "Couldn't save your profile",
       )
     } finally {
       setSaving(false)
@@ -210,17 +207,15 @@ function EditProfileDrawer({
         </Button>
       </DrawerTrigger>
 
-      <DrawerContent>
+      {/* undefined: tells screen readers there's no description */}
+      <DrawerContent aria-describedby={undefined}>
         {/* Title at the top, buttons at the bottom, and the fields in between
-            scroll on short screens, so "Save changes" is always in reach */}
+            scroll on short screens, so "Save" is always in reach */}
         <div className="mx-auto flex min-h-0 w-full max-w-md flex-col">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-2xl font-black text-ink">
               Edit profile
             </DrawerTitle>
-            <DrawerDescription className="text-sm font-medium text-ink/70">
-              Change how other travellers see you.
-            </DrawerDescription>
           </DrawerHeader>
 
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-2 pb-4">
@@ -306,7 +301,7 @@ function EditProfileDrawer({
                 dir="auto"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Tell travellers a bit about yourself…"
+                placeholder="About you"
                 className="resize-none"
                 rows={3}
               />
@@ -325,7 +320,7 @@ function EditProfileDrawer({
               </Button>
             </DrawerClose>
             <Button onClick={handleSave} disabled={!canSave} className="h-11">
-              {saving ? 'Saving…' : 'Save changes'}
+              {saving ? 'Saving…' : 'Save'}
             </Button>
           </DrawerFooter>
         </div>
@@ -341,7 +336,14 @@ function EditProfileDrawer({
  * stickers for your location and trips, and the "Edit profile" button.
  * `children` are extra buttons shown next to it (e.g. "Sign out").
  */
-export function ProfileBanner({ children }: { children?: ReactNode }) {
+export function ProfileBanner({
+  tripCount,
+  children,
+}: {
+  /** Leave out while it's loading */
+  tripCount?: number
+  children?: ReactNode
+}) {
   const profile = useMyProfile()
   const { refreshSession } = useAuth()
   const queryClient = useQueryClient()
@@ -366,7 +368,7 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
       throw new Error(
         describeUsernameError(error) ??
           error.message ??
-          'Failed to update profile',
+          "Couldn't save your profile",
       )
     }
 
@@ -442,9 +444,11 @@ export function ProfileBanner({ children }: { children?: ReactNode }) {
                   </span>
                 </Sticker>
               )}
-              <Sticker tone="yellow" tilt="right">
-                {profile.tripCount} {profile.tripCount === 1 ? 'Trip' : 'Trips'}
-              </Sticker>
+              {tripCount !== undefined && (
+                <Sticker tone="yellow" tilt="right">
+                  {tripCount} {tripCount === 1 ? 'Trip' : 'Trips'}
+                </Sticker>
+              )}
             </div>
           </div>
         </div>
@@ -488,7 +492,7 @@ export function ProfileTab01() {
 
   return (
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
-      <h2 className="text-lg font-black text-ink">About me</h2>
+      <h2 className="text-lg font-black text-ink">About</h2>
 
       {/* The bio sits on a pale pink "note" with a faint pattern */}
       <div
@@ -506,12 +510,7 @@ export function ProfileTab01() {
             {profile.bio}
           </p>
         ) : (
-          <div className="relative">
-            <p className="font-black text-ink">No bio yet</p>
-            <p className="mt-1 text-sm text-ink/70">
-              Add a few words about yourself with Edit profile.
-            </p>
-          </div>
+          <p className="relative font-black text-ink">No bio yet</p>
         )}
       </div>
 
