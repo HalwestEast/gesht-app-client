@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Browser, divIcon } from 'leaflet'
+import { divIcon } from 'leaflet'
 import {
   AttributionControl,
   MapContainer,
@@ -69,11 +69,6 @@ export default function LeafletMap({
       zoom={pin ? PIN_ZOOM : DEFAULT_ZOOM}
       minZoom={2}
       worldCopyJump
-      // On a page, scrolling past the map must keep scrolling the page: with
-      // one finger on phones (two fingers still move the map) and with the
-      // mouse wheel on computers
-      dragging={isEditable || !Browser.mobile}
-      scrollWheelZoom={isEditable}
       attributionControl={false}
       className={cn('size-full font-sans!', ZOOM_BUTTONS)}
     >

@@ -1,18 +1,19 @@
-import { Navigation } from 'lucide-react'
+import { MapPin, Navigation } from 'lucide-react'
 import { EditPinModal } from './EditPinModal'
 import { PinMap } from './PinMap'
 import type { Trip } from '@/hooks/api/useGetTrip'
+import { Pattern } from '@/components/pop/Pattern'
 import { Button } from '@/components/ui/button'
+import { getTripTheme } from '@/lib/palettes'
+import { cn } from '@/lib/utils'
 import { getTripPin, googleMapsUrl } from '@/utils/tripPin'
 
-/**
- * Where the trip is, on a map. Without a pin, people who can edit the trip see
- * a button to add one, and everyone else sees nothing.
- */
+/** The trip page's Map tab: where the trip is, and for editors the pin's button. */
 export function TripMap({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
   const pin = getTripPin(trip)
 
-  if (!pin && !canEdit) return null
+  // Same colour and pattern as the trip's card and header
+  const { palette, pattern, patternScale } = getTripTheme(trip.id)
 
   return (
     <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
@@ -28,7 +29,7 @@ export function TripMap({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
             key={`${pin.lat},${pin.lng}`}
             pin={pin}
             label={`Map of ${trip.destination || trip.title}`}
-            className="mt-4 h-56 sm:h-72"
+            className="mt-4 h-[45svh] min-h-64"
           />
           <Button asChild variant="outline" className="mt-4 h-10">
             <a href={googleMapsUrl(pin)} target="_blank" rel="noreferrer">
@@ -38,9 +39,31 @@ export function TripMap({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           </Button>
         </>
       ) : (
-        <p className="mt-1 text-sm text-ink/70">
-          Drop a pin so your crew knows exactly where to go.
-        </p>
+        // Empty state: a pale panel in the trip's colours
+        <div
+          className={cn(
+            'relative mt-5 overflow-hidden rounded-2xl px-6 py-10 text-center',
+            palette.tint,
+          )}
+        >
+          <Pattern
+            name={pattern}
+            seed={trip.id}
+            scale={patternScale}
+            className="text-ink/[0.07]"
+          />
+          <div className="relative flex flex-col items-center gap-1.5">
+            <span className="mb-2 grid size-14 -rotate-3 place-items-center rounded-2xl border-2 border-ink bg-white text-ink shadow-pop-sm">
+              <MapPin className="size-6" aria-hidden="true" />
+            </span>
+            <p className="text-base font-black text-ink">No pin yet</p>
+            <p className="text-sm text-ink/70">
+              {canEdit
+                ? 'Drop a pin so your crew knows exactly where to go.'
+                : 'When an admin adds a pin, it will show up here.'}
+            </p>
+          </div>
+        </div>
       )}
     </section>
   )

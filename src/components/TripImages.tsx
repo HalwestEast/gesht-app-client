@@ -16,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Pattern } from '@/components/pop/Pattern'
-import { Sticker } from '@/components/pop/Sticker'
 import { PersonAvatar } from '@/components/trip-sections/PersonAvatar'
 import { useAddTripImage, useDeleteTripImage } from '@/hooks/api/useTripImages'
 import { authClient } from '@/lib/auth-client'
@@ -103,14 +102,9 @@ export function TripImages({
   return (
     <>
       <section className="w-full rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
-        {/* Header: title, photo count and the upload button */}
+        {/* Header: title and the upload button (the count is on the page's tab) */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-black text-ink">Photos</h2>
-            {images.length > 0 && (
-              <Sticker tilt="none">{images.length}</Sticker>
-            )}
-          </div>
+          <h2 className="text-lg font-black text-ink">Photos</h2>
           {isMember && (
             <>
               <input

@@ -14,6 +14,8 @@ export function useAddTripImage(tripId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) })
+      // The trip's card in the list may show this photo as its cover
+      queryClient.invalidateQueries({ queryKey: tripKeys.list() })
     },
   })
 }
@@ -29,6 +31,8 @@ export function useDeleteTripImage(tripId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) })
+      // The trip's card in the list may show this photo as its cover
+      queryClient.invalidateQueries({ queryKey: tripKeys.list() })
     },
   })
 }

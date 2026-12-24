@@ -15,9 +15,9 @@ function Bone({ className }: { className?: string }) {
 }
 
 /**
- * Loading state for a trip's page, in the same shapes as the real page:
- * top bar, header card (cover band, title block and ticket stub, see
- * components/trip-hero/TripHero.tsx), photos, tabs and members.
+ * Loading state for a trip's page, in the same shapes as its Details tab:
+ * top bar, page tabs, header card (cover band, title block and ticket stub,
+ * see components/trip-hero/TripHero.tsx), Members / Comments tabs and members.
  */
 export function TripDetailsSkeleton() {
   return (
@@ -27,6 +27,9 @@ export function TripDetailsSkeleton() {
         <Bone className="size-10 rounded-full" />
         <Bone className="size-10 rounded-full" />
       </div>
+
+      {/* Details / Photos / Map tabs */}
+      <Bone className="h-13 w-full rounded-2xl" />
 
       {/* Header card */}
       <section className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
@@ -62,22 +65,6 @@ export function TripDetailsSkeleton() {
               <Bone className="h-3 w-12" />
               <Bone className="h-6 w-16 sm:w-24" />
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Photos */}
-      <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
-        <div className="flex items-center justify-between">
-          <Bone className="h-6 w-24" />
-          <Bone className="h-10 w-32 rounded-xl" />
-        </div>
-        <div className="mt-4 flex gap-3 overflow-hidden">
-          {[1, 2, 3, 4, 5].map((photo) => (
-            <Bone
-              key={photo}
-              className="aspect-[3/4] w-32 shrink-0 rounded-2xl sm:w-40"
-            />
           ))}
         </div>
       </section>

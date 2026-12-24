@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { Rating, Star } from '@smastrom/react-rating'
 import {
   ArrowLeft02Icon,
+  Image01Icon,
+  InformationCircleIcon,
+  MapsLocation01Icon,
   Message01Icon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
@@ -62,7 +65,21 @@ import { TripMap } from '@/components/trip-map/TripMap'
 import { getTripTheme } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
+/** The page's other tabs. Details is the default, so it isn't in the address. */
+type OtherTab = 'photos' | 'map'
+const isOtherTab = (value: unknown): value is OtherTab =>
+  value === 'photos' || value === 'map'
+
 export const Route = createFileRoute('/(app)/trips/$id')({
+  // `?tab=photos` or `?tab=map` opens that tab, so reloading the page or
+  // sharing its link leads to the same place. Anything else must become
+  // undefined here, or the router keeps it and no tab would be open.
+  validateSearch: (search: Record<string, unknown>): { tab?: OtherTab } => ({
+    tab: isOtherTab(search.tab) ? search.tab : undefined,
+  }),
+  // Opening another trip starts the page afresh. Otherwise a half-written
+  // comment would move along and could be posted on the wrong trip.
+  remountDeps: ({ params }) => params,
   component: RouteComponent,
   pendingComponent: () => <TripDetailsSkeleton />,
 })
@@ -72,6 +89,20 @@ function RouteComponent() {
   const { data: trip, error } = useSuspenseQuery(useGetTripByIdQueryOptions(id))
   const router = useRouter()
   const navigate = useNavigate()
+
+  const { tab = 'details' } = Route.useSearch()
+  const openTab = (value: string) => {
+    void navigate({
+      to: '.',
+      search: (prev) => ({
+        ...prev,
+        tab: isOtherTab(value) ? value : undefined,
+      }),
+      // Back should leave the trip, not walk back through its tabs
+      replace: true,
+      resetScroll: false,
+    })
+  }
 
   const leaveTrip = useLeaveTrip()
 
@@ -154,6 +185,15 @@ function RouteComponent() {
             className="size-5 rtl:rotate-180"
           />
         </Button>
+        {/* On Details, the trip's name is in the header card */}
+        {tab !== 'details' && (
+          <h1
+            dir="auto"
+            className="min-w-0 flex-1 truncate text-center text-lg font-black text-ink"
+          >
+            {trip.title}
+          </h1>
+        )}
         {isTripCreator && !isInDiary && (
           <EditTripDetails trip={trip} tags={tags || []} />
         )}
@@ -168,61 +208,125 @@ function RouteComponent() {
         )}
       </div>
 
-      <TripHero
-        trip={trip}
-        tags={tags}
-        onAddToDiary={
-          trip.status === 'completed' && !trip.isInDiary
-            ? () => setShowDiaryDialog(true)
-            : undefined
-        }
-      />
-
-      <TripMap
-        trip={trip}
-        canEdit={(isTripCreator || isTripAdmin) && !isInDiary}
-      />
-
-      {/* Images */}
-      <TripImages
-        tripId={String(trip.id)}
-        images={trip.images}
-        isMember={isMember || isTripCreator}
-        isTripCreator={isTripCreator}
-      />
-
-      {/* Members + Comments tabs */}
-      <Tabs defaultValue="members" className="gap-4">
-        {/* h-13 makes each tab 40px tall, a comfortable tap target */}
-        <TabsList className="h-13 w-full">
-          <TabsTrigger value="members">
-            <HugeiconsIcon icon={UserGroupIcon} size={16} strokeWidth={2.5} />
-            Members
-            <Sticker
-              tone="yellow"
-              tilt="none"
-              className="px-2 py-0 shadow-none"
-            >
-              {trip.members.length}
-            </Sticker>
+      <Tabs value={tab} onValueChange={openTab} className="gap-5 sm:gap-6">
+        <TabsList aria-label="Trip sections" className="h-13 w-full">
+          <TabsTrigger value="details" className="px-2 sm:px-3">
+            <HugeiconsIcon
+              icon={InformationCircleIcon}
+              size={16}
+              strokeWidth={2.5}
+            />
+            Details
           </TabsTrigger>
-          <TabsTrigger value="comments">
-            <HugeiconsIcon icon={Message01Icon} size={16} strokeWidth={2.5} />
-            Comments
+          <TabsTrigger value="photos" className="px-2 sm:px-3">
+            <HugeiconsIcon icon={Image01Icon} size={16} strokeWidth={2.5} />
+            Photos
+            {trip.images.length > 0 && (
+              <Sticker
+                tone="yellow"
+                tilt="none"
+                className="px-2 py-0 shadow-none"
+              >
+                {trip.images.length}
+              </Sticker>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="map" className="px-2 sm:px-3">
+            <HugeiconsIcon
+              icon={MapsLocation01Icon}
+              size={16}
+              strokeWidth={2.5}
+            />
+            Map
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="members">
-          <MembersTab trip={trip} tripId={id} isTripCreator={isTripCreator} />
+        {/*
+          Details and Photos stay on the page while hidden (forceMount), so
+          switching tabs never loses a half-written comment or a running
+          upload. The map is only loaded once its tab is opened.
+        */}
+        <TabsContent
+          value="details"
+          forceMount
+          className="space-y-5 data-[state=inactive]:hidden sm:space-y-6"
+        >
+          <TripHero
+            trip={trip}
+            tags={tags}
+            onAddToDiary={
+              trip.status === 'completed' && !trip.isInDiary
+                ? () => setShowDiaryDialog(true)
+                : undefined
+            }
+          />
+
+          {/* Members + Comments tabs */}
+          <Tabs defaultValue="members" className="gap-4">
+            {/* h-13 makes each tab 40px tall, a comfortable tap target */}
+            <TabsList className="h-13 w-full">
+              <TabsTrigger value="members">
+                <HugeiconsIcon
+                  icon={UserGroupIcon}
+                  size={16}
+                  strokeWidth={2.5}
+                />
+                Members
+                <Sticker
+                  tone="yellow"
+                  tilt="none"
+                  className="px-2 py-0 shadow-none"
+                >
+                  {trip.members.length}
+                </Sticker>
+              </TabsTrigger>
+              <TabsTrigger value="comments">
+                <HugeiconsIcon
+                  icon={Message01Icon}
+                  size={16}
+                  strokeWidth={2.5}
+                />
+                Comments
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="members">
+              <MembersTab
+                trip={trip}
+                tripId={id}
+                isTripCreator={isTripCreator}
+              />
+            </TabsContent>
+
+            <TabsContent value="comments">
+              <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
+                <CommentsSection
+                  currentUserId={String(userId)}
+                  tripId={Number(id)}
+                />
+              </section>
+            </TabsContent>
+          </Tabs>
         </TabsContent>
 
-        <TabsContent value="comments">
-          <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
-            <CommentsSection
-              currentUserId={String(userId)}
-              tripId={Number(id)}
-            />
-          </section>
+        <TabsContent
+          value="photos"
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
+          <TripImages
+            tripId={String(trip.id)}
+            images={trip.images}
+            isMember={isMember || isTripCreator}
+            isTripCreator={isTripCreator}
+          />
+        </TabsContent>
+
+        <TabsContent value="map">
+          <TripMap
+            trip={trip}
+            canEdit={(isTripCreator || isTripAdmin) && !isInDiary}
+          />
         </TabsContent>
       </Tabs>
 

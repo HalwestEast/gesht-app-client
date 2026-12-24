@@ -9,19 +9,16 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from '@/components/ui/avatar'
-import { Pattern } from '@/components/pop/Pattern'
-import { StatusSticker } from '@/components/pop/StatusSticker'
-import { getTripTheme, pickPalette } from '@/lib/palettes'
+import { TripCover } from '@/components/trip-hero/TripCover'
+import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import getInitials from '@/utils/getInitials'
-import { getTripMoment } from '@/utils/tripMoment'
 
 /*
  * A trip card styled like a pop-art travel postcard with a ticket stub:
- * a bright patterned cover with a status sticker and a countdown, then the
- * title, and the dates and travellers at the bottom.
- * Each trip always gets the same colour and pattern (from its id), and the
- * trip's own page uses the same ones (see getTripTheme).
+ * a cover (a photo, or a bright pattern) with a status sticker and a countdown,
+ * then the title, and the dates and travellers at the bottom.
+ * The trip's own page starts with the same cover (see TripCover).
  */
 
 function formatDay(iso: string): string {
@@ -102,9 +99,6 @@ export function TripCard({
   /** Position in the list, used to make the cards pop in one after another */
   index?: number
 }) {
-  const moment = getTripMoment(trip)
-  const { palette, pattern, patternScale } = getTripTheme(trip.id)
-
   return (
     <Link
       to="/trips/$id"
@@ -127,40 +121,7 @@ export function TripCard({
           'group-focus-visible:ring-4 group-focus-visible:ring-sky-400',
         )}
       >
-        {/* Cover: the trip's colour and pattern, a soft "sun", sticker and countdown */}
-        <div
-          className={cn(
-            'relative h-36 shrink-0 overflow-hidden bg-linear-to-br',
-            palette.cover,
-          )}
-        >
-          {/* seed: each trip shows its own part of the map (its page shows the same) */}
-          <Pattern
-            name={pattern}
-            seed={trip.id}
-            scale={patternScale}
-            className="text-ink/15"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30 transition-transform duration-500 motion-safe:group-hover:scale-110"
-          />
-
-          <div className="relative flex h-full flex-col justify-between p-4">
-            <StatusSticker
-              status={trip.status}
-              className="transition-transform duration-300 motion-safe:group-hover:rotate-2"
-            />
-            <p className="text-ink">
-              <span className="block text-4xl leading-none font-black">
-                {moment.big}
-              </span>
-              <span className="mt-1 block text-xs font-extrabold uppercase">
-                {moment.small}
-              </span>
-            </p>
-          </div>
-        </div>
+        <TripCover trip={trip} className="h-36 shrink-0" />
 
         {/* Title, place and description (dir="auto" for Arabic/Kurdish text) */}
         <div className="flex flex-1 flex-col gap-1.5 border-t-2 border-ink p-5">

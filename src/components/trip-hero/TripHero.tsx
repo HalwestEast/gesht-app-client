@@ -5,23 +5,21 @@ import {
   PinLocation02Icon,
   PlusSignIcon,
 } from '@hugeicons/core-free-icons'
+import { TripCover } from './TripCover'
 import type { ReactNode } from 'react'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import type { Trip } from '@/hooks/api/useGetTrip'
 import type { Palette } from '@/lib/palettes'
 import { Tags } from '@/components/Tags'
-import { Pattern } from '@/components/pop/Pattern'
-import { StatusSticker } from '@/components/pop/StatusSticker'
 import { Button } from '@/components/ui/button'
 import { getTripTheme } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
-import { getTripLengthDays, getTripMoment } from '@/utils/tripMoment'
+import { getTripLengthDays } from '@/utils/tripMoment'
 
 /*
  * The top of a trip's page: the trip's card from the home page
  * (components/TripCard.tsx), opened up. Only its cover band is bright:
- *   1. The cover band, exactly like the card's: the trip's colour and the same
- *      part of the pattern, the status sticker and the countdown.
+ *   1. The cover band, the same as the card's (see TripCover).
  *   2. The title, place, tags and description on white.
  *   3. A ticket stub with the dates.
  */
@@ -35,41 +33,19 @@ export function TripHero({
   /** When given, shows an "Add to diary" button next to the title */
   onAddToDiary?: () => void
 }) {
-  const { palette, pattern, patternScale } = getTripTheme(trip.id)
-  const moment = getTripMoment(trip)
+  const { palette } = getTripTheme(trip.id)
   const hasTags = !!tags && tags.length > 0
 
   return (
     <section className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
-      {/* Cover band: the same as this trip's card on the home page */}
-      <div
+      <TripCover
+        trip={trip}
         className={cn(
-          'relative h-32 overflow-hidden border-b-2 border-ink bg-linear-to-br sm:h-36',
-          palette.cover,
+          'border-b-2 border-ink sm:p-5',
+          // Taller with a photo, so less of it is cut off
+          trip.coverImage ? 'h-44 sm:h-64' : 'h-32 sm:h-36',
         )}
-      >
-        <Pattern
-          name={pattern}
-          seed={trip.id}
-          scale={patternScale}
-          className="text-ink/15"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -top-14 -right-12 size-44 rounded-full bg-white/30"
-        />
-        <div className="relative flex h-full flex-col justify-between p-4 sm:p-5">
-          <StatusSticker status={trip.status} />
-          <p className="text-ink">
-            <span className="block text-4xl leading-none font-black">
-              {moment.big}
-            </span>
-            <span className="mt-1 block text-xs font-extrabold uppercase">
-              {moment.small}
-            </span>
-          </p>
-        </div>
-      </div>
+      />
 
       {/* Title, place, tags and description */}
       <div className="space-y-3 p-5 sm:p-6">

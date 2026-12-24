@@ -20,6 +20,8 @@ export interface TripMember {
 
 export interface Trip {
   images: Array<never>
+  /** The first photo added to the trip, or null. It's the trip's cover. */
+  coverImage: string | null
   id: number
   title: string
   description: string
