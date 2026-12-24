@@ -19,12 +19,14 @@ import {
   toISODate,
   toTags,
 } from './tripDraft'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode, RefObject } from 'react'
 import type { QuestionnaireItemStatus } from '@shadcn/react/questionnaire'
 import type { StepName } from './steps'
 import type { Draft } from './tripDraft'
 import type { FollowingUser } from '@/hooks/api/useFollowing'
 import type { Trip } from '@/hooks/api/useGetTrip'
+import { slideIn } from '@/components/motion/slideIn'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { PersonAvatar } from '@/components/trip-sections/PersonAvatar'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -54,6 +56,7 @@ import {
   useIsCreateTripOpen,
 } from '@/hooks/useCreateTripModal'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useGSAP } from '@/lib/motion'
 import { getPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 
@@ -75,10 +78,6 @@ import { cn } from '@/lib/utils'
  * The modal opens with `?newTrip=true` in the address (see
  * hooks/useCreateTripModal.ts), so it works on top of any page.
  */
-
-/** Each question slides in gently (not when the device asks for less motion) */
-const ITEM_ANIMATION =
-  'motion-safe:data-active:animate-in motion-safe:data-active:fade-in-0 motion-safe:data-active:slide-in-from-bottom-2 duration-300'
 
 /** Next and Submit look paler until the question has an answer */
 const PALE_UNTIL_ANSWERED = 'data-[status=unanswered]:opacity-60'
@@ -114,7 +113,7 @@ export function CreateTripModal() {
           // phones the line is at the very top, so the keyboard never covers
           // the question. On computers it's where the tallest card (46rem)
           // would start if it were centred.
-          'top-[max(0.75rem,env(safe-area-inset-top))] translate-y-0 md:top-[max(2rem,calc(50dvh-23rem))]',
+          'top-[max(0.75rem,env(safe-area-inset-top))] bottom-auto md:top-[max(2rem,calc(50dvh-23rem))]',
         )}
         // A stray click outside shouldn't throw away answers you've typed;
         // the X and the Escape key still close it
@@ -154,6 +153,7 @@ function TripQuestionnaire({
   const formRef = useRef<HTMLFormElement>(null)
   const nextButtonRef = useRef<HTMLButtonElement>(null)
   const [active, setActive] = useState<StepName>('title')
+  useQuestionAnimation(formRef, active)
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [statuses, setStatuses] = useState<
     Partial<Record<StepName, QuestionnaireItemStatus>>
@@ -310,345 +310,344 @@ function TripQuestionnaire({
       {/* The question. It scrolls on its own if it's taller than the screen,
           so the buttons below always stay in view. */}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">
-        {/* 1. Name (required) */}
-        <QuestionnaireItem
-          name="title"
-          required
-          onStatusChange={handleStatusChange('title')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Trip name</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            You can change it later.
-          </QuestionnaireDescription>
-          <QuestionnaireInput
-            data-autofocus
-            aria-label="Trip name"
-            placeholder="e.g. Weekend in the mountains"
-            autoComplete="off"
-            dir="auto"
-            value={draft.title}
-            onChange={(e) => update({ title: e.target.value })}
-          />
-          {usesKeyboard && (
-            <p className="text-xs font-semibold text-ink/50">
-              Press Enter to continue
-            </p>
-          )}
-          <QuestionnaireError>
-            <ErrorIcon />
-            Enter a name.
-          </QuestionnaireError>
-        </QuestionnaireItem>
+        {/* Follows the height of each question */}
+        <SmoothHeight>
+          {/* 1. Name (required) */}
+          <QuestionnaireItem
+            name="title"
+            required
+            onStatusChange={handleStatusChange('title')}
+          >
+            <QuestionnaireTitle>Trip name</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              You can change it later.
+            </QuestionnaireDescription>
+            <QuestionnaireInput
+              data-autofocus
+              aria-label="Trip name"
+              placeholder="e.g. Weekend in the mountains"
+              autoComplete="off"
+              dir="auto"
+              value={draft.title}
+              onChange={(e) => update({ title: e.target.value })}
+            />
+            {usesKeyboard && (
+              <p className="text-xs font-semibold text-ink/50">
+                Press Enter to continue
+              </p>
+            )}
+            <QuestionnaireError>
+              <ErrorIcon />
+              Enter a name.
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-        {/* 2. Place (required): a quick pick, or type your own */}
-        <QuestionnaireItem
-          name="destination"
-          required
-          onStatusChange={handleStatusChange('destination')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Where to?</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            Pick a place or type your own.
-          </QuestionnaireDescription>
-          <QuestionnaireChoices className="flex flex-wrap">
-            {POPULAR_DESTINATIONS.map((place) => (
-              <QuestionnaireChoice
-                key={place}
-                value={place}
-                className={cn(
-                  'rounded-full py-2',
-                  getStep('destination').checkedClass,
-                )}
-                onChange={(e) => {
-                  // Choosing a place clears the "Other place" box
-                  if (e.target.checked) {
-                    update({ destination: place, otherDestination: '' })
-                  }
-                }}
-              >
-                {place}
-              </QuestionnaireChoice>
-            ))}
-          </QuestionnaireChoices>
-          {/* Typing here un-picks the quick pick: it's one answer or the other */}
-          <QuestionnaireInput
-            aria-label="Other place"
-            placeholder="Other place"
-            autoComplete="off"
-            dir="auto"
-            value={draft.otherDestination}
-            onChange={(e) =>
-              update({
-                destination: e.target.value,
-                otherDestination: e.target.value,
-              })
-            }
-          />
-          <QuestionnaireError>
-            <ErrorIcon />
-            Pick or type a place.
-          </QuestionnaireError>
-        </QuestionnaireItem>
+          {/* 2. Place (required): a quick pick, or type your own */}
+          <QuestionnaireItem
+            name="destination"
+            required
+            onStatusChange={handleStatusChange('destination')}
+          >
+            <QuestionnaireTitle>Where to?</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Pick a place or type your own.
+            </QuestionnaireDescription>
+            <QuestionnaireChoices className="flex flex-wrap">
+              {POPULAR_DESTINATIONS.map((place) => (
+                <QuestionnaireChoice
+                  key={place}
+                  value={place}
+                  className={cn(
+                    'rounded-full py-2',
+                    getStep('destination').checkedClass,
+                  )}
+                  onChange={(e) => {
+                    // Choosing a place clears the "Other place" box
+                    if (e.target.checked) {
+                      update({ destination: place, otherDestination: '' })
+                    }
+                  }}
+                >
+                  {place}
+                </QuestionnaireChoice>
+              ))}
+            </QuestionnaireChoices>
+            {/* Typing here un-picks the quick pick: it's one answer or the other */}
+            <QuestionnaireInput
+              aria-label="Other place"
+              placeholder="Other place"
+              autoComplete="off"
+              dir="auto"
+              value={draft.otherDestination}
+              onChange={(e) =>
+                update({
+                  destination: e.target.value,
+                  otherDestination: e.target.value,
+                })
+              }
+            />
+            <QuestionnaireError>
+              <ErrorIcon />
+              Pick or type a place.
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-        {/* 3. Dates (optional): the start, then (if you know it) the end */}
-        <QuestionnaireItem
-          name="when"
-          // Our own check on top of the questionnaire's: a return date
-          // before the start date blocks Next and shows the message below
-          invalid={endsBeforeStart}
-          onStatusChange={handleStatusChange('when')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Start date</QuestionnaireTitle>
-          <QuestionnaireChoices className="grid-cols-2">
-            {[
-              { label: 'Today', date: days.today },
-              { label: 'Tomorrow', date: days.tomorrow },
-            ].map(({ label, date }) => (
-              <QuestionnaireChoice
-                key={date}
-                value={date}
-                className={cn(endsBeforeStart && NOT_THE_PROBLEM)}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    update({ startDate: date, pickedStartDate: '' })
-                  }
-                }}
-              >
-                {label}
-                <QuestionnaireChoiceDescription>
-                  {formatDay(date)}
-                </QuestionnaireChoiceDescription>
-              </QuestionnaireChoice>
-            ))}
-          </QuestionnaireChoices>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-extrabold text-ink/70">
-                Other date
-              </span>
-              <QuestionnaireInput
-                type="date"
-                className={cn(
-                  'cursor-pointer',
-                  endsBeforeStart && NOT_THE_PROBLEM,
-                )}
-                value={draft.pickedStartDate}
-                onChange={(e) =>
-                  update({
-                    startDate: e.target.value,
-                    pickedStartDate: e.target.value,
-                  })
-                }
-              />
-            </label>
-            {/* A plain date box, shown once you've picked a start day. It
-                isn't a questionnaire answer, so Enter is handled here. */}
-            {draft.startDate && (
+          {/* 3. Dates (optional): the start, then (if you know it) the end */}
+          <QuestionnaireItem
+            name="when"
+            // Our own check on top of the questionnaire's: a return date
+            // before the start date blocks Next and shows the message below
+            invalid={endsBeforeStart}
+            onStatusChange={handleStatusChange('when')}
+          >
+            <QuestionnaireTitle>Start date</QuestionnaireTitle>
+            <QuestionnaireChoices className="grid-cols-2">
+              {[
+                { label: 'Today', date: days.today },
+                { label: 'Tomorrow', date: days.tomorrow },
+              ].map(({ label, date }) => (
+                <QuestionnaireChoice
+                  key={date}
+                  value={date}
+                  className={cn(endsBeforeStart && NOT_THE_PROBLEM)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      update({ startDate: date, pickedStartDate: '' })
+                    }
+                  }}
+                >
+                  {label}
+                  <QuestionnaireChoiceDescription>
+                    {formatDay(date)}
+                  </QuestionnaireChoiceDescription>
+                </QuestionnaireChoice>
+              ))}
+            </QuestionnaireChoices>
+            <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-extrabold text-ink/70">
-                  End date (optional)
+                  Other date
                 </span>
-                <Input
+                <QuestionnaireInput
                   type="date"
-                  min={draft.startDate}
-                  className="h-11 cursor-pointer"
-                  aria-invalid={endsBeforeStart || undefined}
-                  value={draft.endDate}
-                  onChange={(e) => update({ endDate: e.target.value })}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      nextButtonRef.current?.click()
-                    }
-                  }}
+                  className={cn(
+                    'cursor-pointer',
+                    endsBeforeStart && NOT_THE_PROBLEM,
+                  )}
+                  value={draft.pickedStartDate}
+                  onChange={(e) =>
+                    update({
+                      startDate: e.target.value,
+                      pickedStartDate: e.target.value,
+                    })
+                  }
                 />
               </label>
-            )}
-          </div>
-          <QuestionnaireError>
-            <ErrorIcon />
-            {endsBeforeStart
-              ? 'The end date is before the start date.'
-              : 'Pick a date, or tap “No dates yet”.'}
-          </QuestionnaireError>
-        </QuestionnaireItem>
+              {/* A plain date box, shown once you've picked a start day. It
+                isn't a questionnaire answer, so Enter is handled here. */}
+              {draft.startDate && (
+                <label className="flex animate-in flex-col gap-1.5 duration-300 fade-in">
+                  <span className="text-xs font-extrabold text-ink/70">
+                    End date (optional)
+                  </span>
+                  <Input
+                    type="date"
+                    min={draft.startDate}
+                    className="h-11 cursor-pointer"
+                    aria-invalid={endsBeforeStart || undefined}
+                    value={draft.endDate}
+                    onChange={(e) => update({ endDate: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        nextButtonRef.current?.click()
+                      }
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+            <QuestionnaireError>
+              <ErrorIcon />
+              {endsBeforeStart
+                ? 'The end date is before the start date.'
+                : 'Pick a date, or tap “No dates yet”.'}
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-        {/* 4. Tags (optional, as many as you like) */}
-        <QuestionnaireItem
-          name="vibe"
-          multiple
-          onStatusChange={handleStatusChange('vibe')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Tags</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            Pick as many as you like.
-          </QuestionnaireDescription>
-          <QuestionnaireChoices className="flex flex-wrap">
-            {VIBES.map((vibe) => (
-              <QuestionnaireChoice
-                key={vibe.value}
-                value={vibe.value}
-                className={cn(
-                  'rounded-full py-2',
-                  getStep('vibe').checkedClass,
-                )}
-                onChange={(e) => toggle('vibes', vibe.value, e.target.checked)}
-              >
-                {vibe.label}
-              </QuestionnaireChoice>
-            ))}
-          </QuestionnaireChoices>
-          <QuestionnaireInput
-            aria-label="Other tags, separated by commas"
-            placeholder="Other tags, separated by commas"
-            autoComplete="off"
-            dir="auto"
-            value={draft.otherVibes}
-            onChange={(e) => update({ otherVibes: e.target.value })}
-          />
-          <QuestionnaireError>
-            <ErrorIcon />
-            Pick a tag, or skip.
-          </QuestionnaireError>
-        </QuestionnaireItem>
+          {/* 4. Tags (optional, as many as you like) */}
+          <QuestionnaireItem
+            name="vibe"
+            multiple
+            onStatusChange={handleStatusChange('vibe')}
+          >
+            <QuestionnaireTitle>Tags</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Pick as many as you like.
+            </QuestionnaireDescription>
+            <QuestionnaireChoices className="flex flex-wrap">
+              {VIBES.map((vibe) => (
+                <QuestionnaireChoice
+                  key={vibe.value}
+                  value={vibe.value}
+                  className={cn(
+                    'rounded-full py-2',
+                    getStep('vibe').checkedClass,
+                  )}
+                  onChange={(e) =>
+                    toggle('vibes', vibe.value, e.target.checked)
+                  }
+                >
+                  {vibe.label}
+                </QuestionnaireChoice>
+              ))}
+            </QuestionnaireChoices>
+            <QuestionnaireInput
+              aria-label="Other tags, separated by commas"
+              placeholder="Other tags, separated by commas"
+              autoComplete="off"
+              dir="auto"
+              value={draft.otherVibes}
+              onChange={(e) => update({ otherVibes: e.target.value })}
+            />
+            <QuestionnaireError>
+              <ErrorIcon />
+              Pick a tag, or skip.
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-        {/* 5. Notes (optional): the trip's description */}
-        <QuestionnaireItem
-          name="description"
-          onStatusChange={handleStatusChange('description')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Notes</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            Plans, what to bring, where to meet.
-            {usesKeyboard && ' Shift + Enter starts a new line.'}
-          </QuestionnaireDescription>
-          <QuestionnaireInput
-            data-autofocus
-            aria-label="Trip notes"
-            placeholder="e.g. Meet at 7:00. Bring water."
-            dir="auto"
-            className="h-auto min-h-28 resize-none py-2.5"
-            value={draft.description}
-            onChange={(e) => update({ description: e.target.value })}
-            // With a keyboard, Enter goes to the next question like everywhere
-            // else and Shift + Enter adds a line. On touch screens the return
-            // key adds a line, as people expect (Next is right below). Keeping
-            // the key from the questionnaire lets the box add the line.
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.shiftKey || !usesKeyboard)) {
-                e.stopPropagation()
-              }
-            }}
-            // `render` swaps the questionnaire's <input> for a <textarea>,
-            // keeping everything the questionnaire adds to it
-            render={({ type: _type, ...props }) => (
-              <textarea {...props} rows={4} />
-            )}
-          />
-          <QuestionnaireError>
-            <ErrorIcon />
-            Write a note, or skip.
-          </QuestionnaireError>
-        </QuestionnaireItem>
+          {/* 5. Notes (optional): the trip's description */}
+          <QuestionnaireItem
+            name="description"
+            onStatusChange={handleStatusChange('description')}
+          >
+            <QuestionnaireTitle>Notes</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Plans, what to bring, where to meet.
+              {usesKeyboard && ' Shift + Enter starts a new line.'}
+            </QuestionnaireDescription>
+            <QuestionnaireInput
+              data-autofocus
+              aria-label="Trip notes"
+              placeholder="e.g. Meet at 7:00. Bring water."
+              dir="auto"
+              className="h-auto min-h-28 resize-none py-2.5"
+              value={draft.description}
+              onChange={(e) => update({ description: e.target.value })}
+              // With a keyboard, Enter goes to the next question like everywhere
+              // else and Shift + Enter adds a line. On touch screens the return
+              // key adds a line, as people expect (Next is right below). Keeping
+              // the key from the questionnaire lets the box add the line.
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.shiftKey || !usesKeyboard)) {
+                  e.stopPropagation()
+                }
+              }}
+              // `render` swaps the questionnaire's <input> for a <textarea>,
+              // keeping everything the questionnaire adds to it
+              render={({ type: _type, ...props }) => (
+                <textarea {...props} rows={4} />
+              )}
+            />
+            <QuestionnaireError>
+              <ErrorIcon />
+              Write a note, or skip.
+            </QuestionnaireError>
+          </QuestionnaireItem>
 
-        {/* 6. Friends (optional, as many as you like): everyone you follow
+          {/* 6. Friends (optional, as many as you like): everyone you follow
             can be invited. The last question, so Submit creates the trip and
             Skip ("Just me") creates it without invites. */}
-        <QuestionnaireItem
-          name="crew"
-          multiple
-          onStatusChange={handleStatusChange('crew')}
-          className={ITEM_ANIMATION}
-        >
-          <QuestionnaireTitle>Invite friends</QuestionnaireTitle>
-          <QuestionnaireDescription>
-            You can invite more later.
-          </QuestionnaireDescription>
+          <QuestionnaireItem
+            name="crew"
+            multiple
+            onStatusChange={handleStatusChange('crew')}
+          >
+            <QuestionnaireTitle>Invite friends</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              You can invite more later.
+            </QuestionnaireDescription>
 
-          {following.isPending ? (
-            <CrewSkeleton />
-          ) : friends.length > 0 ? (
-            <>
-              {friends.length >= FRIEND_FILTER_FROM && (
-                <Input
-                  type="search"
-                  aria-label="Search friends"
-                  placeholder="Search friends"
-                  className="h-11"
-                  value={friendQuery}
-                  onChange={(e) => setFriendQuery(e.target.value)}
-                  // Enter in a search box would submit the form
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.preventDefault()
-                  }}
-                />
-              )}
-              <QuestionnaireChoices>
-                {friends.map((friend) => (
-                  <QuestionnaireChoice
-                    key={friend.id}
-                    value={String(friend.id)}
-                    // Hidden, not removed: a friend you picked stays picked
-                    // while the search hides them
-                    hidden={!shownFriends.includes(friend)}
-                    className={getStep('crew').checkedClass}
-                    onChange={(e) =>
-                      toggle('crew', String(friend.id), e.target.checked)
-                    }
-                  >
-                    <span className="flex min-w-0 items-center gap-3">
-                      {/* The name is written next to it, so screen readers
+            {following.isPending ? (
+              <CrewSkeleton />
+            ) : friends.length > 0 ? (
+              <>
+                {friends.length >= FRIEND_FILTER_FROM && (
+                  <Input
+                    type="search"
+                    aria-label="Search friends"
+                    placeholder="Search friends"
+                    className="h-11"
+                    value={friendQuery}
+                    onChange={(e) => setFriendQuery(e.target.value)}
+                    // Enter in a search box would submit the form
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.preventDefault()
+                    }}
+                  />
+                )}
+                <QuestionnaireChoices>
+                  {friends.map((friend) => (
+                    <QuestionnaireChoice
+                      key={friend.id}
+                      value={String(friend.id)}
+                      // Hidden, not removed: a friend you picked stays picked
+                      // while the search hides them
+                      hidden={!shownFriends.includes(friend)}
+                      className={getStep('crew').checkedClass}
+                      onChange={(e) =>
+                        toggle('crew', String(friend.id), e.target.checked)
+                      }
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        {/* The name is written next to it, so screen readers
                           skip the avatar */}
-                      <span aria-hidden="true" className="shrink-0">
-                        <PersonAvatar
-                          name={friend.name}
-                          image={friend.image}
-                          seed={friend.id}
-                        />
-                      </span>
-                      <span className="min-w-0">
-                        <span
-                          dir="auto"
-                          className="block w-fit max-w-full truncate"
-                        >
-                          {friend.name}
+                        <span aria-hidden="true" className="shrink-0">
+                          <PersonAvatar
+                            name={friend.name}
+                            image={friend.image}
+                            seed={friend.id}
+                          />
                         </span>
-                        {friend.username && (
-                          <span className="block truncate text-xs font-semibold text-ink/60">
-                            @{friend.username}
+                        <span className="min-w-0">
+                          <span
+                            dir="auto"
+                            className="block w-fit max-w-full truncate"
+                          >
+                            {friend.name}
                           </span>
-                        )}
+                          {friend.username && (
+                            <span className="block truncate text-xs font-semibold text-ink/60">
+                              @{friend.username}
+                            </span>
+                          )}
+                        </span>
                       </span>
-                    </span>
-                  </QuestionnaireChoice>
-                ))}
-              </QuestionnaireChoices>
-              {shownFriends.length === 0 && (
-                <CrewNote>
-                  No results for “<bdi>{friendQuery}</bdi>”
-                </CrewNote>
-              )}
-            </>
-          ) : following.isError ? (
-            <CrewNote>
-              Couldn't load your friends. Invite them later on the trip page.
-            </CrewNote>
-          ) : (
-            <CrewNote>
-              Not following anyone yet. Invite people later on the trip page.
-            </CrewNote>
-          )}
+                    </QuestionnaireChoice>
+                  ))}
+                </QuestionnaireChoices>
+                {shownFriends.length === 0 && (
+                  <CrewNote>
+                    No results for “<bdi>{friendQuery}</bdi>”
+                  </CrewNote>
+                )}
+              </>
+            ) : following.isError ? (
+              <CrewNote>
+                Couldn't load your friends. Invite them later on the trip page.
+              </CrewNote>
+            ) : (
+              <CrewNote>
+                Not following anyone yet. Invite people later on the trip page.
+              </CrewNote>
+            )}
 
-          <QuestionnaireError>
-            <ErrorIcon />
-            Pick a friend, or tap “Just me”.
-          </QuestionnaireError>
-        </QuestionnaireItem>
+            <QuestionnaireError>
+              <ErrorIcon />
+              Pick a friend, or tap “Just me”.
+            </QuestionnaireError>
+          </QuestionnaireItem>
+        </SmoothHeight>
       </div>
 
       {/* The ticket that fills in as you answer, then the buttons. The
@@ -658,7 +657,11 @@ function TripQuestionnaire({
 
         <QuestionnaireActions>
           <QuestionnairePrevious disabled={isSaving}>
-            <ArrowLeft strokeWidth={2.5} aria-hidden="true" />
+            <ArrowLeft
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="motion-safe:group-hover/button:-translate-x-0.5"
+            />
             {/* Just the arrow on small phones, so all three buttons fit */}
             <span className="max-sm:sr-only">Back</span>
           </QuestionnairePrevious>
@@ -671,14 +674,22 @@ function TripQuestionnaire({
             className={PALE_UNTIL_ANSWERED}
           >
             Next
-            <ArrowRight strokeWidth={2.5} aria-hidden="true" />
+            <ArrowRight
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="motion-safe:group-hover/button:translate-x-0.5"
+            />
           </QuestionnaireNext>
           {/* Only shows on the last question */}
           <QuestionnaireSubmit
             disabled={isSaving}
             className={PALE_UNTIL_ANSWERED}
           >
-            <PlaneTakeoff strokeWidth={2.5} aria-hidden="true" />
+            <PlaneTakeoff
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="motion-safe:group-hover/button:translate-x-0.5 motion-safe:group-hover/button:-translate-y-0.5"
+            />
             {isSaving ? 'Creating…' : 'Create trip'}
           </QuestionnaireSubmit>
         </QuestionnaireActions>
@@ -726,6 +737,28 @@ function CrewSkeleton() {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+
+/** Each question comes in from the side you're going to, like the tabs. */
+function useQuestionAnimation(
+  formRef: RefObject<HTMLFormElement | null>,
+  active: StepName,
+) {
+  const shown = useRef(active)
+
+  useGSAP(
+    () => {
+      if (shown.current === active) return
+      const order = STEPS.map((step) => step.name)
+      const goesForward = order.indexOf(active) > order.indexOf(shown.current)
+      shown.current = active
+
+      slideIn(formRef.current?.querySelector('fieldset[data-active]'), {
+        goesForward,
+      })
+    },
+    { dependencies: [active] },
+  )
+}
 
 /** On typing questions, put the cursor in the box marked data-autofocus. */
 function focusTypingBox(form: HTMLFormElement | null) {

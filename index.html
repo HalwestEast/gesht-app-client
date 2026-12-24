@@ -11,6 +11,15 @@
     <meta name="description" content="Plan trips with friends." />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- Fetch the app's font right away. Otherwise the text first shows in the
+         browser's own font, then changes width and moves the page. -->
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>gesht</title>
   </head>
   <body>

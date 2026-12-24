@@ -1,4 +1,5 @@
 // components/notifications/registry.tsx
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   LuArrowRight,
@@ -26,6 +27,7 @@ import type {
   TripMemberRemovedNotification,
   UserFollowNotification,
 } from '@/types/notifications.types'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Sticker } from '@/components/pop/Sticker'
@@ -121,6 +123,8 @@ function NotificationItem({
   footer?: ReactNode
 }) {
   const { type, actor, isRead, createdAt } = notification
+  // It was new when it came on screen, so its sticker can leave once it's read
+  const [wasNew] = useState(!isRead)
 
   return (
     <div
@@ -129,12 +133,20 @@ function NotificationItem({
         // Unread rows get a pale violet tint (from the page's grape colours)
         isRead ? 'bg-white' : 'bg-violet-50',
         // Rows that open something (see CardLink) grow their shadow on hover
-        'transition-shadow has-[[data-card-link]:hover]:shadow-pop',
+        'transition duration-300 has-[[data-card-link]:hover]:shadow-pop',
       )}
     >
-      {!isRead && (
-        // Stuck over the top edge of the card, like a real sticker
-        <Sticker tone="violet" tilt="right" className="absolute -top-3 end-4">
+      {wasNew && (
+        // Stuck over the top edge of the card, like a real sticker (high enough
+        // to stay clear of a long first line)
+        <Sticker
+          tone="violet"
+          tilt="right"
+          className={cn(
+            'absolute -top-3.5 end-4 transition-[scale,opacity,visibility] duration-300',
+            isRead && 'invisible opacity-0 motion-safe:scale-50',
+          )}
+        >
           New
         </Sticker>
       )}
@@ -174,7 +186,11 @@ function ViewTripLink({ tripId }: { tripId: number }) {
     >
       <Link to="/trips/$id" params={{ id: String(tripId) }} data-card-link>
         View trip
-        <LuArrowRight aria-hidden="true" strokeWidth={2.5} />
+        <LuArrowRight
+          aria-hidden="true"
+          strokeWidth={2.5}
+          className="motion-safe:group-hover/button:translate-x-0.5"
+        />
       </Link>
     </Button>
   )
@@ -183,6 +199,80 @@ function ViewTripLink({ tripId }: { tripId: number }) {
 // ---------------------------------------------------------------------------
 // Per-type renderers — cast is safe because the registry keys guard the type
 // ---------------------------------------------------------------------------
+
+/** Under an invite: the buttons to answer it, or what you answered */
+function InviteAnswer({
+  status,
+  tripId,
+  onAccept,
+  onReject,
+  isPending,
+}: {
+  status: 'pending' | 'accepted' | 'rejected'
+  tripId: number
+  onAccept: () => void
+  onReject: () => void
+  isPending?: boolean
+}) {
+  // The answer you give now pops in. One from before is simply there.
+  const [firstStatus] = useState(status)
+  const popIn = status !== firstStatus && 'animate-pop-in'
+
+  return (
+    <SmoothHeight>
+      <div className="pt-3">
+        {status === 'pending' && (
+          // Buttons share the row on phones (bigger tap targets)
+          <div className="flex gap-2">
+            <Button
+              className="h-10 flex-1 sm:flex-none"
+              onClick={onAccept}
+              disabled={isPending}
+            >
+              <LuCheck aria-hidden="true" strokeWidth={3} />
+              Accept
+            </Button>
+            <Button
+              variant="outline"
+              className="h-10 flex-1 sm:flex-none"
+              onClick={onReject}
+              disabled={isPending}
+            >
+              <LuX aria-hidden="true" strokeWidth={3} />
+              Decline
+            </Button>
+          </div>
+        )}
+
+        {status === 'accepted' && (
+          // You're on this trip now: show the way to it
+          <div className="flex flex-wrap items-center gap-3">
+            <Sticker tone="lime" className={cn(popIn)}>
+              <LuCircleCheck
+                aria-hidden="true"
+                className="size-3.5"
+                strokeWidth={2.5}
+              />
+              Accepted
+            </Sticker>
+            <ViewTripLink tripId={tripId} />
+          </div>
+        )}
+
+        {status === 'rejected' && (
+          <Sticker className={cn(popIn)}>
+            <LuCircleX
+              aria-hidden="true"
+              className="size-3.5"
+              strokeWidth={2.5}
+            />
+            Declined
+          </Sticker>
+        )}
+      </div>
+    </SmoothHeight>
+  )
+}
 
 const TripInviteRenderer: NotificationRenderer = ({
   notification,
@@ -193,62 +283,17 @@ const TripInviteRenderer: NotificationRenderer = ({
   const { actor, entity, entityId } = notification as TripInviteNotification
   if (!entity) return null
 
-  const status = entity.status ?? 'pending'
-
   return (
     <NotificationItem
       notification={notification}
       footer={
-        <div className="mt-3">
-          {status === 'pending' && (
-            // Buttons share the row on phones (bigger tap targets)
-            <div className="flex gap-2">
-              <Button
-                className="h-10 flex-1 sm:flex-none"
-                onClick={() => onAccept?.(entityId)}
-                disabled={isPending}
-              >
-                <LuCheck aria-hidden="true" strokeWidth={3} />
-                Accept
-              </Button>
-              <Button
-                variant="outline"
-                className="h-10 flex-1 sm:flex-none"
-                onClick={() => onReject?.(entityId)}
-                disabled={isPending}
-              >
-                <LuX aria-hidden="true" strokeWidth={3} />
-                Decline
-              </Button>
-            </div>
-          )}
-
-          {status === 'accepted' && (
-            // You're on this trip now: show the way to it
-            <div className="flex flex-wrap items-center gap-3">
-              <Sticker tone="lime">
-                <LuCircleCheck
-                  aria-hidden="true"
-                  className="size-3.5"
-                  strokeWidth={2.5}
-                />
-                Accepted
-              </Sticker>
-              <ViewTripLink tripId={entity.trip.id} />
-            </div>
-          )}
-
-          {status === 'rejected' && (
-            <Sticker>
-              <LuCircleX
-                aria-hidden="true"
-                className="size-3.5"
-                strokeWidth={2.5}
-              />
-              Declined
-            </Sticker>
-          )}
-        </div>
+        <InviteAnswer
+          status={entity.status ?? 'pending'}
+          tripId={entity.trip.id}
+          onAccept={() => onAccept?.(entityId)}
+          onReject={() => onReject?.(entityId)}
+          isPending={isPending}
+        />
       }
     >
       <Message>

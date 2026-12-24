@@ -2,13 +2,38 @@ import * as React from "react"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import {
+  ModalOpenContext,
+  useModalMotion,
+  useModalState,
+  useReturnFocus,
+} from "@/components/motion/modal"
+import { usePresence } from "@/hooks/usePresence"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
 function Dialog({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const { open, setOpen } = useModalState({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+  })
+
+  return (
+    <ModalOpenContext value={open}>
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        open={open}
+        onOpenChange={setOpen}
+        {...props}
+      />
+    </ModalOpenContext>
+  )
 }
 
 function DialogTrigger({
@@ -37,7 +62,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        "fixed inset-0 z-50 bg-black/50",
         className
       )}
       {...props}
@@ -45,37 +70,78 @@ function DialogOverlay({
   )
 }
 
-function DialogContent({
+type DialogContentProps = React.ComponentProps<
+  typeof DialogPrimitive.Content
+> & {
+  showCloseButton?: boolean
+}
+
+function DialogContent(props: DialogContentProps) {
+  const open = React.use(ModalOpenContext)
+  const { present, onExited } = usePresence(open)
+
+  if (!present) return null
+
+  return (
+    <DialogPortal forceMount>
+      <DialogPanel open={open} onExited={onExited} {...props} />
+    </DialogPortal>
+  )
+}
+
+/** The dimmed page and the panel. Its own component, so it mounts with the portal and can animate (see useModalMotion). */
+function DialogPanel({
+  open,
+  onExited,
+  ref,
   className,
   children,
   showCloseButton = true,
+  onCloseAutoFocus,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean
-}) {
+}: DialogContentProps & { open: boolean; onExited: () => void }) {
+  const { overlayRef, panelRef } = useModalMotion(open, onExited)
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
+  // The portal passes a ref of its own, so there are two for the same element
+  React.useImperativeHandle(ref, () => panelRef.current as HTMLDivElement)
+
   return (
-    <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
+    <>
+      <DialogOverlay ref={overlayRef} forceMount />
       <DialogPrimitive.Content
+        ref={panelRef}
+        forceMount
         data-slot="dialog-content"
+        onCloseAutoFocus={returnFocus}
+        // On its way out it takes no more clicks or key presses, so pressing a
+        // button twice can't do its work twice
+        inert={!open}
+        // Centred with margins, not transforms: those belong to the animation
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-3xl border-2 border-ink p-6 shadow-pop-lg duration-200 outline-none sm:max-w-lg",
+          "bg-background fixed inset-0 z-50 m-auto grid h-fit w-full max-w-[calc(100%-2rem)] gap-4 rounded-3xl border-2 border-ink p-6 shadow-pop-lg outline-none sm:max-w-lg",
           className
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-          >
-            <XIcon />
-            <span className="sr-only">Close</span>
+          <DialogPrimitive.Close asChild>
+            <Button
+              data-slot="dialog-close"
+              variant="outline"
+              size="icon-sm"
+              className="absolute top-5 right-5 rounded-full"
+            >
+              <XIcon
+                strokeWidth={3}
+                className="motion-safe:group-hover/button:rotate-90"
+              />
+              <span className="sr-only">Close</span>
+            </Button>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
-    </DialogPortal>
+    </>
   )
 }
 
@@ -123,7 +189,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("text-2xl leading-tight font-black text-ink", className)}
       {...props}
     />
   )
@@ -136,7 +202,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-ink/70 text-sm", className)}
       {...props}
     />
   )

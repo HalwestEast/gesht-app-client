@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
  * - the import paths point at this project (`cn`, `buttonVariants`, lucide)
  * - restyled in the app's "pop" look: ink outlines, hard shadows, a yellow
  *   checked state and the same focus ring as the other inputs
+ * - the marks and the error message animate in
  */
 
 function Questionnaire({
@@ -145,15 +146,15 @@ function QuestionnaireChoice({
       <span
         aria-hidden="true"
         data-slot="questionnaire-choice-indicator"
-        className="pointer-events-none relative flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-white group-data-checked/questionnaire-choice:bg-ink group-data-checked/questionnaire-choice:text-white group-data-[type=radio]/questionnaire-choice:rounded-full"
+        className="pointer-events-none relative flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-white transition-colors group-data-checked/questionnaire-choice:bg-ink group-data-checked/questionnaire-choice:text-white group-data-[type=radio]/questionnaire-choice:rounded-full"
       >
         <span
           data-slot="questionnaire-choice-indicator-dot"
-          className="hidden size-2 rounded-full bg-white"
+          className="hidden size-2 animate-pop-in rounded-full bg-white"
         />
         <CheckIcon
           data-slot="questionnaire-choice-indicator-check"
-          className="hidden size-3.5"
+          className="hidden size-3.5 animate-pop-in"
           strokeWidth={3.5}
         />
       </span>
@@ -218,7 +219,7 @@ function QuestionnaireError({
     <QuestionnairePrimitive.Error
       data-slot="questionnaire-error"
       className={cn(
-        'flex items-center gap-1.5 text-sm font-bold text-rose-700',
+        'flex animate-in items-center gap-1.5 text-sm font-bold text-rose-700 duration-300 fade-in',
         className,
       )}
       {...props}

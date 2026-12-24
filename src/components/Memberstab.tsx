@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowDown01Icon,
@@ -13,6 +13,9 @@ import type {
   ResponsibilityType,
   TripResponsibility,
 } from '@/hooks/api/Useresponsibilities'
+import { AnimatedList } from '@/components/motion/AnimatedList'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
+import { useGlide } from '@/components/motion/useGlide'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -203,6 +206,9 @@ function ResponsibilityRow({
   canRemove: boolean
 }) {
   const [expanded, setExpanded] = useState(false)
+  // An open role takes a whole line, so its notes fit underneath. It gives the
+  // line back when they have closed.
+  const [isWide, setIsWide] = useState(false)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(notes ?? '')
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -215,9 +221,21 @@ function ResponsibilityRow({
 
   const isExpandable = hasNotes || canEdit
 
+  // Taking a line moves this person's other roles, so let them glide there
+  const rowRef = useRef<HTMLLIElement>(null)
+  const rememberPlaces = useGlide(isWide)
+  const changeWidth = (wide: boolean) => {
+    const roles = rowRef.current?.parentElement
+    if (roles) {
+      rememberPlaces(roles, roles.querySelectorAll('[data-role-chip]'))
+    }
+    setIsWide(wide)
+  }
+
   const handleToggle = () => {
     if (editing || !isExpandable) return
-    setExpanded((v) => !v)
+    if (!expanded) changeWidth(true)
+    setExpanded(!expanded)
   }
 
   const handleStartEdit = () => {
@@ -252,6 +270,7 @@ function ResponsibilityRow({
   const chipClassName = cn(
     'inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 ps-1 pe-3 text-sm font-bold text-ink md:h-9',
     expanded ? 'bg-yellow-200' : 'bg-white',
+    isExpandable && !expanded && 'hover:bg-yellow-100',
   )
 
   const chipContent = (
@@ -265,7 +284,7 @@ function ResponsibilityRow({
           size={15}
           strokeWidth={2.5}
           className={cn(
-            'shrink-0 motion-safe:transition-transform motion-safe:duration-200',
+            'shrink-0 motion-safe:transition-transform motion-safe:duration-300',
             expanded && 'rotate-180',
           )}
         />
@@ -274,111 +293,120 @@ function ResponsibilityRow({
   )
 
   return (
-    // An open role takes a whole line, so its notes fit underneath
     <li
-      className={cn(
-        'flex flex-col items-start gap-2',
-        expanded && 'basis-full',
-      )}
+      ref={rowRef}
+      className={cn('flex flex-col items-start', isWide && 'basis-full')}
     >
       {isExpandable ? (
         <button
           type="button"
+          data-role-chip
           onClick={handleToggle}
           aria-expanded={expanded}
           className={cn(
             chipClassName,
             'transition-colors outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
-            !expanded && 'hover:bg-yellow-100',
           )}
         >
           {chipContent}
         </button>
       ) : (
-        <span className={chipClassName}>{chipContent}</span>
+        <span data-role-chip className={chipClassName}>
+          {chipContent}
+        </span>
       )}
 
       {/* Expanded panel: the notes, like a sticky note under the chip */}
-      {expanded && (
-        <div className="w-full rounded-2xl border border-ink/15 bg-yellow-50 p-3">
-          {editing ? (
-            <div className="space-y-2.5">
-              <Textarea
-                autoFocus
-                dir="auto"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder={NOTES_PLACEHOLDER[responsibility] ?? 'Add a note'}
-                className="min-h-22 resize-none text-sm"
-                onKeyDown={(e) => e.stopPropagation()}
-              />
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="h-10 flex-1 sm:flex-none"
-                  onClick={handleCancelEdit}
-                  disabled={updateResponsibility.isPending}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="h-10 flex-1 sm:flex-none"
-                  onClick={handleSave}
-                  disabled={!isDirty || updateResponsibility.isPending}
-                >
-                  {updateResponsibility.isPending ? 'Saving…' : 'Save'}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {hasNotes ? (
-                <p
+      <SmoothHeight
+        open={expanded}
+        onClosed={() => changeWidth(false)}
+        className="w-full"
+      >
+        <div className="pt-2">
+          <div className="rounded-2xl border border-ink/15 bg-yellow-50 p-3">
+            {editing ? (
+              <div className="animate-in space-y-2.5 duration-300 fade-in">
+                <Textarea
+                  autoFocus
                   dir="auto"
-                  className="text-sm leading-relaxed whitespace-pre-wrap text-ink/80"
-                >
-                  {notes}
-                </p>
-              ) : (
-                <p className="text-sm text-ink/60 italic">No notes yet</p>
-              )}
-
-              {(canEdit || canRemove) && (
-                <div className="mt-3 flex gap-2">
-                  {canEdit && (
-                    <Button
-                      variant="outline"
-                      className="h-10 flex-1 sm:flex-none"
-                      onClick={handleStartEdit}
-                    >
-                      <HugeiconsIcon
-                        icon={PencilEdit01Icon}
-                        size={16}
-                        strokeWidth={2}
-                      />
-                      {hasNotes ? 'Edit note' : 'Add note'}
-                    </Button>
-                  )}
-                  {canRemove && (
-                    <Button
-                      variant="outline"
-                      className="h-10 flex-1 text-rose-600 hover:bg-rose-50 sm:flex-none"
-                      onClick={() => setConfirmOpen(true)}
-                    >
-                      <HugeiconsIcon
-                        icon={Delete02Icon}
-                        size={16}
-                        strokeWidth={2}
-                      />
-                      Remove
-                    </Button>
-                  )}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={
+                    NOTES_PLACEHOLDER[responsibility] ?? 'Add a note'
+                  }
+                  className="min-h-22 resize-none text-sm"
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="h-10 flex-1 sm:flex-none"
+                    onClick={handleCancelEdit}
+                    disabled={updateResponsibility.isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    className="h-10 flex-1 sm:flex-none"
+                    onClick={handleSave}
+                    disabled={!isDirty || updateResponsibility.isPending}
+                  >
+                    {updateResponsibility.isPending ? 'Saving…' : 'Save'}
+                  </Button>
                 </div>
-              )}
-            </>
-          )}
+              </div>
+            ) : (
+              <>
+                {hasNotes ? (
+                  <p
+                    dir="auto"
+                    className="text-sm leading-relaxed whitespace-pre-wrap text-ink/80"
+                  >
+                    {notes}
+                  </p>
+                ) : (
+                  <p className="text-sm text-ink/60 italic">No notes yet</p>
+                )}
+
+                {(canEdit || canRemove) && (
+                  <div className="mt-3 flex gap-2">
+                    {canEdit && (
+                      <Button
+                        variant="outline"
+                        className="h-10 flex-1 sm:flex-none"
+                        onClick={handleStartEdit}
+                      >
+                        <HugeiconsIcon
+                          icon={PencilEdit01Icon}
+                          size={16}
+                          strokeWidth={2}
+                          className="motion-safe:group-hover/button:-rotate-12"
+                        />
+                        {hasNotes ? 'Edit note' : 'Add note'}
+                      </Button>
+                    )}
+                    {canRemove && (
+                      <Button
+                        variant="outline"
+                        className="h-10 flex-1 text-rose-600 hover:bg-rose-50 sm:flex-none"
+                        onClick={() => setConfirmOpen(true)}
+                      >
+                        <HugeiconsIcon
+                          icon={Delete02Icon}
+                          size={16}
+                          strokeWidth={2}
+                          className="motion-safe:group-hover/button:rotate-6"
+                        />
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      )}
+      </SmoothHeight>
 
       <RemoveResponsibilityDialog
         open={confirmOpen}
@@ -421,7 +449,12 @@ function AssignResponsibilityDropdown({
           size="sm"
           className="h-10 shrink-0 rounded-full px-3 text-xs md:h-8"
         >
-          <HugeiconsIcon icon={PlusSignIcon} size={12} strokeWidth={2.5} />
+          <HugeiconsIcon
+            icon={PlusSignIcon}
+            size={12}
+            strokeWidth={2.5}
+            className="motion-safe:group-hover/button:rotate-90"
+          />
           Add role
         </Button>
       </DropdownMenuTrigger>
@@ -495,7 +528,7 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
         </div>
       </div>
 
-      <ul className="divide-y divide-ink/10">
+      <AnimatedList frameClassName="-my-3" className="divide-y divide-ink/10">
         {trip.members.map((member: Member) => {
           const memberResponsibilities =
             responsibilitiesByUser[member.user.id] ?? []
@@ -507,7 +540,7 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
           const rating = member.rating ?? 0
 
           return (
-            <li key={member.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={member.id} className="py-3">
               {/* Member header row */}
               <div className="flex items-center gap-3">
                 <PersonAvatar
@@ -553,26 +586,29 @@ export function MembersTab({ trip, tripId, isTripCreator }: MembersTabProps) {
               </div>
 
               {/* Their roles, lined up under the name (ps-13 = avatar + gap) */}
-              {memberResponsibilities.length > 0 && (
-                <ul className="mt-2.5 flex flex-wrap gap-2 ps-13">
-                  {memberResponsibilities.map((r) => (
-                    <ResponsibilityRow
-                      key={r.id}
-                      responsibility={r.responsibility}
-                      responsibilityId={r.id}
-                      memberName={member.user.name}
-                      notes={r.notes}
-                      tripId={tripId}
-                      canEdit={isTripCreator}
-                      canRemove={isTripCreator}
-                    />
-                  ))}
-                </ul>
-              )}
+              <AnimatedList
+                className={cn(
+                  'flex flex-wrap gap-2 ps-13',
+                  memberResponsibilities.length > 0 && 'pt-2.5',
+                )}
+              >
+                {memberResponsibilities.map((r) => (
+                  <ResponsibilityRow
+                    key={r.id}
+                    responsibility={r.responsibility}
+                    responsibilityId={r.id}
+                    memberName={member.user.name}
+                    notes={r.notes}
+                    tripId={tripId}
+                    canEdit={isTripCreator}
+                    canRemove={isTripCreator}
+                  />
+                ))}
+              </AnimatedList>
             </li>
           )
         })}
-      </ul>
+      </AnimatedList>
     </section>
   )
 }

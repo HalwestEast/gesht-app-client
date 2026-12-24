@@ -89,7 +89,7 @@ export function UsersList() {
     return (
       <div
         className={cn(
-          'space-y-4 transition-opacity',
+          'animate-in space-y-4 transition-opacity duration-300 fade-in',
           // Dim the previous results while the new ones load
           isPlaceholderData && 'opacity-60',
         )}
@@ -117,14 +117,17 @@ export function UsersList() {
           routes/(app)/search.tsx), lined up with the hero's title */}
       <div className="relative mx-6 -mt-6 sm:mx-8">
         {/* The search icon turns into a spinner while results load */}
-        {isFetching && hasText ? (
-          <Spinner className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink" />
-        ) : (
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
-          />
-        )}
+        <span
+          // A new key fades in the one that takes over
+          key={String(isFetching && hasText)}
+          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 animate-in text-ink duration-300 fade-in"
+        >
+          {isFetching && hasText ? (
+            <Spinner className="size-5" />
+          ) : (
+            <Search aria-hidden="true" className="size-5" />
+          )}
+        </span>
         <Input
           type="search"
           value={text}
@@ -169,7 +172,7 @@ function SearchMessage({
   const colors = getPalette(palette)
 
   return (
-    <div className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+    <div className="animate-in rounded-3xl border-2 border-ink bg-white p-5 shadow-pop duration-300 fade-in sm:p-6">
       <div
         className={cn(
           'relative overflow-hidden rounded-2xl px-6 py-10 text-center',
@@ -216,7 +219,7 @@ function SearchResultRow({ user }: { user: UserSearchResult }) {
         className={cn(
           'relative gap-3 rounded-2xl p-3',
           // Lifts a little on hover, like a sticker being picked up
-          'transition-[translate,box-shadow] duration-200 hover:shadow-pop motion-safe:hover:-translate-y-0.5',
+          'transition-[translate,box-shadow] duration-300 hover:shadow-pop motion-safe:hover:-translate-y-0.5',
           // Keyboard focus on the name link outlines the whole card
           'has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-sky-300/70',
         )}
@@ -278,9 +281,13 @@ function SearchResultRow({ user }: { user: UserSearchResult }) {
 const SKELETON_BAR = 'bg-ink/10 motion-reduce:animate-none'
 
 function ResultsSkeleton() {
-  // Same shape as the result rows above
+  // Same shape as the result rows above. It waits a moment before it shows, so
+  // it doesn't flash by when the results are quick.
   return (
-    <div className="space-y-3" aria-hidden="true">
+    <div
+      className="animate-in space-y-3 duration-300 fade-in delay-150 fill-mode-backwards"
+      aria-hidden="true"
+    >
       {Array.from({ length: 3 }).map((_, i) => (
         <Item key={i} variant="outline" className="gap-3 rounded-2xl p-3">
           <ItemMedia>
@@ -316,16 +323,12 @@ function FollowButton({
       variant={isFollowing ? 'outline' : 'secondary'}
       // h-10: at least 40px tall, so it's easy to tap on a phone
       className="h-10 min-w-24"
+      // It turns pale while we wait. A longer text ("Unfollowing…") would make
+      // it wider and push the name aside.
       disabled={isLoading}
       onClick={isFollowing ? onUnfollow : onFollow}
     >
-      {isLoading
-        ? isFollowing
-          ? 'Unfollowing…'
-          : 'Following…'
-        : isFollowing
-          ? 'Unfollow'
-          : 'Follow'}
+      {isFollowing ? 'Unfollow' : 'Follow'}
     </Button>
   )
 }

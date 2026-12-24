@@ -15,6 +15,8 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
+import { useLastValue } from '@/hooks/useLastValue'
+import { Arrival } from '@/components/motion/Arrival'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
@@ -169,7 +171,7 @@ function RouteComponent() {
     )
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <Arrival className="space-y-5 sm:space-y-6">
       {/* Top bar: back on the left; edit (trip creator) or the trip menu on the right */}
       <div className="flex items-center justify-between gap-3">
         <Button
@@ -182,14 +184,14 @@ function RouteComponent() {
           <HugeiconsIcon
             icon={ArrowLeft02Icon}
             strokeWidth={2.5}
-            className="size-5 rtl:rotate-180"
+            className="size-5 motion-safe:group-hover/button:-translate-x-0.5 rtl:rotate-180"
           />
         </Button>
         {/* On Details, the trip's name is in the header card */}
         {tab !== 'details' && (
           <h1
             dir="auto"
-            className="min-w-0 flex-1 truncate text-center text-lg font-black text-ink"
+            className="min-w-0 flex-1 animate-in truncate text-center text-lg font-black text-ink duration-300 fade-in"
           >
             {trip.title}
           </h1>
@@ -337,7 +339,7 @@ function RouteComponent() {
         isLoading={addToDiaryMutation.isPending}
         tripId={trip.id}
       />
-    </div>
+    </Arrival>
   )
 }
 
@@ -363,8 +365,10 @@ export function TripMenu({
     setConfirmDialog(null)
   }
 
+  // Keeps the text in the dialog while it closes
+  const lastDialog = useLastValue(confirmDialog)
   const dialogCopy =
-    confirmDialog === 'diary'
+    lastDialog === 'diary'
       ? {
           icon: <BookX className="size-6" />,
           title: 'Remove from diary?',
@@ -476,22 +480,6 @@ export function AddToDiaryDialog({
   isLoading,
   tripId = 0,
 }: AddToDiaryDialogProps) {
-  const [rating, setRating] = useState(0)
-  const [notes, setNotes] = useState('')
-  const { palette, pattern, patternScale } = getTripTheme(tripId)
-
-  const handleSubmit = () => {
-    onSubmit(rating, notes)
-    setRating(0)
-    setNotes('')
-  }
-
-  const handleCancel = () => {
-    setRating(0)
-    setNotes('')
-    onOpenChange(false)
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* pt-9 leaves room for the coloured strip along the top edge */}
@@ -505,46 +493,77 @@ export function AddToDiaryDialog({
             Rate this trip
           </DialogDescription>
         </DialogHeader>
-        {/* The stars sit on a pale panel in the trip's colours */}
-        <div
-          className={cn(
-            'relative flex justify-center overflow-hidden rounded-2xl border-2 border-ink px-4 py-6',
-            palette.tint,
-          )}
-        >
-          <Pattern
-            name={pattern}
-            seed={tripId}
-            scale={patternScale}
-            className="text-ink/[0.06]"
-          />
-          <Rating
-            value={rating}
-            onChange={setRating}
-            itemStyles={STAR_STYLES}
-            className="relative"
-            style={{ maxWidth: 220 }}
-          />
-        </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11"
-            onClick={handleCancel}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-          <Button
-            className="h-11"
-            onClick={handleSubmit}
-            disabled={isLoading || rating === 0}
-          >
-            {isLoading ? 'Adding...' : 'Add'}
-          </Button>
-        </DialogFooter>
+        <DiaryForm
+          onSubmit={onSubmit}
+          onCancel={() => onOpenChange(false)}
+          isLoading={isLoading}
+          tripId={tripId}
+        />
       </DialogContent>
     </Dialog>
+  )
+}
+
+/**
+ * The stars and the buttons. They come and go with the dialog, so it starts
+ * empty every time, and your stars stay while it saves and closes.
+ */
+function DiaryForm({
+  onSubmit,
+  onCancel,
+  isLoading,
+  tripId,
+}: {
+  onSubmit: (rating: number) => void
+  onCancel: () => void
+  isLoading?: boolean
+  tripId: number
+}) {
+  const [rating, setRating] = useState(0)
+  const { palette, pattern, patternScale } = getTripTheme(tripId)
+
+  return (
+    <>
+      {/* The stars sit on a pale panel in the trip's colours */}
+      <div
+        className={cn(
+          'relative flex justify-center overflow-hidden rounded-2xl border-2 border-ink px-4 py-6',
+          palette.tint,
+        )}
+      >
+        <Pattern
+          name={pattern}
+          seed={tripId}
+          scale={patternScale}
+          className="text-ink/[0.06]"
+        />
+        <Rating
+          value={rating}
+          onChange={setRating}
+          itemStyles={STAR_STYLES}
+          transition="zoom"
+          className="relative"
+          style={{ maxWidth: 220 }}
+        />
+      </div>
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          onClick={onCancel}
+          disabled={isLoading}
+        >
+          Cancel
+        </Button>
+        <Button
+          className="h-11"
+          onClick={() => onSubmit(rating)}
+          disabled={isLoading || rating === 0}
+        >
+          {isLoading ? 'Adding...' : 'Add'}
+        </Button>
+      </DialogFooter>
+    </>
   )
 }

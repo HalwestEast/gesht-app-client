@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon, PinLocation02Icon } from '@hugeicons/core-free-icons'
@@ -9,6 +10,7 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from '@/components/ui/avatar'
+import { useCursorDrift } from '@/components/motion/useCursorDrift'
 import { CoverStickers, TripCover } from '@/components/trip-hero/TripCover'
 import { pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
@@ -19,6 +21,9 @@ import getInitials from '@/utils/getInitials'
  * trip's photo (or bright pattern) fills the whole card, with the status and
  * the countdown in the corners, then the title, and the dates and travellers
  * at the bottom. The trip's own page starts with the same cover (see TripCover).
+ *
+ * Under the mouse it's picked up like a real card: it lifts and tilts, the photo
+ * zooms and drifts, and the small parts lean along.
  */
 
 function formatDay(iso: string): string {
@@ -52,7 +57,7 @@ function TripDates({
             icon={ArrowRight02Icon}
             size={12}
             strokeWidth={2.5}
-            className="text-current/60"
+            className="text-current/60 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5"
           />
           {formatDay(end)}
         </>
@@ -66,8 +71,16 @@ function TripMembers({ members }: { members: Trip['members'] }) {
 
   return (
     // Small overlap and no white ring (the ink border already separates
-    // them), so the next avatar doesn't cover the initials
-    <AvatarGroup className="shrink-0 -space-x-1.5 *:data-[slot=avatar]:ring-0">
+    // them), so the next avatar doesn't cover the initials. On hover they
+    // spread out: the further from the edge, the more they move.
+    <AvatarGroup
+      className={cn(
+        'shrink-0 -space-x-1.5 *:transition-transform *:duration-300 *:data-[slot=avatar]:ring-0',
+        'motion-safe:group-hover:*:nth-last-2:-translate-x-0.75',
+        'motion-safe:group-hover:*:nth-last-3:-translate-x-1.5',
+        'motion-safe:group-hover:*:nth-last-4:-translate-x-2.25',
+      )}
+    >
       {members.slice(0, 3).map(({ user }) => (
         <Avatar key={user.id} className="size-7 border-2 border-ink bg-white">
           <AvatarImage src={user.image} alt={user.name} />
@@ -91,34 +104,30 @@ function TripMembers({ members }: { members: Trip['members'] }) {
   )
 }
 
-export function TripCard({
-  trip,
-  index = 0,
-}: {
-  trip: Trip
-  /** Position in the list, used to make the cards pop in one after another */
-  index?: number
-}) {
+// memo: choosing a filter only hides some cards, so there's no need to render
+// them all again
+export const TripCard = memo(function TripCard({ trip }: { trip: Trip }) {
+  const drift = useCursorDrift<HTMLAnchorElement>()
+
   return (
     <Link
       to="/trips/$id"
       params={{ id: String(trip.id) }}
-      // Pop in when the list appears (skipped if the user prefers less motion)
-      className="group block h-full rounded-3xl outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:slide-in-from-bottom-4 motion-safe:animation-duration-500 motion-safe:fill-mode-both"
-      style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
+      className="group block h-full rounded-3xl outline-none"
+      {...drift}
     >
       <article
         className={cn(
           'h-full overflow-hidden rounded-3xl border-2 border-ink bg-ink',
           // Hard "sticker" shadow that grows when you hover and shrinks when you press
-          'shadow-pop transition-[translate,rotate,box-shadow] duration-200 ease-out',
+          'shadow-pop transition-[translate,rotate,box-shadow] duration-300',
           'group-hover:shadow-pop-lg motion-safe:group-hover:-translate-y-1',
           // Neighbouring cards tilt opposite ways, so the list feels hand-placed
           trip.id % 2 === 0
             ? 'motion-safe:group-hover:-rotate-1'
             : 'motion-safe:group-hover:rotate-1',
-          'group-active:shadow-pop-sm motion-safe:group-active:translate-y-0.5',
-          'group-focus-visible:ring-4 group-focus-visible:ring-sky-400',
+          'group-active:shadow-pop-sm group-active:duration-75 motion-safe:group-active:translate-y-0.5',
+          'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
         )}
       >
         <TripCover
@@ -145,7 +154,7 @@ export function TripCard({
                   icon={PinLocation02Icon}
                   size={14}
                   strokeWidth={2.5}
-                  className="shrink-0"
+                  className="shrink-0 transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5"
                 />
                 <span className="truncate">{trip.destination}</span>
               </p>
@@ -170,4 +179,4 @@ export function TripCard({
       </article>
     </Link>
   )
-}
+})

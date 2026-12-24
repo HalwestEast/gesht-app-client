@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -119,12 +119,12 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
       {/* Ticket stub, like the bottom of the trip cards */}
       <p className="-mb-2 border-t-2 border-dashed border-ink/20 pt-2 text-center text-sm font-semibold text-ink/70">
         No account?{' '}
-        <a
-          href="/auth/sign-up"
-          className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 outline-none hover:decoration-amber-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"
+        <Link
+          to="/auth/sign-up"
+          className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 transition-colors outline-none hover:decoration-amber-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"
         >
           Sign up
-        </a>
+        </Link>
       </p>
     </Card>
   )

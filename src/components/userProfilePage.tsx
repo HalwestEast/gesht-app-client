@@ -9,6 +9,7 @@ import {
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { ReactNode } from 'react'
+import { Arrival } from '@/components/motion/Arrival'
 import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -188,11 +189,19 @@ export function UserProfilePage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    // The banner is there from the start (see ProfileSkeleton), so only what
+    // was loading comes in
+    <Arrival
+      items="[data-arrives]"
+      className="mx-auto flex w-full max-w-2xl flex-col gap-5"
+    >
       <ProfileCard username={username}>
         {/* The avatar is pulled up (-mt-12) so it overlaps the banner's
             bottom edge; the follow button lines up with its bottom */}
-        <div className="relative -mt-12 flex items-end justify-between gap-3">
+        <div
+          data-arrives
+          className="relative -mt-12 flex items-end justify-between gap-3"
+        >
           <Avatar className="size-24 border-2 border-ink shadow-pop">
             <AvatarImage src={profile.image ?? ''} alt={profile.name} />
             {/* Same soft colour as this person's avatar in search results */}
@@ -216,26 +225,31 @@ export function UserProfilePage() {
               onClick={handleFollowToggle}
             >
               <HugeiconsIcon
+                // A new key pops the other icon in when you press the button
+                key={String(isFollowing)}
                 icon={isFollowing ? UserRemove01Icon : UserAdd01Icon}
                 size={16}
                 strokeWidth={2.2}
+                className={cn(optimisticFollowing !== null && 'animate-pop-in')}
               />
-              {isPending ? '…' : isFollowing ? 'Unfollow' : 'Follow'}
+              {isFollowing ? 'Unfollow' : 'Follow'}
             </Button>
           )}
         </div>
 
         {/* Name. The inner dir="auto" lets Arabic and Kurdish names read
             right-to-left while the heading stays lined up with the avatar. */}
-        <h1 className="mt-4 text-3xl leading-tight font-black wrap-break-word text-ink sm:text-4xl">
-          <span dir="auto">{profile.name}</span>
-        </h1>
-        <p className="mt-0.5 text-sm font-bold text-ink/60">
-          @{profile.username}
-        </p>
+        <div data-arrives>
+          <h1 className="mt-4 text-3xl leading-tight font-black wrap-break-word text-ink sm:text-4xl">
+            <span dir="auto">{profile.name}</span>
+          </h1>
+          <p className="mt-0.5 text-sm font-bold text-ink/60">
+            @{profile.username}
+          </p>
+        </div>
 
         {/* Location and stats as stickers */}
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <div data-arrives className="mt-5 flex flex-wrap items-center gap-2.5">
           {profile.isOwnProfile && (
             <Sticker tone="lime" tilt="right">
               You
@@ -267,7 +281,10 @@ export function UserProfilePage() {
 
       {/* Bio */}
       {profile.bio && (
-        <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
+        <section
+          data-arrives
+          className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6"
+        >
           <h2 className="text-[11px] font-extrabold text-ink/60 uppercase">
             About
           </h2>
@@ -279,6 +296,6 @@ export function UserProfilePage() {
           </p>
         </section>
       )}
-    </div>
+    </Arrival>
   )
 }

@@ -11,7 +11,9 @@ import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import type { Trip } from '@/hooks/api/useGetTrip'
 import type { Palette } from '@/lib/palettes'
 import { Tags } from '@/components/Tags'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { Button } from '@/components/ui/button'
+import { useLastValue } from '@/hooks/useLastValue'
 import { getTripTheme } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import { getTripLengthDays } from '@/utils/tripMoment'
@@ -34,6 +36,8 @@ export function TripHero({
 }) {
   const { palette } = getTripTheme(trip.id)
   const hasTags = !!tags && tags.length > 0
+  // Stays while the row closes, when you remove the last tag
+  const shownTags = useLastValue(hasTags ? tags : null)
 
   return (
     <section className="overflow-hidden rounded-3xl border-2 border-ink bg-ink shadow-pop">
@@ -82,7 +86,12 @@ export function TripHero({
             </p>
           )}
 
-          {hasTags && <Tags tags={tags} />}
+          {/* They load a moment after the trip, so make room for them smoothly */}
+          <SmoothHeight open={hasTags}>
+            <div className={cn(trip.description && 'pb-3')}>
+              <Tags tags={shownTags ?? []} />
+            </div>
+          </SmoothHeight>
 
           {trip.description && (
             <p

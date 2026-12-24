@@ -20,6 +20,8 @@ import type { Follow, FollowingUser } from '@/hooks/api/useFollowing'
 import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
 import type { Trip as DiaryTrip } from '@/hooks/api/getTripsDiaryOptions'
+import { AnimatedList } from '@/components/motion/AnimatedList'
+import { Arrival } from '@/components/motion/Arrival'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -28,6 +30,7 @@ import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
 import getInitials from '@/utils/getInitials'
 import { useUnfollowUser } from '@/hooks/api/useFollow'
+import { useLastValue } from '@/hooks/useLastValue'
 import { getPalette, pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import { Pattern } from '@/components/pop/Pattern'
@@ -63,9 +66,9 @@ export const Route = createFileRoute('/(app)/account')({
  */
 const LIST_GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2'
 
-/** Lift a row card a little when it's hovered */
+/** Lift a row card a little when it's hovered, and press it back in */
 const ROW_HOVER =
-  'transition-[translate,box-shadow] hover:shadow-pop motion-safe:hover:-translate-y-0.5'
+  'transition-[translate,box-shadow] duration-300 hover:shadow-pop active:duration-75 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0'
 
 /** Grey placeholder rows while a list loads. Set their height with `className`. */
 function RowSkeletons({ className }: { className: string }) {
@@ -183,29 +186,33 @@ function DiaryTab({
 
   if (tripsDiary.length === 0) {
     return (
-      <EmptyState
-        icon={BookOpen}
-        palette="citrus"
-        pattern="scales"
-        title="No trips yet"
-        text="Add finished trips from their page."
-        action={
-          <Button asChild variant="outline" className="h-10">
-            <Link to="/">View trips</Link>
-          </Button>
-        }
-      />
+      <Arrival>
+        <EmptyState
+          icon={BookOpen}
+          palette="citrus"
+          pattern="scales"
+          title="No trips yet"
+          text="Add finished trips from their page."
+          action={
+            <Button asChild variant="outline" className="h-10">
+              <Link to="/">View trips</Link>
+            </Button>
+          }
+        />
+      </Arrival>
     )
   }
 
   return (
-    <ul className={LIST_GRID}>
-      {tripsDiary.map((trip) => (
-        <li key={trip.tripId}>
-          <DiaryEntry trip={trip} />
-        </li>
-      ))}
-    </ul>
+    <Arrival items="li">
+      <ul className={LIST_GRID}>
+        {tripsDiary.map((trip) => (
+          <li key={trip.tripId}>
+            <DiaryEntry trip={trip} />
+          </li>
+        ))}
+      </ul>
+    </Arrival>
   )
 }
 
@@ -230,78 +237,82 @@ function FriendsList({
 
   if (following.length === 0) {
     return (
-      <EmptyState
-        icon={Users}
-        palette="lagoon"
-        pattern="crosshatch"
-        title="Not following anyone yet"
-        text="Follow people to invite them to trips."
-        action={
-          <Button asChild variant="secondary" className="h-10">
-            <Link to="/search">Find people</Link>
-          </Button>
-        }
-      />
+      <Arrival>
+        <EmptyState
+          icon={Users}
+          palette="lagoon"
+          pattern="crosshatch"
+          title="Not following anyone yet"
+          text="Follow people to invite them to trips."
+          action={
+            <Button asChild variant="secondary" className="h-10">
+              <Link to="/search">Find people</Link>
+            </Button>
+          }
+        />
+      </Arrival>
     )
   }
 
   return (
-    <ul className={LIST_GRID}>
-      {following.map((follow) => {
-        const user = follow.followingUser
+    <Arrival items="li">
+      <AnimatedList className={LIST_GRID}>
+        {following.map((follow) => {
+          const user = follow.followingUser
 
-        return (
-          <li
-            key={follow.id}
-            className={cn(
-              'flex items-center gap-2 rounded-2xl border-2 border-ink bg-white p-2 ps-3 shadow-pop-sm',
-              ROW_HOVER,
-            )}
-          >
-            <Link
-              to="/profile/$username"
-              params={{ username: user.username }}
-              className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70"
+          return (
+            <li
+              key={follow.id}
+              className={cn(
+                'flex items-center gap-2 rounded-2xl border-2 border-ink bg-white p-2 ps-3 shadow-pop-sm',
+                ROW_HOVER,
+              )}
             >
-              <Avatar className="size-11 border-2 border-ink">
-                <AvatarImage src={user.image} alt="" />
-                <AvatarFallback
-                  className={cn(
-                    'font-bold text-ink',
-                    pickPalette(user.id).soft,
-                  )}
-                >
-                  {getInitials(user.name)}
-                </AvatarFallback>
-              </Avatar>
-              {/* items-start: each line is only as wide as its text, so an
+              <Link
+                to="/profile/$username"
+                params={{ username: user.username }}
+                className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70"
+              >
+                <Avatar className="size-11 border-2 border-ink">
+                  <AvatarImage src={user.image} alt="" />
+                  <AvatarFallback
+                    className={cn(
+                      'font-bold text-ink',
+                      pickPalette(user.id).soft,
+                    )}
+                  >
+                    {getInitials(user.name)}
+                  </AvatarFallback>
+                </Avatar>
+                {/* items-start: each line is only as wide as its text, so an
                   Arabic or Kurdish name still sits right next to the photo */}
-              <span className="flex min-w-0 flex-col items-start">
-                <span
-                  dir="auto"
-                  className="max-w-full truncate font-black text-ink underline-offset-2 group-hover:underline"
-                >
-                  {user.name}
+                <span className="flex min-w-0 flex-col items-start">
+                  <span
+                    dir="auto"
+                    className="max-w-full truncate font-black text-ink underline-offset-2 group-hover:underline"
+                  >
+                    {user.name}
+                  </span>
+                  <span className="max-w-full truncate text-sm font-semibold text-ink/60">
+                    @{user.username}
+                  </span>
                 </span>
-                <span className="max-w-full truncate text-sm font-semibold text-ink/60">
-                  @{user.username}
-                </span>
-              </span>
-            </Link>
+              </Link>
 
-            <Button
-              variant="outline"
-              size="icon-lg"
-              aria-label={`Unfollow ${user.name}`}
-              className="shrink-0 hover:bg-rose-100 hover:text-rose-700"
-              onClick={() => onUnfollow(user)}
-            >
-              <UserMinus className="size-4" strokeWidth={2.5} />
-            </Button>
-          </li>
-        )
-      })}
-    </ul>
+              <Button
+                variant="outline"
+                size="icon-lg"
+                aria-label={`Unfollow ${user.name}`}
+                className="shrink-0 hover:bg-rose-100 hover:text-rose-700"
+                onClick={() => onUnfollow(user)}
+              >
+                <UserMinus className="size-4" strokeWidth={2.5} />
+              </Button>
+            </li>
+          )
+        })}
+      </AnimatedList>
+    </Arrival>
   )
 }
 
@@ -313,6 +324,8 @@ function FriendsTab() {
     id: string
     name: string
   } | null>(null)
+  // Keeps the name in the dialog while it closes
+  const lastUnfollow = useLastValue(pendingUnfollow)
 
   const handleConfirmUnfollow = () => {
     if (!pendingUnfollow) return
@@ -340,7 +353,7 @@ function FriendsTab() {
           <AlertDialogHeader>
             <AlertDialogTitle className="font-black text-ink">
               {/* <bdi> keeps the "?" in place when the name is Arabic or Kurdish */}
-              Unfollow <bdi>{pendingUnfollow?.name}</bdi>?
+              Unfollow <bdi>{lastUnfollow?.name}</bdi>?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-ink/70">
               You can follow them again later.

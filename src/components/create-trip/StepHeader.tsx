@@ -34,15 +34,18 @@ export function StepHeader({
   return (
     <div
       className={cn(
-        'relative shrink-0 overflow-hidden border-b-2 border-ink bg-linear-to-br px-5 pt-4 pb-4 sm:px-6',
+        // The colours blend into the next question's
+        'relative shrink-0 overflow-hidden border-b-2 border-ink bg-linear-to-br px-5 pt-4 pb-4 transition-colors duration-300 sm:px-6',
         palette.cover,
       )}
     >
       <Pattern
+        // A new key on every question fades the new pattern in
+        key={step.name}
         name={step.pattern}
         seed={stepNumber}
         scale={step.patternScale}
-        className="text-ink/10"
+        className="animate-in text-ink/10 duration-300 fade-in"
       />
 
       <div className="relative flex items-center justify-between gap-3">
@@ -56,7 +59,11 @@ export function StepHeader({
             className="rounded-full"
             disabled={isSaving}
           >
-            <X strokeWidth={3} aria-hidden="true" />
+            <X
+              strokeWidth={3}
+              className="motion-safe:group-hover/button:rotate-90"
+              aria-hidden="true"
+            />
             <span className="sr-only">Close</span>
           </Button>
         </DialogClose>
@@ -123,14 +130,14 @@ function RouteStop({
         <span
           // A new key on every question replays the little pop-in
           key={stop.name}
-          className="grid size-9 shrink-0 rotate-3 place-items-center rounded-full border-2 border-ink bg-white text-ink shadow-pop-sm motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:spin-in-12 motion-safe:duration-300"
+          className="grid size-9 shrink-0 rotate-3 animate-pop-in place-items-center rounded-full border-2 border-ink bg-white text-ink shadow-pop-sm"
         >
           <Icon className="size-4" strokeWidth={2.5} />
         </span>
       ) : (
         <span
           className={cn(
-            'size-3.5 shrink-0 rounded-full border-2 border-ink',
+            'size-3.5 shrink-0 rounded-full border-2 border-ink transition-colors duration-300',
             position === 'done' && 'bg-ink',
             position === 'skipped' && 'border-dashed bg-white/50',
             position === 'ahead' && 'bg-white',
@@ -138,12 +145,15 @@ function RouteStop({
         />
       )}
       {!isLast && (
-        <span
-          className={cn(
-            'mx-1 h-0 flex-1 border-t-2',
-            travelled ? 'border-ink' : 'border-dashed border-ink/40',
-          )}
-        />
+        <span className="relative mx-1 h-0 flex-1 border-t-2 border-dashed border-ink/40">
+          {/* Once travelled, a solid line draws itself over the dashes */}
+          <span
+            className={cn(
+              'absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-ink transition-transform duration-500 motion-reduce:transition-none rtl:origin-right',
+              !travelled && 'scale-x-0',
+            )}
+          />
+        </span>
       )}
     </li>
   )

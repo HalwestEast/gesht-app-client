@@ -38,7 +38,12 @@ export function TripsHero({
             onClick={openCreateTrip}
             className="w-full sm:w-auto"
           >
-            <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
+            <HugeiconsIcon
+              icon={PlusSignIcon}
+              size={18}
+              strokeWidth={2.5}
+              className="motion-safe:group-hover/button:rotate-90"
+            />
             New trip
           </Button>
         )}

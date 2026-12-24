@@ -6,12 +6,14 @@ import type { FormEvent } from 'react'
 import type { Trip } from '@/hooks/api/useGetTrip'
 import type { Place } from '@/hooks/api/usePlaceSearch'
 import type { MapArea, Pin } from '@/utils/tripPin'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { ResponsiveModal } from '@/components/ResponsiveModal'
 import { TripStrip } from '@/components/trip-hero/TripStrip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
 import { toSearchText, usePlaceSearch } from '@/hooks/api/usePlaceSearch'
+import { useLastValue } from '@/hooks/useLastValue'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { getTripPin } from '@/utils/tripPin'
 
@@ -143,9 +145,9 @@ export function EditPinModal({ trip }: { trip: Trip }) {
         />
 
         {/* min-h-10 keeps its place, so nothing jumps when a pin appears */}
-        <div className="flex min-h-10 items-center justify-between gap-3">
+        <div className="flex min-h-10">
           {pin && (
-            <>
+            <div className="flex flex-1 animate-in items-center justify-between gap-3 duration-300 fade-in">
               <p className="text-sm text-ink/70">
                 Tap or drag to move the pin.
               </p>
@@ -157,7 +159,7 @@ export function EditPinModal({ trip }: { trip: Trip }) {
                 <Trash2 aria-hidden="true" />
                 Remove pin
               </Button>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -172,30 +174,44 @@ function SearchResults({
   search: ReturnType<typeof usePlaceSearch>
   onPick: (place: Place) => void
 }) {
-  if (search.isError) {
-    return (
-      <p role="alert" className="text-sm font-semibold text-rose-700">
-        Search isn't working. Tap the map instead.
-      </p>
-    )
-  }
+  const answer = search.isError ? 'error' : (search.data ?? null)
+  // Stays while the list closes
+  const shownAnswer = useLastValue<'error' | Array<Place>>(answer)
 
-  if (!search.data) return null
+  return (
+    // The space above it opens too: pt-3 on the inside, instead of the gap
+    // between the parts of the modal (which -mt-5 takes back)
+    <SmoothHeight open={answer !== null} className="-mt-5">
+      <div className="pt-3">
+        {shownAnswer === 'error' ? (
+          <p role="alert" className="text-sm font-semibold text-rose-700">
+            Search isn't working. Tap the map instead.
+          </p>
+        ) : shownAnswer?.length === 0 ? (
+          <p role="status" className="text-sm font-semibold text-ink/70">
+            No results for “<bdi>{search.variables}</bdi>”. Tap the map instead.
+          </p>
+        ) : (
+          <PlaceList places={shownAnswer ?? []} onPick={onPick} />
+        )}
+      </div>
+    </SmoothHeight>
+  )
+}
 
-  if (search.data.length === 0) {
-    return (
-      <p role="status" className="text-sm font-semibold text-ink/70">
-        No results for “<bdi>{search.variables}</bdi>”. Tap the map instead.
-      </p>
-    )
-  }
-
+function PlaceList({
+  places,
+  onPick,
+}: {
+  places: Array<Place>
+  onPick: (place: Place) => void
+}) {
   return (
     <ul
       aria-label="Places found"
       className="divide-y divide-ink/10 overflow-hidden rounded-2xl border-2 border-ink"
     >
-      {search.data.map((place) => (
+      {places.map((place) => (
         <li key={place.id}>
           <button
             type="button"

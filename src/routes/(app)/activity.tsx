@@ -8,15 +8,20 @@ import { CheckmarkCircle02Icon, FlashIcon } from '@hugeicons/core-free-icons'
 import { getActivityInfiniteQueryOptions } from '@/hooks/api/useActivity'
 import { useInviteResponse } from '@/hooks/api/useInviteResponse'
 import { useMarkNotificationsRead } from '@/hooks/api/useMarkNotificationsRead'
+import { AnimatedList } from '@/components/motion/AnimatedList'
+import { Arrival } from '@/components/motion/Arrival'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { renderNotification } from '@/components/notifications/registry'
 import { PageHero } from '@/components/pop/PageHero'
 import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
+import { ActivitySkeleton } from '@/components/skeltons/ActivitySkeleton'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/(app)/activity')({
   component: RouteComponent,
+  pendingComponent: () => <ActivitySkeleton />,
 })
 
 /** Colours of the three "loading more" dots */
@@ -75,7 +80,7 @@ function InfiniteScrollSentinel({
 function UnreadSticker({ count }: { count: number }) {
   if (count === 0) {
     return (
-      <Sticker tilt="right" className="px-3 py-1.5 text-xs">
+      <Sticker tilt="right" className="animate-pop-in px-3 py-1.5 text-xs">
         <HugeiconsIcon
           icon={CheckmarkCircle02Icon}
           size={16}
@@ -154,32 +159,36 @@ function RouteComponent() {
       >
         {/* The unread count, and the button that clears it (side by side on
             phones, stacked on the right from sm up) */}
-        <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
-          <UnreadSticker count={unreadIds.length} />
-          {unreadIds.length > 0 && (
-            <Button
-              variant="outline"
-              className="h-10"
-              onClick={handleMarkAllRead}
-              disabled={markRead.isPending}
-            >
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                size={18}
-                strokeWidth={2.5}
-                aria-hidden="true"
-              />
-              {markRead.isPending ? 'Marking…' : 'Mark all as read'}
-            </Button>
-          )}
-        </div>
+        <SmoothHeight>
+          <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
+            <UnreadSticker count={unreadIds.length} />
+            {unreadIds.length > 0 && (
+              <Button
+                variant="outline"
+                className="h-10"
+                onClick={handleMarkAllRead}
+                disabled={markRead.isPending}
+              >
+                <HugeiconsIcon
+                  icon={CheckmarkCircle02Icon}
+                  size={18}
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                />
+                {markRead.isPending ? 'Marking…' : 'Mark all as read'}
+              </Button>
+            )}
+          </div>
+        </SmoothHeight>
       </PageHero>
 
       {activities.length === 0 ? (
-        <EmptyActivity />
+        <Arrival>
+          <EmptyActivity />
+        </Arrival>
       ) : (
-        <div>
-          <ul role="list" className="flex flex-col gap-4">
+        <Arrival items="li">
+          <AnimatedList role="list" className="flex flex-col gap-4">
             {activities.map((notification) => (
               // empty:hidden hides the <li> when a renderer returns nothing
               // (e.g. an invite whose trip is gone), so it leaves no gap
@@ -200,14 +209,14 @@ function RouteComponent() {
                 })}
               </li>
             ))}
-          </ul>
+          </AnimatedList>
 
           <InfiniteScrollSentinel
             onIntersect={fetchNextPage}
             isFetchingNextPage={isFetchingNextPage}
             hasNextPage={hasNextPage}
           />
-        </div>
+        </Arrival>
       )}
     </>
   )

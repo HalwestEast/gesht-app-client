@@ -53,8 +53,8 @@ export default function TripsSkeleton() {
       </TripsHero>
 
       {/* Filter chips. They hold the real labels in see-through text, so
-          they are exactly as wide as the chips in routes/(app)/index.tsx and
-          wrap the same way on small phones. */}
+          they are exactly as wide as the chips in trips/TripList.tsx and wrap
+          the same way on small phones. */}
       <div aria-hidden="true" className="flex flex-wrap gap-2">
         {['All', 'Ongoing', 'Planning', 'Completed'].map((label) => (
           <Bar
@@ -66,33 +66,24 @@ export default function TripsSkeleton() {
         ))}
       </div>
 
-      {/* Same layout as the real trip list in routes/(app)/index.tsx */}
-      <div className="space-y-8 md:grid md:grid-cols-2 md:gap-5 md:space-y-0">
-        <div className="grid gap-5 md:contents">
-          <TripCardSkeleton
-            palette="bubblegum"
-            pattern="dots"
-            titleWidth="w-2/3"
-          />
-        </div>
-
-        <div className="grid gap-5 md:contents">
-          <TripCardSkeleton
-            palette="lagoon"
-            pattern="waves"
-            titleWidth="w-1/2"
-          />
-          <TripCardSkeleton
-            palette="lime"
-            pattern="hexagons"
-            titleWidth="w-3/5"
-          />
-          <TripCardSkeleton
-            palette="grape"
-            pattern="stripes"
-            titleWidth="w-2/5"
-          />
-        </div>
+      {/* Same layout as the real trip list in trips/TripList.tsx */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <TripCardSkeleton
+          palette="bubblegum"
+          pattern="dots"
+          titleWidth="w-2/3"
+        />
+        <TripCardSkeleton palette="lagoon" pattern="waves" titleWidth="w-1/2" />
+        <TripCardSkeleton
+          palette="lime"
+          pattern="hexagons"
+          titleWidth="w-3/5"
+        />
+        <TripCardSkeleton
+          palette="grape"
+          pattern="stripes"
+          titleWidth="w-2/5"
+        />
       </div>
     </div>
   )

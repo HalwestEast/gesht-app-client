@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Trip } from '@/hooks/api/useGetTrip'
+import { FadeInImage } from '@/components/motion/FadeInImage'
 import { Pattern } from '@/components/pop/Pattern'
 import { StatusSticker } from '@/components/pop/StatusSticker'
 import { getTripTheme } from '@/lib/palettes'
@@ -16,6 +17,9 @@ import { getTripMoment } from '@/utils/tripMoment'
  * sit below it, on a dark shade that keeps them readable on any photo. Text is
  * white on a photo and ink on a pattern, so don't give it a colour of its own:
  * use text-current/85, border-current/30 and so on for softer shades.
+ *
+ * Inside an element with the `group` class, the photo zooms in on hover. The
+ * `data-drift` parts can follow the mouse too: see motion/useCursorDrift.ts.
  */
 export function TripCover({
   trip,
@@ -45,13 +49,15 @@ export function TripCover({
     >
       {photo ? (
         <>
-          <img
-            src={photo}
-            alt=""
-            loading="lazy"
-            onError={() => setBrokenPhoto(photo)}
-            className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
-          />
+          {/* A little larger than the cover, so drifting doesn't show its edge */}
+          <div data-drift="-6" className="absolute -inset-2 -z-10">
+            <FadeInImage
+              src={photo}
+              loading="lazy"
+              onError={() => setBrokenPhoto(photo)}
+              className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+            />
+          </div>
           {/* The trip's colour, washed over the photo */}
           <div
             aria-hidden="true"
@@ -65,8 +71,11 @@ export function TripCover({
         // A soft "sun" in the corner
         <div
           aria-hidden="true"
-          className="absolute -top-14 -right-12 -z-10 size-44 rounded-full bg-white/30 transition-transform duration-500 motion-safe:group-hover:scale-110"
-        />
+          data-drift="8"
+          className="absolute -top-14 -right-12 -z-10 size-44"
+        >
+          <div className="size-full rounded-full bg-white/30 transition-transform duration-500 motion-safe:group-hover:scale-110" />
+        </div>
       )}
       {/* Fades out towards the text, so the lines don't get in its way */}
       <div className="absolute inset-0 -z-10 mask-b-from-20%">
@@ -112,19 +121,23 @@ export function CoverStickers({ trip }: { trip: Trip }) {
 
   return (
     <>
-      <StatusSticker
-        status={trip.status}
-        className="transition-transform duration-300 motion-safe:group-hover:rotate-2"
-      />
+      <div data-drift="3">
+        <StatusSticker
+          status={trip.status}
+          className="transition-transform duration-300 motion-safe:group-hover:rotate-2"
+        />
+      </div>
       {moment && (
-        <p className="rotate-2 rounded-2xl border-2 border-ink bg-white px-3 py-1.5 text-center text-ink shadow-pop-sm">
-          <span className="block text-2xl leading-none font-black">
-            {moment.big}
-          </span>
-          <span className="mt-0.5 block text-[11px] leading-tight font-extrabold uppercase">
-            {moment.small}
-          </span>
-        </p>
+        <div data-drift="3">
+          <p className="rotate-2 rounded-2xl border-2 border-ink bg-white px-3 py-1.5 text-center text-ink shadow-pop-sm transition-transform duration-300 motion-safe:group-hover:-rotate-1">
+            <span className="block text-2xl leading-none font-black">
+              {moment.big}
+            </span>
+            <span className="mt-0.5 block text-[11px] leading-tight font-extrabold uppercase">
+              {moment.small}
+            </span>
+          </p>
+        </div>
       )}
     </>
   )

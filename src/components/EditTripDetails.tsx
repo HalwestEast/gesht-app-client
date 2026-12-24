@@ -55,26 +55,19 @@ export function EditTripDetails({
   const removeTrip = useRemoveTrip()
 
   const handleDelete = async (tripId: number, tripStatus: string) => {
+    // We don't wait for the server, so this page may close before it answers.
+    // The callbacks you can give to mutate() stop working then, but a promise
+    // doesn't, so the message always shows.
     if (tripStatus === 'completed') {
-      removeTrip.mutate(tripId, {
-        onSuccess: () => {
-          toast.success('Trip removed', {
-            position: 'bottom-center',
-          })
-        },
-        onError: () => {
-          toast.error("Couldn't remove the trip. Try again.")
-        },
-      })
+      removeTrip.mutateAsync(tripId).then(
+        () => toast.success('Trip removed', { position: 'bottom-center' }),
+        () => toast.error("Couldn't remove the trip. Try again."),
+      )
     } else {
-      deleteTrip.mutate(tripId, {
-        onSuccess: () => {
-          toast.success('Trip deleted', { position: 'bottom-center' })
-        },
-        onError: () => {
-          toast.error("Couldn't delete the trip. Try again.")
-        },
-      })
+      deleteTrip.mutateAsync(tripId).then(
+        () => toast.success('Trip deleted', { position: 'bottom-center' }),
+        () => toast.error("Couldn't delete the trip. Try again."),
+      )
     }
     await navigate({ to: '/' })
   }
@@ -338,7 +331,7 @@ export function EditTripDetails({
             <HugeiconsIcon
               icon={MapsEditingIcon}
               strokeWidth={2}
-              className="size-5"
+              className="size-5 motion-safe:group-hover/button:-rotate-6"
             />
           </Button>
         }

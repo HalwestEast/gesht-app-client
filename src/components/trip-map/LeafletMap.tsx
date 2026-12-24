@@ -41,7 +41,7 @@ const PIN_ZOOM = 13
 const PIN_ICON = divIcon({
   className: '', // no white box behind it
   html: `
-    <svg viewBox="0 0 36 44" class="size-full fill-rose-400 stroke-ink" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 36 44" class="size-full origin-bottom animate-pop-in fill-rose-400 stroke-ink" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
       <path d="M18 42S4 28 4 17a14 14 0 0 1 28 0c0 11-14 25-14 25Z" />
       <circle cx="18" cy="17" r="5" class="fill-white" />
     </svg>`,

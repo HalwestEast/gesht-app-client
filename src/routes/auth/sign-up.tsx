@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,9 @@ import { Input } from '@/components/ui/input'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { GoogleIcon } from '@/components/auth/GoogleIcon'
 import { OrDivider } from '@/components/auth/OrDivider'
+import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { useAuth } from '@/context/AuthContext'
+import { useLastValue } from '@/hooks/useLastValue'
 import { getUsernameProblem, normalizeUsername } from '@/utils/username'
 
 export const Route = createFileRoute('/auth/sign-up')({
@@ -44,6 +46,8 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
 
   // Same rule as "Edit profile" and the server. Only shown once they've typed.
   const usernameProblem = username ? getUsernameProblem(username) : null
+  // Stays while the message closes
+  const lastProblem = useLastValue(usernameProblem)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -118,14 +122,16 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                   className="h-11 ps-7"
                 />
               </div>
-              {usernameProblem && (
+              {/* pt-2 on the inside instead of the field's gap (which -mt-4
+                  takes back), so the space opens along with the message */}
+              <SmoothHeight open={!!usernameProblem} className="-mt-4">
                 <FieldError
                   id="username-error"
-                  className="text-xs font-semibold"
+                  className="pt-2 text-xs font-semibold"
                 >
-                  {usernameProblem}
+                  {lastProblem}
                 </FieldError>
-              )}
+              </SmoothHeight>
             </Field>
           </div>
 
@@ -186,12 +192,12 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
       {/* Ticket stub, like the bottom of the trip cards */}
       <p className="-mb-2 border-t-2 border-dashed border-ink/20 pt-2 text-center text-sm font-semibold text-ink/70">
         Have an account?{' '}
-        <a
-          href="/auth/login"
-          className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 outline-none hover:decoration-emerald-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"
+        <Link
+          to="/auth/login"
+          className="inline-flex h-10 items-center rounded-lg px-1 font-extrabold text-ink underline decoration-2 underline-offset-4 transition-colors outline-none hover:decoration-emerald-400 focus-visible:ring-4 focus-visible:ring-sky-300/70"
         >
           Sign in
-        </a>
+        </Link>
       </p>
     </Card>
   )

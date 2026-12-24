@@ -268,7 +268,7 @@ function EditProfileDrawer({
                 id="username-status"
                 aria-live="polite"
                 className={cn(
-                  'min-h-4 text-xs font-semibold',
+                  'min-h-4 text-xs font-semibold transition-colors',
                   usernameStatus.tone === 'error' && 'text-rose-600',
                   usernameStatus.tone === 'ok' && 'text-emerald-700',
                   usernameStatus.tone === 'muted' && 'text-ink/70',

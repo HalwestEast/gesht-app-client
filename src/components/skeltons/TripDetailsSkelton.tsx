@@ -68,7 +68,7 @@ export function TripDetailsSkeleton() {
       </section>
 
       {/* Members / Comments tabs */}
-      <Bone className="h-11 w-full rounded-2xl" />
+      <Bone className="h-13 w-full rounded-2xl" />
 
       {/* Members: rows split by thin lines, like the real list */}
       <section className="divide-y divide-ink/10 rounded-3xl border-2 border-ink bg-white px-5 py-2 shadow-pop-sm sm:px-6">

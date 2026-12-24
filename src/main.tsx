@@ -21,7 +21,9 @@ const queryClient = new QueryClient()
 function PageSpinner() {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-paper bg-[radial-gradient(rgb(24_24_27/0.08)_1px,transparent_1.2px)] bg-size-[18px_18px]">
-      <div className="flex size-14 items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-pop">
+      {/* It waits a moment before it shows, so it doesn't flash by when
+          loading is quick */}
+      <div className="flex size-14 animate-in items-center justify-center rounded-full border-2 border-ink bg-white text-ink shadow-pop duration-300 fade-in delay-150 fill-mode-backwards">
         <Spinner className="size-6" />
       </div>
     </div>

@@ -76,7 +76,7 @@ export function TicketPreview({
             {crew.length} {crew.length === 1 ? 'friend' : 'friends'} invited
           </span>
           {crew.slice(0, 3).map((friend) => (
-            <span key={friend.id} aria-hidden="true">
+            <span key={friend.id} aria-hidden="true" className="animate-pop-in">
               <PersonAvatar
                 name={friend.name}
                 image={friend.image}

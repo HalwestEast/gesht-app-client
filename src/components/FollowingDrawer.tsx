@@ -8,6 +8,7 @@ import { FaRegCircleXmark } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import type { ReactNode } from 'react'
 import type { UserSearchResult } from '@/hooks/api/useUserSearch'
+import { AnimatedList } from '@/components/motion/AnimatedList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -63,7 +64,7 @@ function PersonText({ name, username }: { name: string; username?: string }) {
 /** A quiet label at the end of a row, like "Invited" */
 function DoneChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink/15 bg-yellow-100 px-2.5 py-1 text-xs font-bold text-ink">
+    <span className="inline-flex shrink-0 animate-pop-in items-center gap-1 rounded-full border border-ink/15 bg-yellow-100 px-2.5 py-1 text-xs font-bold text-ink">
       <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={3} />
       {children}
     </span>
@@ -125,10 +126,11 @@ function SearchResultRow({
       <Button
         variant="outline"
         className="h-10"
+        // It turns pale while we wait; a longer text would push the name aside
         onClick={handleFollow}
         disabled={follow.isPending}
       >
-        {follow.isPending ? 'Following…' : 'Follow'}
+        Follow
       </Button>
     )
   }
@@ -150,7 +152,14 @@ function SearchResultRow({
 /** Two placeholder rows while the first search results load */
 function SearchSkeleton() {
   return (
-    <ul aria-hidden="true" className={LIST}>
+    // It waits a moment, so it doesn't flash by when the results are quick
+    <ul
+      aria-hidden="true"
+      className={cn(
+        LIST,
+        'animate-in duration-300 fade-in delay-150 fill-mode-backwards',
+      )}
+    >
       {['w-32', 'w-24'].map((width) => (
         <li key={width} className={ROW}>
           <Skeleton className="size-10 shrink-0 rounded-full bg-ink/10 motion-reduce:animate-none" />
@@ -247,7 +256,11 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
     return (
       <ul
         aria-label="Search results"
-        className={cn(LIST, search.isPlaceholderData && 'opacity-60')}
+        className={cn(
+          LIST,
+          'transition-opacity',
+          search.isPlaceholderData && 'opacity-60',
+        )}
       >
         {search.data.users.map((user) => (
           <SearchResultRow
@@ -335,7 +348,10 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
           aria-label="Invite people"
           className="size-10 rounded-full"
         >
-          <HugeiconsIcon icon={UserAdd02Icon} />
+          <HugeiconsIcon
+            icon={UserAdd02Icon}
+            className="motion-safe:group-hover/button:scale-110"
+          />
         </Button>
       </DrawerTrigger>
       <DrawerContent>
@@ -352,12 +368,13 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
               <TabsTrigger value="invite-friends">Invite</TabsTrigger>
             </TabsList>
 
-            {/* Lists scroll inside the drawer */}
+            {/* Lists scroll inside the drawer. The margin and padding cancel
+                out: they keep shadows and focus rings from being cut off. */}
             <TabsContent
               value="trip-members"
-              className="h-[calc(85vh-180px)] overflow-y-auto"
+              className="-mx-2 h-[calc(85vh-180px)] overflow-y-auto px-2"
             >
-              <ul className={LIST}>
+              <AnimatedList className={LIST}>
                 {trip?.members.map((member: any) => (
                   <li key={member.id} className={ROW}>
                     <PersonAvatar
@@ -405,12 +422,12 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
                     )}
                   </li>
                 ))}
-              </ul>
+              </AnimatedList>
             </TabsContent>
 
             <TabsContent
               value="invite-friends"
-              className="h-[calc(85vh-180px)] overflow-y-auto"
+              className="-mx-2 h-[calc(85vh-180px)] overflow-y-auto px-2"
             >
               {/* Search anyone, then follow and invite them */}
               <div className="relative mt-2">

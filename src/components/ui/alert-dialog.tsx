@@ -1,13 +1,38 @@
 import * as React from 'react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 
+import {
+  ModalOpenContext,
+  useModalMotion,
+  useModalState,
+  useReturnFocus,
+} from '@/components/motion/modal'
+import { usePresence } from '@/hooks/usePresence'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
 function AlertDialog({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
+  const { open, setOpen } = useModalState({
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+  })
+
+  return (
+    <ModalOpenContext value={open}>
+      <AlertDialogPrimitive.Root
+        data-slot="alert-dialog"
+        open={open}
+        onOpenChange={setOpen}
+        {...props}
+      />
+    </ModalOpenContext>
+  )
 }
 
 function AlertDialogTrigger({
@@ -33,35 +58,66 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
-      className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50',
-        className,
-      )}
+      className={cn('fixed inset-0 z-50 bg-black/50', className)}
       {...props}
     />
   )
 }
 
-function AlertDialogContent({
+type AlertDialogContentProps = React.ComponentProps<
+  typeof AlertDialogPrimitive.Content
+> & {
+  size?: 'default' | 'sm'
+}
+
+function AlertDialogContent(props: AlertDialogContentProps) {
+  const open = React.use(ModalOpenContext)
+  const { present, onExited } = usePresence(open)
+
+  if (!present) return null
+
+  return (
+    <AlertDialogPortal forceMount>
+      <AlertDialogPanel open={open} onExited={onExited} {...props} />
+    </AlertDialogPortal>
+  )
+}
+
+/** The same as DialogPanel in dialog.tsx, for alerts. */
+function AlertDialogPanel({
+  open,
+  onExited,
+  ref,
   className,
   size = 'default',
+  onCloseAutoFocus,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
-  size?: 'default' | 'sm'
-}) {
+}: AlertDialogContentProps & { open: boolean; onExited: () => void }) {
+  const { overlayRef, panelRef } = useModalMotion(open, onExited)
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
+  // The portal passes a ref of its own, so there are two for the same element
+  React.useImperativeHandle(ref, () => panelRef.current as HTMLDivElement)
+
   return (
-    <AlertDialogPortal>
-      <AlertDialogOverlay />
+    <>
+      <AlertDialogOverlay ref={overlayRef} forceMount />
       <AlertDialogPrimitive.Content
+        ref={panelRef}
+        forceMount
         data-slot="alert-dialog-content"
         data-size={size}
+        onCloseAutoFocus={returnFocus}
+        // On its way out it takes no more clicks or key presses, so pressing
+        // "Delete" twice can't delete twice
+        inert={!open}
+        // Centred with margins, not transforms: those belong to the animation
         className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 group/alert-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-3xl border-2 border-ink p-6 shadow-pop-lg duration-200 data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg',
+          'bg-background group/alert-dialog-content fixed inset-0 z-50 m-auto grid h-fit w-full max-w-[calc(100%-2rem)] gap-4 rounded-3xl border-2 border-ink p-6 shadow-pop-lg outline-none data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg',
           className,
         )}
         {...props}
       />
-    </AlertDialogPortal>
+    </>
   )
 }
 
@@ -105,7 +161,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        'text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+        'text-xl font-black text-ink sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
         className,
       )}
       {...props}
@@ -120,7 +176,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn('text-muted-foreground text-sm', className)}
+      className={cn('text-ink/70 text-sm', className)}
       {...props}
     />
   )

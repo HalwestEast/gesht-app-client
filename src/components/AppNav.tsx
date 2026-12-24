@@ -13,6 +13,7 @@ import type { IconType } from 'react-icons'
 import type { User } from '@/context/AuthContext'
 import { useAuth } from '@/context/AuthContext'
 import Logo from '@/components/logo'
+import { SlidingIndicator } from '@/components/motion/SlidingIndicator'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,7 +37,8 @@ import getInitials from '@/utils/getInitials'
  * while the page loads.
  *
  * Pop style: white bars with thick ink borders, and the current page is
- * always marked with a yellow sticker (a pill with an ink outline).
+ * always marked with a yellow sticker (a pill with an ink outline). It's one
+ * sticker per bar, which slides to the page you open.
  */
 
 type NavKey = 'home' | 'search' | 'activity' | 'account'
@@ -56,6 +58,10 @@ function useActiveNavKey() {
     select: (state) => getActiveNavKey(state.location.pathname),
   })
 }
+
+/** The yellow sticker behind the current page's link */
+const ACTIVE_STICKER =
+  'rounded-full border-2 border-ink bg-yellow-300 shadow-pop-sm'
 
 /** Keyboard focus ring shared by the nav's links */
 const focusRing =
@@ -98,7 +104,7 @@ function UnreadDot({ className }: { className: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'absolute size-3 rounded-full border-2 border-ink bg-violet-300',
+        'absolute size-3 animate-pop-in rounded-full border-2 border-ink bg-violet-300',
         className,
       )}
     />
@@ -118,17 +124,14 @@ const DESKTOP_LINKS: Array<{
   { key: 'search', to: '/search', label: 'Search', icon: IoSearch },
 ]
 
-/**
- * Desktop links are pills. Every pill has a 2px border (transparent when
- * inactive), so the active sticker doesn't make the row shift.
- */
+/** Desktop links are pills. z-10 keeps their text above the sliding sticker. */
 function desktopLinkClass(isActive: boolean) {
   return cn(
-    'flex h-9 items-center gap-2 rounded-full border-2 px-3 text-xs font-extrabold uppercase transition-colors',
+    'relative z-10 flex h-9 items-center gap-2 rounded-full border-2 border-transparent px-3 text-xs font-extrabold uppercase transition-colors',
     focusRing,
     isActive
-      ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
-      : 'border-transparent text-ink/70 hover:bg-yellow-100 hover:text-ink',
+      ? 'text-ink'
+      : 'text-ink/70 hover:bg-yellow-100 hover:text-ink active:bg-yellow-200',
   )
 }
 
@@ -159,7 +162,12 @@ export function DesktopNav() {
           <Logo />
         </Link>
 
-        <div className="flex min-w-0 items-center gap-1">
+        <div className="relative isolate flex min-w-0 items-center gap-1">
+          <SlidingIndicator
+            active={activeKey}
+            itemSelector="[aria-current=page]"
+            className={ACTIVE_STICKER}
+          />
           <Link
             to="/account"
             aria-current={activeKey === 'account' ? 'page' : undefined}
@@ -180,10 +188,7 @@ export function DesktopNav() {
               key={key}
               to={to}
               aria-current={activeKey === key ? 'page' : undefined}
-              className={cn(
-                desktopLinkClass(activeKey === key),
-                'relative shrink-0',
-              )}
+              className={cn(desktopLinkClass(activeKey === key), 'shrink-0')}
             >
               {Icon && <Icon className="size-3.5" aria-hidden="true" />}
               {label}
@@ -207,7 +212,10 @@ export function DesktopNav() {
             onClick={openCreateTrip}
             className="ms-3 h-9 shrink-0 rounded-full px-4 text-xs font-extrabold uppercase has-[>svg]:px-4"
           >
-            <FaPlus className="size-3" aria-hidden="true" />
+            <FaPlus
+              className="size-3 motion-safe:group-hover/button:rotate-90"
+              aria-hidden="true"
+            />
             New trip
           </Button>
         </div>
@@ -248,44 +256,72 @@ export function MobileTabBar() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-white pb-safe md:hidden"
     >
-      <ul className="mx-auto grid h-14 max-w-md grid-cols-5">
-        <TabLink to="/" label="Trips" isActive={activeKey === 'home'}>
-          {activeKey === 'home' ? <IoMap /> : <IoMapOutline />}
-        </TabLink>
+      <div className="relative isolate mx-auto max-w-md">
+        <SlidingIndicator
+          active={activeKey}
+          itemSelector="[aria-current=page] > span"
+          className={ACTIVE_STICKER}
+        />
+        <ul className="grid h-14 grid-cols-5">
+          <TabLink to="/" label="Trips" isActive={activeKey === 'home'}>
+            {activeKey === 'home' ? (
+              <IoMap className={FILLED_ICON} />
+            ) : (
+              <IoMapOutline />
+            )}
+          </TabLink>
 
-        <TabLink to="/search" label="Search" isActive={activeKey === 'search'}>
-          {activeKey === 'search' ? <IoSearch /> : <IoSearchOutline />}
-        </TabLink>
+          <TabLink
+            to="/search"
+            label="Search"
+            isActive={activeKey === 'search'}
+          >
+            {activeKey === 'search' ? (
+              <IoSearch className={FILLED_ICON} />
+            ) : (
+              <IoSearchOutline />
+            )}
+          </TabLink>
 
-        {/* The main action stands out, like the "+ Log" button on Letterboxd */}
-        <CreateTripTab />
+          {/* The main action stands out, like the "+ Log" button on Letterboxd */}
+          <CreateTripTab />
 
-        <TabLink
-          to="/activity"
-          label={
-            hasUnreadActivity ? `Activity ${UNREAD_ACTIVITY_LABEL}` : 'Activity'
-          }
-          isActive={activeKey === 'activity'}
-          showUnreadDot={hasUnreadActivity}
-        >
-          {activeKey === 'activity' ? <IoFlash /> : <IoFlashOutline />}
-        </TabLink>
+          <TabLink
+            to="/activity"
+            label={
+              hasUnreadActivity
+                ? `Activity ${UNREAD_ACTIVITY_LABEL}`
+                : 'Activity'
+            }
+            isActive={activeKey === 'activity'}
+            showUnreadDot={hasUnreadActivity}
+          >
+            {activeKey === 'activity' ? (
+              <IoFlash className={FILLED_ICON} />
+            ) : (
+              <IoFlashOutline />
+            )}
+          </TabLink>
 
-        <TabLink
-          to="/account"
-          label="Account"
-          isActive={activeKey === 'account'}
-        >
-          <UserAvatar user={session?.user} className="size-7" />
-        </TabLink>
-      </ul>
+          <TabLink
+            to="/account"
+            label="Account"
+            isActive={activeKey === 'account'}
+          >
+            <UserAvatar user={session?.user} className="size-7" />
+          </TabLink>
+        </ul>
+      </div>
     </nav>
   )
 }
 
+/** The open page's icon is filled in, and grows a little into place */
+const FILLED_ICON = 'animate-pop-in [--pop-in-from:0.75]'
+
 /**
- * One tab: an icon (or avatar) that sits on a yellow sticker while its page
- * is open. The whole column is the link, so the tap target stays big.
+ * One tab: an icon (or avatar). The yellow sticker slides behind it while its
+ * page is open. The whole column is the link, so the tap target stays big.
  */
 function TabLink({
   to,
@@ -307,16 +343,17 @@ function TabLink({
         to={to}
         aria-label={label}
         aria-current={isActive ? 'page' : undefined}
-        // `group` lets the sticker below react to hover and keyboard focus
+        // `group` lets the icon below react to presses and keyboard focus
         className="group flex flex-1 items-center justify-center outline-none"
       >
         <span
           className={cn(
-            'relative flex h-9 w-14 items-center justify-center rounded-full border-2 transition-colors [&>svg]:size-6',
+            // z-10: above the sticker. The see-through border is as thick as
+            // the sticker's, so the unread dot sits at the same spot on both.
+            'relative z-10 flex h-9 w-14 items-center justify-center rounded-full border-2 border-transparent transition [&>svg]:size-6',
             'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
-            isActive
-              ? 'border-ink bg-yellow-300 text-ink shadow-pop-sm'
-              : 'border-transparent text-ink/60 group-hover:text-ink',
+            'motion-safe:group-active:scale-90 motion-safe:group-active:duration-75',
+            isActive ? 'text-ink' : 'text-ink/60 group-hover:text-ink',
           )}
         >
           {children}
@@ -349,14 +386,20 @@ function CreateTripTab() {
       >
         <span
           className={cn(
-            'flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition-[translate,box-shadow]',
+            'flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition',
             'group-active:shadow-none motion-safe:group-active:translate-y-0.5',
             'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
             // Yellow like the other active tabs while the modal is open
             isCreatingTrip ? 'bg-yellow-300 text-ink' : 'bg-ink text-white',
           )}
         >
-          <FaPlus className="size-4" aria-hidden="true" />
+          <FaPlus
+            className={cn(
+              'size-4 transition-transform duration-300',
+              isCreatingTrip && 'motion-safe:rotate-90',
+            )}
+            aria-hidden="true"
+          />
         </span>
       </button>
     </li>

@@ -1,3 +1,6 @@
+/** The order of the trips on the home page. Cancelled trips aren't shown. */
+export const statusOrder = ['ongoing', 'planning', 'completed']
+
 export const statusConfig: Record<
   string,
   {
