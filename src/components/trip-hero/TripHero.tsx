@@ -13,7 +13,6 @@ import type { Palette } from '@/lib/palettes'
 import { Tags } from '@/components/Tags'
 import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { Button } from '@/components/ui/button'
-import { useLastValue } from '@/hooks/useLastValue'
 import { getTripTheme } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import { getTripLengthDays } from '@/utils/tripMoment'
@@ -36,8 +35,6 @@ export function TripHero({
 }) {
   const { palette } = getTripTheme(trip.id)
   const hasTags = !!tags && tags.length > 0
-  // Stays while the row closes, when you remove the last tag
-  const shownTags = useLastValue(hasTags ? tags : null)
 
   return (
     <section className="overflow-hidden rounded-3xl border-2 border-ink bg-ink shadow-pop">
@@ -47,7 +44,9 @@ export function TripHero({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1
               dir="auto"
-              className="min-w-0 text-3xl leading-tight font-black text-balance wrap-break-word sm:text-4xl"
+              // grow: a Kurdish or Arabic title starts at the right edge, like
+              // the place and the description below it
+              className="min-w-0 grow text-3xl leading-tight font-black text-balance wrap-break-word sm:text-4xl"
             >
               {trip.title}
             </h1>
@@ -86,10 +85,12 @@ export function TripHero({
             </p>
           )}
 
-          {/* They load a moment after the trip, so make room for them smoothly */}
-          <SmoothHeight open={hasTags}>
+          {/* They load a moment after the trip, so make room for them smoothly.
+              The space below them (pb-3) opens too, instead of the one that
+              space-y-3 would add at once. */}
+          <SmoothHeight open={hasTags} className="mb-0">
             <div className={cn(trip.description && 'pb-3')}>
-              <Tags tags={shownTags ?? []} />
+              <Tags tags={tags ?? []} />
             </div>
           </SmoothHeight>
 

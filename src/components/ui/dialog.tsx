@@ -2,6 +2,7 @@ import * as React from "react"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { Frozen } from "@/components/motion/Frozen"
 import {
   ModalOpenContext,
   useModalMotion,
@@ -123,7 +124,7 @@ function DialogPanel({
         )}
         {...props}
       >
-        {children}
+        <Frozen when={!open}>{children}</Frozen>
         {showCloseButton && (
           <DialogPrimitive.Close asChild>
             <Button

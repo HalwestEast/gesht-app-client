@@ -15,7 +15,6 @@ import { GoogleIcon } from '@/components/auth/GoogleIcon'
 import { OrDivider } from '@/components/auth/OrDivider'
 import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { useAuth } from '@/context/AuthContext'
-import { useLastValue } from '@/hooks/useLastValue'
 import { getUsernameProblem, normalizeUsername } from '@/utils/username'
 
 export const Route = createFileRoute('/auth/sign-up')({
@@ -46,8 +45,6 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
 
   // Same rule as "Edit profile" and the server. Only shown once they've typed.
   const usernameProblem = username ? getUsernameProblem(username) : null
-  // Stays while the message closes
-  const lastProblem = useLastValue(usernameProblem)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -55,7 +52,8 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
     setIsLoading(true)
     try {
       await signUp(email, name, username, password)
-      navigate({ to: '/' })
+      // Awaited: the button says we're busy until the next page is there
+      await navigate({ to: '/' })
     } catch (err) {
       console.error('Sign up failed', err)
     } finally {
@@ -122,14 +120,14 @@ function SignUpForm({ className, ...props }: React.ComponentProps<'div'>) {
                   className="h-11 ps-7"
                 />
               </div>
-              {/* pt-2 on the inside instead of the field's gap (which -mt-4
+              {/* pt-2 on the inside instead of the field's gap (which -mt-2
                   takes back), so the space opens along with the message */}
-              <SmoothHeight open={!!usernameProblem} className="-mt-4">
+              <SmoothHeight open={!!usernameProblem} className="-mt-2">
                 <FieldError
                   id="username-error"
                   className="pt-2 text-xs font-semibold"
                 >
-                  {lastProblem}
+                  {usernameProblem}
                 </FieldError>
               </SmoothHeight>
             </Field>

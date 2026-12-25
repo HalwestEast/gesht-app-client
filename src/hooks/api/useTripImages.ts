@@ -31,10 +31,13 @@ export function useDeleteTripImage(tripId: string) {
       })
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: tripKeys.detail(tripId) })
       // It may be the trip's cover, on its card and in the diary
       queryClient.invalidateQueries({ queryKey: tripKeys.list() })
       queryClient.invalidateQueries({ queryKey: ['trips-diary'] })
+      // Returned, so it counts as pending until the photo is off the page
+      return queryClient.invalidateQueries({
+        queryKey: tripKeys.detail(tripId),
+      })
     },
   })
 }

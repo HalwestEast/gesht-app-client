@@ -2,7 +2,13 @@ import { useRouterState } from '@tanstack/react-router'
 import { createContext, use, useRef } from 'react'
 import type { RefObject } from 'react'
 
-import { EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/motion'
+import {
+  EASE,
+  gsap,
+  onlyOnScreen,
+  prefersReducedMotion,
+  useGSAP,
+} from '@/lib/motion'
 
 /** The address of the page whose entrance has played (see useArrival) */
 export const ShownPageContext = createContext<RefObject<string | null>>({
@@ -82,8 +88,8 @@ export function useArrival<T extends HTMLElement>(
     // when they are opening right now they aren't marked as shown yet
     if (!container || shownPage.current !== page || !shownPanel.current) return
 
-    // The ones further down are off screen, so don't make them wait their turn
-    const targets = Array.from(getTargets?.(container) ?? [container])
+    const targets = onlyOnScreen(getTargets?.(container) ?? [container])
+    if (targets.length === 0) return
     gsap.fromTo(
       targets,
       { opacity: 0, y: prefersReducedMotion() ? 0 : 16 },
@@ -92,6 +98,7 @@ export function useArrival<T extends HTMLElement>(
         y: 0,
         duration: 0.45,
         ease: EASE.out,
+        // A big screen shows many: don't make the last ones wait long
         stagger: (index: number) => Math.min(index, 7) * 0.05,
         clearProps: 'opacity,transform',
         data: ARRIVAL,

@@ -1,19 +1,15 @@
 import { useRef } from 'react'
 import type { RefObject } from 'react'
 
-import {
-  Flip,
-  SIMPLE,
-  fadeOutInPlace,
-  isOnScreen,
-  onlyOnScreen,
-} from '@/components/motion/flip'
+import { Flip, SIMPLE, fadeOutInPlace } from '@/components/motion/flip'
 import { finishArrival } from '@/components/motion/pageTransition'
 import {
   DURATION,
   EASE,
   gsap,
+  isOnScreen,
   isShown,
+  onlyOnScreen,
   prefersReducedMotion,
   useGSAP,
 } from '@/lib/motion'
@@ -37,7 +33,7 @@ export function useFilterAnimation(
   // The list right before the filter changes. `cards` has the ones up to one
   // screen above and below; `frame` is the box around the list.
   const before = useRef<{ cards: Flip.FlipState; frame: DOMRect } | null>(null)
-  const running = useRef<gsap.core.Timeline | null>(null)
+  const running = useRef<gsap.core.Animation | null>(null)
 
   const rememberCards = () => {
     const list = ref.current?.querySelector('ul')
@@ -74,7 +70,7 @@ export function useFilterAnimation(
 
       if (prefersReducedMotion()) {
         frame.style.minHeight = ''
-        gsap.fromTo(
+        running.current = gsap.fromTo(
           frame,
           { opacity: 0 },
           { opacity: 1, duration: DURATION.base, clearProps: 'opacity' },

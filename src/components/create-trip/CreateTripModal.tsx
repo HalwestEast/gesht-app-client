@@ -444,7 +444,7 @@ function TripQuestionnaire({
                 />
               </label>
               {/* A plain date box, shown once you've picked a start day. It
-                isn't a questionnaire answer, so Enter is handled here. */}
+                  isn't a questionnaire answer, so Enter is handled here. */}
               {draft.startDate && (
                 <label className="flex animate-in flex-col gap-1.5 duration-300 fade-in">
                   <span className="text-xs font-extrabold text-ink/70">
@@ -556,8 +556,8 @@ function TripQuestionnaire({
           </QuestionnaireItem>
 
           {/* 6. Friends (optional, as many as you like): everyone you follow
-            can be invited. The last question, so Submit creates the trip and
-            Skip ("Just me") creates it without invites. */}
+              can be invited. The last question, so Submit creates the trip and
+              Skip ("Just me") creates it without invites. */}
           <QuestionnaireItem
             name="crew"
             multiple
@@ -601,7 +601,7 @@ function TripQuestionnaire({
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         {/* The name is written next to it, so screen readers
-                          skip the avatar */}
+                            skip the avatar */}
                         <span aria-hidden="true" className="shrink-0">
                           <PersonAvatar
                             name={friend.name}
@@ -688,7 +688,8 @@ function TripQuestionnaire({
             <PlaneTakeoff
               strokeWidth={2.5}
               aria-hidden="true"
-              className="motion-safe:group-hover/button:translate-x-0.5 motion-safe:group-hover/button:-translate-y-0.5"
+              // Not on the smallest phones, where the three buttons just fit
+              className="max-[21rem]:hidden motion-safe:group-hover/button:translate-x-0.5 motion-safe:group-hover/button:-translate-y-0.5"
             />
             {isSaving ? 'Creating…' : 'Create trip'}
           </QuestionnaireSubmit>

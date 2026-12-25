@@ -1,4 +1,4 @@
-import { createContext, useRef, useState } from 'react'
+import { createContext, useLayoutEffect, useRef, useState } from 'react'
 
 import {
   DURATION,
@@ -47,25 +47,42 @@ export function useModalState({
 /**
  * When a modal closes, Radix moves the keyboard focus back to its trigger. Many
  * of ours have none (we open them from code), and then the focus would be lost.
- * This gives it back to what had it before, usually the button you pressed.
+ * This gives it back to what had it before, usually the button you pressed. If
+ * that's gone (you just deleted what it belonged to), the part of the page
+ * around it gets the focus, like the open tab.
  *
  * Returns a handler for the content's `onCloseAutoFocus`.
  */
 export function useReturnFocus(onCloseAutoFocus?: (event: Event) => void) {
-  const [opener] = useState(() => document.activeElement)
+  const [places] = useState(getFocusPlaces)
 
   return (event: Event) => {
     onCloseAutoFocus?.(event)
     if (event.defaultPrevented) return
-    if (!(opener instanceof HTMLElement) || !opener.isConnected) return
-    if (opener === document.body) return
+    const place = places.find(
+      (element) => element.isConnected && !element.closest('[inert]'),
+    )
+    if (!place) return
 
     event.preventDefault()
     // Unless you're already typing or tapping somewhere else
     if (document.activeElement === document.body) {
-      opener.focus({ preventScroll: true })
+      place.focus({ preventScroll: true })
     }
   }
+}
+
+/** What has the focus, and everything around it that can have it too */
+function getFocusPlaces(): Array<HTMLElement> {
+  const places: Array<HTMLElement> = []
+  let element = document.activeElement
+  while (element instanceof HTMLElement && element !== document.body) {
+    if (places.length === 0 || element.hasAttribute('tabindex')) {
+      places.push(element)
+    }
+    element = element.parentElement
+  }
+  return places
 }
 
 /**
@@ -80,6 +97,19 @@ export function useModalMotion(open: boolean, onExited: () => void) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const hasOpened = useRef(false)
+  const hasExited = useRef(false)
+
+  // A modal can also go away together with what it belongs to: you confirm
+  // "Delete trip", and you're on another page. React then takes it off the
+  // screen at once, so put it back for a moment and let it fade out.
+  // (This comes before the animation below, whose cleanup makes it solid again.)
+  useLayoutEffect(
+    () => () => {
+      if (!hasExited.current)
+        fadeOutLater([overlayRef.current, panelRef.current])
+    },
+    [],
+  )
 
   useGSAP(
     () => {
@@ -88,6 +118,7 @@ export function useModalMotion(open: boolean, onExited: () => void) {
       const away = prefersReducedMotion()
         ? { opacity: 0 }
         : { opacity: 0, y: 16, scale: 0.97 }
+      hasExited.current = false
 
       if (open) {
         if (!hasOpened.current) {
@@ -124,7 +155,10 @@ export function useModalMotion(open: boolean, onExited: () => void) {
           duration: 0.2,
           ease: 'none',
           overwrite: true,
-          onComplete: onExited,
+          onComplete: () => {
+            hasExited.current = true
+            onExited()
+          },
         })
       }
     },
@@ -132,4 +166,29 @@ export function useModalMotion(open: boolean, onExited: () => void) {
   )
 
   return { overlayRef, panelRef }
+}
+
+/** Fades out parts of a modal that React is taking off the page right now. */
+function fadeOutLater(parts: Array<HTMLElement | null>) {
+  const elements = parts.filter((part) => part !== null)
+  // They may be halfway through closing, so carry on from how they look now
+  const looks = elements.map(({ style: { opacity, transform } }) => ({
+    opacity,
+    transform,
+  }))
+
+  // Right after React is done, and before the browser shows anything
+  queueMicrotask(() => {
+    elements.forEach((element, index) => {
+      Object.assign(element.style, looks[index])
+      element.inert = true
+    })
+    document.body.append(...elements)
+    gsap.to(elements, {
+      opacity: 0,
+      duration: DURATION.fast,
+      ease: 'none',
+      onComplete: () => elements.forEach((element) => element.remove()),
+    })
+  })
 }

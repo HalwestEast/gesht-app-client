@@ -53,7 +53,11 @@ declare module '@tanstack/react-router' {
 function InnerApp() {
   const auth = useAuth()
 
-  if (auth.isLoading) {
+  // Signing in or out loads the session again. The sign-in pages stay on screen
+  // for that: otherwise they'd blink, and forget what you typed.
+  const isSignInPage = window.location.pathname.startsWith('/auth/')
+
+  if (auth.isLoading && !isSignInPage) {
     return <PageSpinner />
   }
 

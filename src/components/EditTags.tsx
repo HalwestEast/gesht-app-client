@@ -4,7 +4,6 @@ import { Textarea } from './ui/textarea'
 import { Button } from './ui/button'
 import type { Tag } from '@/hooks/api/getTagsQueryOptions'
 import { useUpdateTripTags } from '@/hooks/api/useUpdateTripTags'
-import { useLastValue } from '@/hooks/useLastValue'
 import {
   Dialog,
   DialogContent,
@@ -87,8 +86,6 @@ function TagsForm({
 }) {
   const [tagInput, setTagInput] = useState(savedTags)
   const tags = toTags(tagInput)
-  // The last ones stay in the preview while it closes
-  const shownTags = toTags(useLastValue(tags.join(',') || null) ?? '')
   const { palette, pattern, patternScale } = getTripTheme(Number(tripId))
 
   const removeTag = (tagToRemove: string) =>
@@ -131,10 +128,10 @@ function TagsForm({
               />
               <div className="relative">
                 <p className="mb-3 text-[11px] font-extrabold text-ink/60 uppercase">
-                  Preview ({shownTags.length})
+                  Preview ({tags.length})
                 </p>
                 <ul className="flex flex-wrap gap-2">
-                  {shownTags.map((tag, index) => (
+                  {tags.map((tag, index) => (
                     <li
                       key={index}
                       className="inline-flex max-w-full animate-pop-in items-center gap-1 rounded-full border-2 border-ink bg-white py-0.5 ps-3 pe-0.5 text-sm font-bold text-ink shadow-pop-sm"

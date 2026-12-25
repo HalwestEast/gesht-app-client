@@ -1,12 +1,20 @@
 import * as React from 'react'
 import { Drawer as DrawerPrimitive } from 'vaul'
 
+import { Frozen } from '@/components/motion/Frozen'
+import { ModalOpenContext } from '@/components/motion/modal'
 import { cn } from '@/lib/utils'
 
 function Drawer({
+  open,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />
+  return (
+    // For the content below. A drawer without `open` keeps that to itself.
+    <ModalOpenContext value={open ?? true}>
+      <DrawerPrimitive.Root data-slot="drawer" open={open} {...props} />
+    </ModalOpenContext>
+  )
 }
 
 function DrawerTrigger({
@@ -48,6 +56,8 @@ function DrawerContent({
   children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+  const open = React.use(ModalOpenContext)
+
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
@@ -64,7 +74,7 @@ function DrawerContent({
         {...props}
       >
         <div className="bg-ink/15 mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
-        {children}
+        <Frozen when={!open}>{children}</Frozen>
       </DrawerPrimitive.Content>
     </DrawerPortal>
   )

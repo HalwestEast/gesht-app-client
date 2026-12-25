@@ -237,6 +237,8 @@ function QuestionnaireActions({
       className={cn(
         // Back on the left; Skip and Next (or Submit) on the right
         'grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-9',
+        // The smallest phones: a little closer together, so all three fit
+        'max-[21rem]:gap-1.5 max-[21rem]:*:px-2.5',
         className,
       )}
       {...props}

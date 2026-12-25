@@ -1,6 +1,6 @@
 import { Flip } from 'gsap/Flip'
 
-import { EASE, gsap, isShown } from '@/lib/motion'
+import { EASE, gsap } from '@/lib/motion'
 
 /*
  * GSAP's Flip moves things from their old place on the page to their new one:
@@ -17,26 +17,6 @@ export { Flip }
  * faster way. Without it, a slow phone needs a moment before anything moves.
  */
 export const SIMPLE = { simple: true }
-
-/**
- * Only the elements you can see. Nobody sees the others move, and measuring
- * them all takes too long in a long list. With a `margin`, also those that are
- * up to that many pixels above or below the screen.
- */
-export function onlyOnScreen(
-  elements: Iterable<Element>,
-  margin?: number,
-): Array<Element> {
-  return Array.from(elements).filter(
-    (element) =>
-      isShown(element) && isOnScreen(element.getBoundingClientRect(), margin),
-  )
-}
-
-/** Whether you can see this place (see onlyOnScreen for the `margin`) */
-export function isOnScreen({ top, bottom }: DOMRect, margin = 0): boolean {
-  return bottom > -margin && top < window.innerHeight + margin
-}
 
 /**
  * Fades out elements that have no place on the page any more, where they were.

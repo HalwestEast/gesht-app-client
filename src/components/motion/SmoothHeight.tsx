@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 
+import { Frozen } from '@/components/motion/Frozen'
 import { usePresence } from '@/hooks/usePresence'
 import {
   DURATION,
@@ -10,11 +11,11 @@ import {
   prefersReducedMotion,
   useGSAP,
 } from '@/lib/motion'
-import { cn } from '@/lib/utils'
 
 /**
  * Follows the height of what's inside. When that opens, closes or changes, the
- * rest of the page moves along with it instead of jumping.
+ * rest of the page moves along with it instead of jumping. While it closes, its
+ * content stays as it was.
  *
  *   <SmoothHeight open={isOpen}>…</SmoothHeight>
  *   <SmoothHeight>{isEditing ? <Form /> : <Text />}</SmoothHeight>
@@ -61,29 +62,63 @@ export function SmoothHeight({
 }
 
 /**
- * Room above and below the content, so that shadows and focus rings aren't cut
- * off while the height changes. The frame has it as padding (`py-2`), and an
- * equal negative margin (`-my-2`) so that it takes no space on the page.
+ * Opening, and also following content that changes: when both happen together,
+ * they stay in step, and the page below goes straight to its new place.
+ */
+const OPENING = 0.36
+const CLOSING = 0.3
+
+/**
+ * While the height changes, whatever doesn't fit is cut off. This is some room
+ * above and below the content, so its shadows and focus rings aren't cut too.
  */
 const ROOM = 8
 
-/** The frame when it's closed: only the room is left */
-const CLOSED = 2 * ROOM
+/**
+ * The frame while its height changes. The room takes no space on the page: `top`
+ * and the margin take it back.
+ */
+const MOVING = {
+  minHeight: '',
+  overflowY: 'clip',
+  position: 'relative',
+  top: `-${ROOM}px`,
+  paddingBlock: `${ROOM}px`,
+  marginBottom: `-${2 * ROOM}px`,
+}
 
 /**
  * The frame while nothing moves. It has no fixed height, so nothing inside is
  * ever cut off, but it doesn't get shorter by itself: at the bottom of a page
  * the browser would jump up, before we can make it smooth.
+ *
+ * The room is gone too. It would lie over the edge of a button above the frame,
+ * and then you couldn't click there.
  */
 function rest(frame: HTMLElement, height: number) {
   Object.assign(frame.style, {
     height: '',
     minHeight: `${height}px`,
     overflowY: '',
+    position: '',
+    top: '',
+    paddingBlock: '',
+    marginBottom: '',
   })
 }
 
-/** Moves the frame from one height to another. */
+// When the window last got wider or narrower. We listen for it, because asking
+// for the window's width can make the browser measure the whole page again, and
+// a long list of comments would ask once for each of them.
+let windowWidth = window.innerWidth
+let resizedAt = -Infinity
+window.addEventListener('resize', () => {
+  if (window.innerWidth === windowWidth) return
+  windowWidth = window.innerWidth
+  resizedAt = performance.now()
+})
+
+/** Moves the frame from one height (of the content) to another. */
 function glide(
   frame: HTMLElement,
   from: number,
@@ -92,13 +127,9 @@ function glide(
 ) {
   // Set by hand and not with fromTo(), which lets go of it for a moment when it
   // starts
-  Object.assign(frame.style, {
-    height: `${from}px`,
-    minHeight: '',
-    overflowY: 'clip',
-  })
-  gsap.to(frame, {
-    height: to,
+  Object.assign(frame.style, { ...MOVING, height: `${from + 2 * ROOM}px` })
+  return gsap.to(frame, {
+    height: to + 2 * ROOM,
     duration,
     ease: EASE.out,
     overwrite: true,
@@ -124,6 +155,17 @@ function Panel({
   // The height of the content that the frame fits, or is on its way to fit.
   // Null when we don't know it: at the start, and while a closed tab hides it.
   const height = useRef<number | null>(null)
+  // The latest glide. Asking GSAP whether the frame is moving doesn't work: it
+  // says no until its next tick.
+  const latest = useRef<gsap.core.Tween | null>(null)
+  const isMoving = () =>
+    latest.current !== null && latest.current.progress() < 1
+
+  /** How much of the content's height you see right now */
+  const getVisibleHeight = (frame: HTMLElement) =>
+    // The content may have changed size already, so only trust the frame while
+    // it's moving
+    isMoving() ? frame.offsetHeight - 2 * ROOM : (height.current ?? 0)
 
   const { contextSafe } = useGSAP(
     () => {
@@ -131,18 +173,15 @@ function Panel({
       const content = contentRef.current
       if (!frame || !content) return
 
-      // Start from the height it had on screen. The content may have changed
-      // size in this same update, so only trust the frame while it's moving.
-      const before = gsap.isTweening(frame)
-        ? frame.offsetHeight
-        : (height.current ?? 0) + CLOSED
+      const before = getVisibleHeight(frame)
       const isFirst = height.current === null
       if (!isShown(frame)) {
         height.current = null
         if (!open) onExited()
         return
       }
-      height.current = content.offsetHeight
+      const after = content.offsetHeight
+      height.current = after
       if (isFirst && !canAnimateIn.current) return
 
       const lessMotion = prefersReducedMotion()
@@ -157,9 +196,8 @@ function Panel({
           clearProps: 'opacity',
         })
         if (lessMotion) return
-        const after = height.current + CLOSED
-        glide(frame, before, after, {
-          duration: 0.36,
+        latest.current = glide(frame, before, after, {
+          duration: OPENING,
           onComplete: () => rest(frame, after),
         })
       } else {
@@ -172,7 +210,10 @@ function Panel({
           onComplete: lessMotion ? onExited : undefined,
         })
         if (lessMotion) return
-        glide(frame, before, CLOSED, { duration: 0.24, onComplete: onExited })
+        latest.current = glide(frame, before, 0, {
+          duration: CLOSING,
+          onComplete: onExited,
+        })
       }
     },
     { dependencies: [open] },
@@ -184,37 +225,32 @@ function Panel({
     const content = contentRef.current
     if (!open || !frame || !content) return
 
-    let windowWidth = window.innerWidth
-    const follow = contextSafe((now: number) => {
-      if (!isShown(frame)) {
+    const follow = contextSafe((after: number) => {
+      if (after === 0 && !isShown(frame)) {
         height.current = null
         return
       }
-      const before = height.current ?? now
-      const isResizing = window.innerWidth !== windowWidth
-      const isMoving = gsap.isTweening(frame)
+      const before = getVisibleHeight(frame)
+      const wasMoving = isMoving()
       // One pixel can be a rounding difference
-      const isSame = Math.abs(now - before) <= 1
-      height.current = now
-      windowWidth = window.innerWidth
-      if (isSame && isMoving) return
+      const isSame = Math.abs(after - (height.current ?? after)) <= 1
+      height.current = after
+      if (isSame && wasMoving) return
 
       const isInstant =
         isSame ||
         prefersReducedMotion() ||
         // Text that wraps differently in a resized window isn't worth animating
-        isResizing ||
+        performance.now() - resizedAt < 100 ||
         // You're dragging the corner of a text field to make it bigger
-        content.matches(':active')
+        content.querySelector('textarea:active') !== null
 
-      const after = now + CLOSED
-      if (isInstant && !isMoving) {
+      if (isInstant && !wasMoving) {
         rest(frame, after)
         return
       }
-      // While moving, carry on from the height it has right now
-      glide(frame, isMoving ? frame.offsetHeight : before + CLOSED, after, {
-        duration: 0.3,
+      latest.current = glide(frame, before, after, {
+        duration: OPENING,
         onComplete: () => rest(frame, after),
       })
     })
@@ -227,10 +263,10 @@ function Panel({
 
   return (
     // `inert`: while it closes, it can't be clicked or reached with the keyboard
-    <div ref={frameRef} inert={!open} className={cn('-my-2 py-2', className)}>
+    <div ref={frameRef} inert={!open} className={className}>
       {/* flow-root: margins inside count as part of the height */}
       <div ref={contentRef} className="flow-root">
-        {children}
+        <Frozen when={!open}>{children}</Frozen>
       </div>
     </div>
   )

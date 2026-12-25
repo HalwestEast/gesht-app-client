@@ -210,4 +210,11 @@
   html {
     @apply font-sans;
   }
+  /* Always keep the scrollbar's place. Otherwise the whole page moves sideways
+     when it comes or goes, like when a filter leaves only a few trips. Not while
+     a dialog or menu is open: Radix then hides the scrollbar, and keeps its
+     place free by itself. */
+  html:not(:has(> body[data-scroll-locked])) {
+    overflow-y: scroll;
+  }
 }

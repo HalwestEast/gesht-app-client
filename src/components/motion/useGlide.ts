@@ -47,7 +47,9 @@ export function useGlide(dependency: unknown) {
       if (change !== 0) {
         // What's below the container starts at its old place. This is a margin,
         // so the container itself can still open and close things inside it.
-        container.style.marginBottom = `${-change}px`
+        // It's set through GSAP, which then also takes it away if the component
+        // goes away: the container can stay on the page longer than that.
+        gsap.set(container, { marginBottom: -change })
         gsap.to(container, {
           ...timing,
           marginBottom: 0,

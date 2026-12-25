@@ -39,7 +39,8 @@ function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
     setIsLoading(true)
     try {
       await login(email, password)
-      navigate({ to: '/' })
+      // Awaited: the button says we're busy until the next page is there
+      await navigate({ to: '/' })
     } catch (err) {
       console.error('Login failed', err)
     } finally {

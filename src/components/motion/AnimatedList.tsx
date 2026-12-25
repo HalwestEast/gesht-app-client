@@ -1,14 +1,15 @@
 import { Children, Component, createRef, isValidElement } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 
-import {
-  Flip,
-  SIMPLE,
-  fadeOutInPlace,
-  onlyOnScreen,
-} from '@/components/motion/flip'
+import { Flip, SIMPLE, fadeOutInPlace } from '@/components/motion/flip'
 import { finishArrival } from '@/components/motion/pageTransition'
-import { EASE, gsap, isShown, prefersReducedMotion } from '@/lib/motion'
+import {
+  EASE,
+  gsap,
+  isShown,
+  onlyOnScreen,
+  prefersReducedMotion,
+} from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /** How long the list takes to close or open a gap */
@@ -110,6 +111,9 @@ export class AnimatedList extends Component<
     const lessMotion = prefersReducedMotion()
     frame.style.height = lessMotion ? '' : `${before.frame.height}px`
     frame.style.minHeight = ''
+    // A list that scrolls and snaps to its items (the photos) would jump along
+    // with the moving ones, so it doesn't snap until they're in place
+    list.style.scrollSnapType = lessMotion ? '' : 'none'
 
     this.motion.add(() => {
       if (added.length > 0) {
@@ -146,6 +150,9 @@ export class AnimatedList extends Component<
         duration: DURATION,
         ease,
         clearProps: 'height',
+        onComplete: () => {
+          list.style.scrollSnapType = ''
+        },
       })
     })
 

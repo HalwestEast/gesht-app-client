@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Comment01Icon } from '@hugeicons/core-free-icons'
+import { toast } from 'sonner'
 import { AnimatedList } from '@/components/motion/AnimatedList'
 import { Arrival } from '@/components/motion/Arrival'
 import { SmoothHeight } from '@/components/motion/SmoothHeight'
@@ -111,25 +112,32 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
     getTripCommentsQueryOptions(tripId),
   )
 
+  // The changes below return this, so each counts as pending until the list on
+  // the page is up to date
+  const refreshComments = () =>
+    queryClient.invalidateQueries({ queryKey: ['trip-comments', tripId] })
+
   const createMutation = useMutation({
     ...createTripCommentMutationOptions(),
-    // Returned, so it counts as pending until the new comment is in the list
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['trip-comments', tripId] }),
+    onSuccess: refreshComments,
+    onError: () => toast.error("Couldn't post the comment. Try again."),
   })
 
   const updateMutation = useMutation({
     ...updateTripCommentMutationOptions(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['trip-comments', tripId] })
-    },
+    onSuccess: refreshComments,
+    onError: () => toast.error("Couldn't save the comment. Try again."),
   })
+  // An edit on its way to the server. We show its text already, or the old one
+  // would come back for a moment.
+  const sentEdit = updateMutation.isPending
+    ? updateMutation.variables
+    : undefined
 
   const deleteMutation = useMutation({
     ...deleteTripCommentMutationOptions(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['trip-comments', tripId] })
-    },
+    onSuccess: refreshComments,
+    onError: () => toast.error("Couldn't delete the comment. Try again."),
   })
 
   const [newComment, setNewComment] = useState('')
@@ -141,16 +149,20 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
   // Same colour and pattern as the trip's card and header
   const { palette, pattern, patternScale } = getTripTheme(tripId)
 
+  const closeCommentBox = () => {
+    setNewComment('')
+    setShowCommentBox(false)
+  }
+
   const handleAddComment = () => {
     if (!newComment.trim()) return
 
-    createMutation.mutate({
-      tripId,
-      content: newComment,
-    })
-
-    setNewComment('')
-    setShowCommentBox(false)
+    // The box stays open until the comment is posted. If that doesn't work, the
+    // text is still there.
+    createMutation.mutate(
+      { tripId, content: newComment },
+      { onSuccess: closeCommentBox },
+    )
   }
 
   const handleStartEdit = (comment: any) => {
@@ -197,7 +209,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
           aria-label="Add a comment"
           className={cn(
             'size-10 rounded-full transition-[background-color,box-shadow,translate,scale,opacity,visibility]',
-            showCommentBox && 'invisible scale-75 opacity-0',
+            showCommentBox && 'invisible opacity-0 motion-safe:scale-75',
           )}
           onClick={() => setShowCommentBox(true)}
         >
@@ -216,15 +228,14 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
               onChange={(e) => setNewComment(e.target.value)}
               rows={3}
               autoFocus
+              disabled={createMutation.isPending}
             />
             <div className="mt-3 flex justify-end gap-2">
               <Button
                 variant="outline"
                 className="h-10"
-                onClick={() => {
-                  setNewComment('')
-                  setShowCommentBox(false)
-                }}
+                onClick={closeCommentBox}
+                disabled={createMutation.isPending}
               >
                 Cancel
               </Button>
@@ -290,6 +301,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
             {comments.map((comment) => {
               const isOwn = comment.authorId === currentUserId
               const isEditing = editingId === comment.id
+              const isDeleting =
+                deleteMutation.isPending &&
+                deleteMutation.variables.commentId === comment.id
 
               return (
                 <li
@@ -310,9 +324,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
 
                   <div
                     className={cn(
-                      'flex max-w-[85%] min-w-0 flex-col sm:max-w-[75%]',
-                      isOwn && 'items-end',
-                      isEditing && 'w-full',
+                      'flex max-w-[85%] min-w-0 flex-col transition-opacity sm:max-w-[75%]',
+                      isOwn && 'w-full items-end',
+                      isDeleting && 'opacity-50',
                     )}
                   >
                     {/* The bubble. Its pointy corner faces the writer's side. */}
@@ -322,7 +336,10 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
                         isOwn
                           ? 'rounded-se-sm bg-yellow-100'
                           : 'rounded-ss-sm bg-white',
-                        isEditing && 'w-full',
+                        // It gets wider while you edit. (Browsers that don't
+                        // know interpolate-size do that at once.)
+                        '[interpolate-size:allow-keywords] motion-safe:transition-[width] motion-safe:duration-360',
+                        isEditing ? 'w-full' : 'w-fit',
                       )}
                     >
                       <p className="flex flex-wrap items-baseline gap-x-2">
@@ -378,7 +395,9 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
                             dir="auto"
                             className="pt-0.5 text-sm whitespace-pre-wrap text-ink wrap-break-word"
                           >
-                            {comment.content}
+                            {sentEdit?.commentId === comment.id
+                              ? sentEdit.content
+                              : comment.content}
                           </p>
                         )}
                       </SmoothHeight>

@@ -15,7 +15,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
 import { useGetTripByIdQueryOptions } from '@/hooks/api/useGetTrip'
-import { useLastValue } from '@/hooks/useLastValue'
 import { Arrival } from '@/components/motion/Arrival'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -365,10 +364,8 @@ export function TripMenu({
     setConfirmDialog(null)
   }
 
-  // Keeps the text in the dialog while it closes
-  const lastDialog = useLastValue(confirmDialog)
   const dialogCopy =
-    lastDialog === 'diary'
+    confirmDialog === 'diary'
       ? {
           icon: <BookX className="size-6" />,
           title: 'Remove from diary?',

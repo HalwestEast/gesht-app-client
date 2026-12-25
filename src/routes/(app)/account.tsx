@@ -30,7 +30,6 @@ import { getTripDiaryOptions } from '@/hooks/api/getTripsDiaryOptions'
 import { useFollowing } from '@/hooks/api/useFollowing'
 import getInitials from '@/utils/getInitials'
 import { useUnfollowUser } from '@/hooks/api/useFollow'
-import { useLastValue } from '@/hooks/useLastValue'
 import { getPalette, pickPalette } from '@/lib/palettes'
 import { cn } from '@/lib/utils'
 import { Pattern } from '@/components/pop/Pattern'
@@ -324,8 +323,6 @@ function FriendsTab() {
     id: string
     name: string
   } | null>(null)
-  // Keeps the name in the dialog while it closes
-  const lastUnfollow = useLastValue(pendingUnfollow)
 
   const handleConfirmUnfollow = () => {
     if (!pendingUnfollow) return
@@ -353,7 +350,7 @@ function FriendsTab() {
           <AlertDialogHeader>
             <AlertDialogTitle className="font-black text-ink">
               {/* <bdi> keeps the "?" in place when the name is Arabic or Kurdish */}
-              Unfollow <bdi>{lastUnfollow?.name}</bdi>?
+              Unfollow <bdi>{pendingUnfollow?.name}</bdi>?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-ink/70">
               You can follow them again later.

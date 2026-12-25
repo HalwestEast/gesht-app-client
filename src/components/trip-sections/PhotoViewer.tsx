@@ -1,12 +1,11 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { ComponentProps, KeyboardEvent } from 'react'
 
 import { slideIn } from '@/components/motion/slideIn'
 import { Pattern } from '@/components/pop/Pattern'
 import { PersonAvatar } from '@/components/trip-sections/PersonAvatar'
-import { useLastValue } from '@/hooks/useLastValue'
 import { usePresence } from '@/hooks/usePresence'
 import { EASE, gsap, prefersReducedMotion, useGSAP } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -39,9 +38,11 @@ export function PhotoViewer(props: PhotoViewerProps) {
   const { photos, index, onChange } = props
   const isOpen = index !== null
   const { present, onExited } = usePresence(isOpen)
-  // The photo stays while the viewer closes. (There may be fewer photos than
-  // before, if someone just deleted one.)
-  const shownIndex = Math.min(useLastValue(index) ?? 0, photos.length - 1)
+  // The photo stays while the viewer closes
+  const [lastIndex, setLastIndex] = useState(0)
+  if (index !== null && index !== lastIndex) setLastIndex(index)
+  // There may be fewer photos than before, if someone just deleted one
+  const shownIndex = Math.min(index ?? lastIndex, photos.length - 1)
 
   if (!present || photos.length === 0) return null
 
@@ -190,7 +191,8 @@ function ViewerButton({ className, ...props }: ComponentProps<'button'>) {
       type="button"
       data-fade
       className={cn(
-        'group/viewer absolute z-10 grid size-11 place-items-center rounded-full border-2 border-ink bg-white text-ink shadow-pop-sm transition outline-none hover:bg-yellow-200 focus-visible:ring-4 focus-visible:ring-sky-300/70 active:duration-75 motion-safe:active:scale-95 [&_svg]:transition-transform',
+        // No transition for opacity: that belongs to the animation (data-fade)
+        'group/viewer absolute z-10 grid size-11 place-items-center rounded-full border-2 border-ink bg-white text-ink shadow-pop-sm transition-[background-color,box-shadow,scale] outline-none hover:bg-yellow-200 focus-visible:ring-4 focus-visible:ring-sky-300/70 active:duration-75 motion-safe:active:scale-95 [&_svg]:transition-transform',
         className,
       )}
       {...props}

@@ -11,9 +11,9 @@ import { ResponsiveModal } from '@/components/ResponsiveModal'
 import { TripStrip } from '@/components/trip-hero/TripStrip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
 import { useUpdateTrip } from '@/hooks/api/useEditTripDetails'
 import { toSearchText, usePlaceSearch } from '@/hooks/api/usePlaceSearch'
-import { useLastValue } from '@/hooks/useLastValue'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { getTripPin } from '@/utils/tripPin'
 
@@ -129,8 +129,9 @@ export function EditPinModal({ trip }: { trip: Trip }) {
             className="h-11"
             disabled={!searchText.trim() || search.isPending}
           >
-            <Search aria-hidden="true" />
-            {search.isPending ? 'Searching...' : 'Search'}
+            {/* Only the icon changes, so the button keeps its width */}
+            {search.isPending ? <Spinner /> : <Search aria-hidden="true" />}
+            Search
           </Button>
         </form>
 
@@ -175,24 +176,22 @@ function SearchResults({
   onPick: (place: Place) => void
 }) {
   const answer = search.isError ? 'error' : (search.data ?? null)
-  // Stays while the list closes
-  const shownAnswer = useLastValue<'error' | Array<Place>>(answer)
 
   return (
     // The space above it opens too: pt-3 on the inside, instead of the gap
-    // between the parts of the modal (which -mt-5 takes back)
-    <SmoothHeight open={answer !== null} className="-mt-5">
+    // between the parts of the modal (which -mt-3 takes back)
+    <SmoothHeight open={answer !== null} className="-mt-3">
       <div className="pt-3">
-        {shownAnswer === 'error' ? (
+        {answer === 'error' ? (
           <p role="alert" className="text-sm font-semibold text-rose-700">
             Search isn't working. Tap the map instead.
           </p>
-        ) : shownAnswer?.length === 0 ? (
+        ) : answer?.length === 0 ? (
           <p role="status" className="text-sm font-semibold text-ink/70">
             No results for “<bdi>{search.variables}</bdi>”. Tap the map instead.
           </p>
         ) : (
-          <PlaceList places={shownAnswer ?? []} onPick={onPick} />
+          <PlaceList places={answer ?? []} onPick={onPick} />
         )}
       </div>
     </SmoothHeight>

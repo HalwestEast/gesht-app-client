@@ -354,25 +354,30 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
           />
         </Button>
       </DrawerTrigger>
-      <DrawerContent>
+      {/* Always equally tall, so nothing jumps while you search or go to the
+          other tab. The lists take the space that's left, and scroll. */}
+      <DrawerContent className="h-[min(80vh,36rem)]">
         {/* A phone-width column, centred on big screens */}
-        <div className="mx-auto w-full max-w-lg">
+        <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col">
           <DrawerHeader>
             <DrawerTitle className="text-xl font-black text-ink">
               Members
             </DrawerTitle>
           </DrawerHeader>
-          <Tabs defaultValue="trip-members" className="w-full px-4">
+          <Tabs
+            defaultValue="trip-members"
+            className="min-h-0 w-full flex-1 px-4"
+          >
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="trip-members">On this trip</TabsTrigger>
               <TabsTrigger value="invite-friends">Invite</TabsTrigger>
             </TabsList>
 
-            {/* Lists scroll inside the drawer. The margin and padding cancel
-                out: they keep shadows and focus rings from being cut off. */}
+            {/* The margin and padding cancel out: they keep shadows and focus
+                rings from being cut off */}
             <TabsContent
               value="trip-members"
-              className="-mx-2 h-[calc(85vh-180px)] overflow-y-auto px-2"
+              className="-mx-2 overflow-y-auto px-2"
             >
               <AnimatedList className={LIST}>
                 {trip?.members.map((member: any) => (
@@ -427,7 +432,7 @@ function InviteUsersDrawer({ tripId, trip }: { tripId: number; trip: any }) {
 
             <TabsContent
               value="invite-friends"
-              className="-mx-2 h-[calc(85vh-180px)] overflow-y-auto px-2"
+              className="-mx-2 overflow-y-auto px-2"
             >
               {/* Search anyone, then follow and invite them */}
               <div className="relative mt-2">

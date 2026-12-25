@@ -31,6 +31,8 @@ export function useOpenCreateTrip() {
     void navigate({
       to: '.',
       search: (prev) => ({ ...prev, newTrip: true }),
+      // The page underneath stays where you scrolled to
+      resetScroll: false,
     })
   }, [navigate])
 }
@@ -54,6 +56,7 @@ export function useCloseCreateTrip() {
       to: '.',
       search: (prev) => ({ ...prev, newTrip: undefined }),
       replace: true,
+      resetScroll: false,
     })
   }, [canGoBack, navigate, router])
 }

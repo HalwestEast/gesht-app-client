@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import {
   DURATION,
@@ -8,6 +8,9 @@ import {
   useGSAP,
 } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+
+/** How long a slide takes */
+const SLIDE = 0.34
 
 /**
  * The highlight behind the active item of a tab list, a menu or a row of
@@ -32,12 +35,17 @@ export function SlidingIndicator({
   const ref = useRef<HTMLSpanElement>(null)
   // Where the highlight is, or is sliding to. Null while nothing is active.
   const target = useRef<Box | null>(null)
+  // The latest slide, if it wasn't stopped
+  const slide = useRef<gsap.core.Tween | null>(null)
   const isPlaced = useRef(false)
 
+  // One context for everything below. Each useGSAP has its own, and `kill` only
+  // stops the animations of that one.
   const { context, contextSafe } = useGSAP()
 
+  /** Slides to the active item in this many seconds. 0: it's there at once. */
   const place = useCallback(
-    (slide: boolean) => {
+    (duration: number) => {
       const highlight = ref.current
       const list = highlight?.parentElement
       if (!highlight || !list) return
@@ -65,27 +73,32 @@ export function SlidingIndicator({
       // Stop the previous slide, and forget it: a menu stays on the page for as
       // long as the app is open, and GSAP keeps its animations until then
       context.kill()
-      if (from && slide && !prefersReducedMotion()) {
-        gsap.to(highlight, {
-          ...box,
-          opacity: 1,
-          duration: 0.34,
-          ease: EASE.out,
-        })
-      } else {
+      slide.current = null
+      if (!from) {
         gsap.set(highlight, box)
         gsap.to(highlight, {
           opacity: 1,
-          // The first time it's simply there; later it fades in on the new item
+          // The first time it's simply there; later it fades in
           duration: isPlaced.current ? DURATION.fast : 0,
         })
+      } else if (duration > 0 && !prefersReducedMotion()) {
+        slide.current = gsap.to(highlight, {
+          ...box,
+          opacity: 1,
+          duration,
+          ease: EASE.out,
+        })
+      } else {
+        gsap.set(highlight, { ...box, opacity: 1 })
       }
       isPlaced.current = true
     },
     [context, itemSelector],
   )
 
-  useGSAP(() => place(true), { dependencies: [active, place] })
+  useLayoutEffect(() => {
+    contextSafe(() => place(SLIDE))()
+  }, [active, place, contextSafe])
 
   // Items also move without another one becoming active: when the window is
   // resized, the font has loaded or a badge appears
@@ -94,8 +107,9 @@ export function SlidingIndicator({
     if (!list) return
 
     const follow = contextSafe(() => {
-      // In the middle of a slide, carry on sliding to the new place
-      place(gsap.isTweening(ref.current))
+      // In the middle of a slide, use the rest of it to go to the new place
+      const { current } = slide
+      place(current ? current.duration() - current.time() : 0)
     })
     const observer = new ResizeObserver(() => follow())
     observer.observe(list)
