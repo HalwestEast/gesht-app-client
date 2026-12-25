@@ -76,9 +76,13 @@ function Tabs({
 
 function TabsList({
   className,
+  indicatorClassName = 'rounded-xl bg-ink',
   children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List>) {
+}: React.ComponentProps<typeof TabsPrimitive.List> & {
+  /** How the highlight behind the open tab looks */
+  indicatorClassName?: string
+}) {
   const { value, listRef } = useTabs()
 
   return (
@@ -94,7 +98,7 @@ function TabsList({
       <SlidingIndicator
         active={value}
         itemSelector="[role=tab][data-state=active]"
-        className="rounded-xl bg-ink"
+        className={indicatorClassName}
       />
       {children}
     </TabsPrimitive.List>

@@ -10,7 +10,11 @@ import {
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
 import { BookX, LogOut, MoreVertical } from 'lucide-react'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  usePrefetchQuery,
+  useQuery,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 
@@ -37,6 +41,7 @@ import { getTripTagsQueryOptions } from '@/hooks/api/getTagsQueryOptions'
 
 import { useAddTripToDiary } from '@/hooks/api/useAddTripToDiary'
 import { useLeaveTrip } from '@/hooks/api/useLeaveTrip'
+import { getTripResponsibilitiesOptions } from '@/hooks/api/Useresponsibilities'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,6 +92,10 @@ export const Route = createFileRoute('/(app)/trips/$id')({
 
 function RouteComponent() {
   const { id } = Route.useParams()
+  // The page waits for the trip in the next line. Ask for these along with it,
+  // not after it.
+  usePrefetchQuery(getTripTagsQueryOptions(id))
+  usePrefetchQuery(getTripResponsibilitiesOptions(id))
   const { data: trip, error } = useSuspenseQuery(useGetTripByIdQueryOptions(id))
   const router = useRouter()
   const navigate = useNavigate()
@@ -292,15 +301,26 @@ function RouteComponent() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="members">
+            {/* These stay on the page too, or a half-written note or comment
+                would be gone when you look at the other tab */}
+            <TabsContent
+              value="members"
+              forceMount
+              className="data-[state=inactive]:hidden"
+            >
               <MembersTab
                 trip={trip}
-                tripId={id}
+                currentUserId={String(userId)}
                 isTripCreator={isTripCreator}
+                canManageRoles={isTripCreator || isTripAdmin}
               />
             </TabsContent>
 
-            <TabsContent value="comments">
+            <TabsContent
+              value="comments"
+              forceMount
+              className="data-[state=inactive]:hidden"
+            >
               <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop-sm sm:p-6">
                 <CommentsSection
                   currentUserId={String(userId)}

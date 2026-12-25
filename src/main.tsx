@@ -1,6 +1,10 @@
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider,
+  notifyManager,
+} from '@tanstack/react-query'
 
 import { routeTree } from './routeTree.gen'
 import './styles.css'
@@ -11,6 +15,11 @@ import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext.tsx'
 
 const queryClient = new QueryClient()
+
+// Components hear about changed data before the browser draws the next frame.
+// By default that's a moment later, and when you save something, the old text
+// could flash by before the new one shows.
+notifyManager.setScheduler(queueMicrotask)
 
 /**
  * Loading screen: an ink spinner on a round white sticker, on the same warm

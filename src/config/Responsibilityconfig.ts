@@ -132,13 +132,16 @@ export const RESPONSIBILITY_GROUPS = [
   'Other',
 ]
 
+/** All roles, in the order of the groups */
+export const RESPONSIBILITY_TYPES = Object.keys(
+  RESPONSIBILITY_CONFIG,
+) as Array<ResponsibilityType>
+
 export function getResponsibilitiesByGroup() {
   return RESPONSIBILITY_GROUPS.map((group) => ({
     group,
-    items: (
-      Object.entries(RESPONSIBILITY_CONFIG) as Array<
-        [ResponsibilityType, ResponsibilityConfig]
-      >
-    ).filter(([, config]) => config.group === group),
-  })).filter((g) => g.items.length > 0)
+    types: RESPONSIBILITY_TYPES.filter(
+      (type) => RESPONSIBILITY_CONFIG[type].group === group,
+    ),
+  }))
 }
