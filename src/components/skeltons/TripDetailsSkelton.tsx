@@ -1,3 +1,4 @@
+import { Placeholder } from '@/components/motion/Arrival'
 import { Pattern } from '@/components/pop/Pattern'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -21,7 +22,7 @@ function Bone({ className }: { className?: string }) {
  */
 export function TripDetailsSkeleton() {
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <Placeholder className="space-y-5 sm:space-y-6">
       {/* Top bar: back button and menu button */}
       <div className="flex items-center justify-between">
         <Bone className="size-10 rounded-full" />
@@ -80,6 +81,6 @@ export function TripDetailsSkeleton() {
           </div>
         ))}
       </section>
-    </div>
+    </Placeholder>
   )
 }

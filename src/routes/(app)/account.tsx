@@ -21,7 +21,7 @@ import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
 import type { Trip as DiaryTrip } from '@/hooks/api/getTripsDiaryOptions'
 import { AnimatedList } from '@/components/motion/AnimatedList'
-import { Arrival } from '@/components/motion/Arrival'
+import { Arrival, Placeholder } from '@/components/motion/Arrival'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -72,7 +72,7 @@ const ROW_HOVER =
 /** Grey placeholder rows while a list loads. Set their height with `className`. */
 function RowSkeletons({ className }: { className: string }) {
   return (
-    <div className={LIST_GRID}>
+    <Placeholder className={LIST_GRID}>
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
@@ -82,7 +82,7 @@ function RowSkeletons({ className }: { className: string }) {
           )}
         />
       ))}
-    </div>
+    </Placeholder>
   )
 }
 
@@ -203,7 +203,7 @@ function DiaryTab({
   }
 
   return (
-    <Arrival items="li">
+    <Arrival>
       <ul className={LIST_GRID}>
         {tripsDiary.map((trip) => (
           <li key={trip.tripId}>
@@ -254,7 +254,7 @@ function FriendsList({
   }
 
   return (
-    <Arrival items="li">
+    <Arrival>
       <AnimatedList className={LIST_GRID}>
         {following.map((follow) => {
           const user = follow.followingUser
@@ -363,7 +363,7 @@ function FriendsTab() {
               onClick={handleConfirmUnfollow}
               disabled={isPending}
             >
-              {isPending ? 'Unfollowing...' : 'Unfollow'}
+              {isPending ? 'Unfollowing…' : 'Unfollow'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

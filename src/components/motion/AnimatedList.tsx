@@ -2,10 +2,10 @@ import { Children, Component, createRef, isValidElement } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { Flip, SIMPLE, fadeOutInPlace } from '@/components/motion/flip'
-import { finishArrival } from '@/components/motion/pageTransition'
 import {
   EASE,
   gsap,
+  isOnScreen,
   isShown,
   onlyOnScreen,
   prefersReducedMotion,
@@ -65,7 +65,6 @@ export class AnimatedList extends Component<
     // anything
     if (getKeys(previous.children) === getKeys(this.props.children)) return null
 
-    finishArrival(list.children)
     const box = frame.getBoundingClientRect()
     // Stay this tall until the animation starts. If the page suddenly gets
     // shorter while you're at the bottom of it, the browser jumps up.
@@ -91,6 +90,13 @@ export class AnimatedList extends Component<
     const styled = items.filter((item) => item.matches('[style]'))
     if (styled.length > 0) {
       gsap.set(styled, { clearProps: 'opacity,transform' })
+    }
+
+    if (isOutOfSight(before, list)) {
+      frame.style.height = ''
+      frame.style.minHeight = ''
+      list.style.scrollSnapType = ''
+      return
     }
 
     const { height } = list.getBoundingClientRect()
@@ -179,6 +185,28 @@ export class AnimatedList extends Component<
       </div>
     )
   }
+}
+
+/**
+ * Whether you see nothing of a change, because it's above or below the screen.
+ * There's nothing to animate then. And if it's above, the browser itself keeps
+ * what you're looking at in its place.
+ */
+function isOutOfSight({ frame, items, state }: Before, list: Element): boolean {
+  const seen = state.elementStates.filter(({ bounds }) => isOnScreen(bounds))
+  if (seen.some(({ element }) => !list.contains(element))) return false
+
+  const moves = seen.map(
+    ({ element, bounds }) => element.getBoundingClientRect().top - bounds.top,
+  )
+  const [move = 0] = moves
+  // One pixel can be a rounding difference
+  if (moves.some((other) => Math.abs(other - move) > 1)) return false
+  // They all moved, so the change is above them. Is that part on the screen?
+  if (Math.abs(move) > 1) return frame.top < 0
+  // Nothing moved, so it's below them
+  const added = Array.from(list.children).filter((item) => !items.has(item))
+  return onlyOnScreen(added).length === 0
 }
 
 /** The keys of a list's items as one text, to see if any came, went or moved. */

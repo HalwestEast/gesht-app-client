@@ -1,16 +1,11 @@
 import * as React from 'react'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
 
+import { glideUp } from '@/components/motion/glideUp'
 import { ShownPanelContext } from '@/components/motion/pageTransition'
 import { slideIn } from '@/components/motion/slideIn'
 import { SlidingIndicator } from '@/components/motion/SlidingIndicator'
-import {
-  DURATION,
-  EASE,
-  gsap,
-  prefersReducedMotion,
-  useGSAP,
-} from '@/lib/motion'
+import { prefersReducedMotion, useGSAP } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /*
@@ -156,7 +151,10 @@ function TabsContent({
       <TabsPrimitive.Content
         ref={ref}
         data-slot="tabs-content"
-        className={cn('flex-1 outline-none', className)}
+        className={cn(
+          'flex-1 rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
+          className,
+        )}
         value={value}
         {...props}
       />
@@ -166,8 +164,7 @@ function TabsContent({
 
 /**
  * Opening a shorter panel makes the page shorter at once. If you had scrolled
- * down, the browser then has to jump up. This lets go of the old height bit by
- * bit, so the page glides up instead.
+ * down, this lets the page glide up instead of jumping (see glideUp).
  *
  * It shows nothing. It's a component so that it can come first in the tabs:
  * React runs its effect before the others, and the old height has to be held
@@ -183,16 +180,17 @@ function SmoothShrink({
   const height = React.useRef(0)
 
   useGSAP(
-    () => {
+    (context) => {
       const element = ref.current
       if (!element || height.current === 0 || prefersReducedMotion()) return
       element.style.minHeight = `${height.current}px`
-      gsap.to(element, {
-        minHeight: 0,
-        duration: DURATION.slow,
-        ease: EASE.move,
-        overwrite: true,
-        clearProps: 'minHeight',
+
+      // Radix takes the old panel away right after this, and only then the new
+      // height is known. The browser hasn't shown anything yet.
+      queueMicrotask(() => {
+        context.add(() => {
+          glideUp(element)
+        })
       })
     },
     { dependencies: [watch] },

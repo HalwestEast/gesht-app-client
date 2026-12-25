@@ -139,7 +139,7 @@ export const TripCard = memo(function TripCard({ trip }: { trip: Trip }) {
           <div className="flex flex-col gap-1.5 px-5 pb-4">
             <h3
               dir="auto"
-              className="line-clamp-2 text-2xl leading-tight font-black"
+              className="line-clamp-2 text-2xl leading-tight font-black wrap-break-word"
             >
               {trip.title}
             </h3>
@@ -160,7 +160,10 @@ export const TripCard = memo(function TripCard({ trip }: { trip: Trip }) {
               </p>
             )}
             {trip.description && (
-              <p dir="auto" className="line-clamp-2 text-sm text-current/85">
+              <p
+                dir="auto"
+                className="line-clamp-2 text-sm wrap-break-word text-current/85"
+              >
                 {trip.description}
               </p>
             )}

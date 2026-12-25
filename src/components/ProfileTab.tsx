@@ -202,7 +202,12 @@ function EditProfileDrawer({
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
         <Button className="h-10">
-          <HugeiconsIcon icon={Edit02Icon} size={16} strokeWidth={2.2} />
+          <HugeiconsIcon
+            icon={Edit02Icon}
+            size={16}
+            strokeWidth={2.2}
+            className="motion-safe:group-hover/button:-rotate-12"
+          />
           Edit profile
         </Button>
       </DrawerTrigger>

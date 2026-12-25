@@ -179,7 +179,7 @@ function RemoveResponsibilityDialog({
             onClick={onConfirm}
             disabled={isLoading}
           >
-            {isLoading ? 'Removing...' : 'Remove'}
+            {isLoading ? 'Removing…' : 'Remove'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -305,7 +305,7 @@ function ResponsibilityRow({
           aria-expanded={expanded}
           className={cn(
             chipClassName,
-            'transition-colors outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70',
+            'transition-[background-color,scale] outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 motion-safe:active:scale-95',
           )}
         >
           {chipContent}
@@ -347,7 +347,7 @@ function ResponsibilityRow({
                     Cancel
                   </Button>
                   <Button
-                    className="h-10 flex-1 sm:flex-none"
+                    className="h-10 min-w-24 flex-1 sm:flex-none"
                     onClick={handleSave}
                     disabled={!isDirty || updateResponsibility.isPending}
                   >
@@ -369,7 +369,7 @@ function ResponsibilityRow({
                 )}
 
                 {(canEdit || canRemove) && (
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {canEdit && (
                       <Button
                         variant="outline"

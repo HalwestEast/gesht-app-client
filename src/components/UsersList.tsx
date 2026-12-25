@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { UserSearchResult } from '@/hooks/api/useUserSearch'
 import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
+import { Placeholder } from '@/components/motion/Arrival'
 import { Pattern } from '@/components/pop/Pattern'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -284,7 +285,7 @@ function ResultsSkeleton() {
   // Same shape as the result rows above. It waits a moment before it shows, so
   // it doesn't flash by when the results are quick.
   return (
-    <div
+    <Placeholder
       className="animate-in space-y-3 duration-300 fade-in delay-150 fill-mode-backwards"
       aria-hidden="true"
     >
@@ -302,7 +303,7 @@ function ResultsSkeleton() {
           </ItemActions>
         </Item>
       ))}
-    </div>
+    </Placeholder>
   )
 }
 

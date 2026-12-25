@@ -116,11 +116,12 @@ export function ResponsiveModal({
 
           {actions && actions.length > 0 && (
             <DialogFooter className="gap-2">
-              {actions.map((action) => (
+              {actions.map((action, index) => (
                 <Button
-                  key={action.label}
+                  // Not the label: that changes while it saves
+                  key={index}
                   variant={action.variant ?? 'default'}
-                  className="h-10"
+                  className="h-10 min-w-28"
                   disabled={action.disabled}
                   onClick={() => {
                     action.onClick?.()
@@ -162,9 +163,9 @@ export function ResponsiveModal({
         {actions && actions.length > 0 && (
           // A soft line separates the buttons from the scrolling form above
           <DrawerFooter className="shrink-0 border-t-2 border-ink/10 pt-3">
-            {actions.map((action) =>
+            {actions.map((action, index) =>
               action.closes ? (
-                <DrawerClose key={action.label} asChild>
+                <DrawerClose key={index} asChild>
                   <Button
                     variant={action.variant ?? 'default'}
                     className="h-11"
@@ -176,7 +177,7 @@ export function ResponsiveModal({
                 </DrawerClose>
               ) : (
                 <Button
-                  key={action.label}
+                  key={index}
                   variant={action.variant ?? 'default'}
                   className="h-11"
                   disabled={action.disabled}

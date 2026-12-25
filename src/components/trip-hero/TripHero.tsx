@@ -60,6 +60,7 @@ export function TripHero({
                   icon={PlusSignIcon}
                   size={16}
                   strokeWidth={2.5}
+                  className="motion-safe:group-hover/button:rotate-90"
                 />
                 Add to diary
               </Button>
@@ -97,7 +98,7 @@ export function TripHero({
           {trip.description && (
             <p
               dir="auto"
-              className="text-sm leading-relaxed whitespace-pre-line text-current/85 sm:text-base"
+              className="text-sm leading-relaxed wrap-break-word whitespace-pre-line text-current/85 sm:text-base"
             >
               {trip.description}
             </p>

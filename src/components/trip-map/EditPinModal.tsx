@@ -103,7 +103,7 @@ export function EditPinModal({ trip }: { trip: Trip }) {
       banner={<TripStrip tripId={trip.id} />}
       actions={[
         {
-          label: updateTrip.isPending ? 'Saving...' : 'Save',
+          label: updateTrip.isPending ? 'Saving…' : 'Save',
           onClick: handleSave,
           disabled: !hasChanged || updateTrip.isPending,
         },
@@ -157,7 +157,10 @@ export function EditPinModal({ trip }: { trip: Trip }) {
                 className="h-10 text-rose-600"
                 onClick={() => setPin(null)}
               >
-                <Trash2 aria-hidden="true" />
+                <Trash2
+                  aria-hidden="true"
+                  className="motion-safe:group-hover/button:rotate-6"
+                />
                 Remove pin
               </Button>
             </div>

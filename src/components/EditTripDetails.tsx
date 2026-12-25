@@ -243,7 +243,7 @@ export function EditTripDetails({
         <button
           type="button"
           onClick={() => setTagsOpen(true)}
-          className="flex min-h-11 w-full items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 text-start transition-[background-color,box-shadow] outline-none hover:bg-yellow-50 hover:shadow-pop-sm focus-visible:ring-4 focus-visible:ring-sky-300/70"
+          className="group flex min-h-11 w-full items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 text-start transition-[background-color,box-shadow] outline-none hover:bg-yellow-50 hover:shadow-pop-sm focus-visible:ring-4 focus-visible:ring-sky-300/70"
         >
           <span className="flex flex-1 flex-wrap gap-1.5">
             {tags.length > 0 ? (
@@ -264,7 +264,7 @@ export function EditTripDetails({
           <Pencil
             size={14}
             strokeWidth={2.5}
-            className="shrink-0 text-ink/60"
+            className="shrink-0 text-ink/60 transition-transform motion-safe:group-hover:-rotate-12"
           />
         </button>
       </div>
@@ -277,7 +277,10 @@ export function EditTripDetails({
               variant="outline"
               className="h-11 w-full text-rose-600 hover:bg-rose-50"
             >
-              <Trash2 size={15} />
+              <Trash2
+                size={15}
+                className="motion-safe:group-hover/button:rotate-6"
+              />
               {trip.status === 'completed' ? 'Remove trip' : 'Delete trip'}
             </Button>
           </AlertDialogTrigger>
@@ -311,7 +314,7 @@ export function EditTripDetails({
 
   const footerActions = [
     {
-      label: updateTrip.isPending ? 'Saving...' : 'Save',
+      label: updateTrip.isPending ? 'Saving…' : 'Save',
       onClick: () => form.handleSubmit(),
     },
   ]

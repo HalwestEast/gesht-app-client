@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PaletteName } from '@/lib/palettes'
 import type { PatternName } from '@/lib/patterns'
+import { Placeholder } from '@/components/motion/Arrival'
 import { Pattern } from '@/components/pop/Pattern'
 import { TripsHero } from '@/components/trips/TripsHero'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,7 +36,7 @@ function Bar({
 
 export default function TripsSkeleton() {
   return (
-    <div aria-busy="true" className="space-y-5">
+    <Placeholder aria-busy="true" className="space-y-5">
       <p role="status" className="sr-only">
         Loading your trips
       </p>
@@ -85,7 +86,7 @@ export default function TripsSkeleton() {
           titleWidth="w-2/5"
         />
       </div>
-    </div>
+    </Placeholder>
   )
 }
 

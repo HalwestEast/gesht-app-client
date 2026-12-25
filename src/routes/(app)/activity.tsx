@@ -17,6 +17,7 @@ import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
 import { ActivitySkeleton } from '@/components/skeltons/ActivitySkeleton'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/(app)/activity')({
@@ -169,13 +170,18 @@ function RouteComponent() {
                 onClick={handleMarkAllRead}
                 disabled={markRead.isPending}
               >
-                <HugeiconsIcon
-                  icon={CheckmarkCircle02Icon}
-                  size={18}
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                />
-                {markRead.isPending ? 'Marking…' : 'Mark all as read'}
+                {/* Only the icon changes, so the button keeps its width */}
+                {markRead.isPending ? (
+                  <Spinner className="size-4.5" />
+                ) : (
+                  <HugeiconsIcon
+                    icon={CheckmarkCircle02Icon}
+                    size={18}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                )}
+                Mark all as read
               </Button>
             )}
           </div>
@@ -187,7 +193,7 @@ function RouteComponent() {
           <EmptyActivity />
         </Arrival>
       ) : (
-        <Arrival items="li">
+        <Arrival>
           <AnimatedList role="list" className="flex flex-col gap-4">
             {activities.map((notification) => (
               // empty:hidden hides the <li> when a renderer returns nothing

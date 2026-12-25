@@ -77,10 +77,14 @@ function getFocusPlaces(): Array<HTMLElement> {
   const places: Array<HTMLElement> = []
   let element = document.activeElement
   while (element instanceof HTMLElement && element !== document.body) {
-    if (places.length === 0 || element.hasAttribute('tabindex')) {
+    if (element.tabIndex >= 0 || element.hasAttribute('tabindex')) {
       places.push(element)
     }
-    element = element.parentElement
+    // A menu closes when you pick something in it. Around it is the button that
+    // opened it.
+    const opener =
+      element.matches('[role=menu]') && element.getAttribute('aria-labelledby')
+    element = opener ? document.getElementById(opener) : element.parentElement
   }
   return places
 }

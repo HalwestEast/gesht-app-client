@@ -162,7 +162,7 @@
   --animate-pop-in: pop-in 320ms var(--ease-pop) backwards;
   @keyframes pop-in {
     from {
-      opacity: 0;
+      opacity: var(--pop-in-opacity, 0);
       scale: var(--pop-in-from, 0.5);
     }
   }
@@ -217,4 +217,19 @@
   html:not(:has(> body[data-scroll-locked])) {
     overflow-y: scroll;
   }
+  /* While the page glides up (see components/motion/glideUp.ts), Chrome
+     remembers the place you were at before that. As soon as the page is long
+     enough again, say when you open another tab, it would jump back there. So
+     it doesn't watch your place in the meantime. */
+  html:has([data-shrinking]) {
+    overflow-anchor: none;
+  }
+}
+
+/* The star rating (@smastrom/react-rating) brings its own blue outline for
+   keyboard focus. This is the ring that everything else in the app has. */
+.rr--group .rr--box:focus-visible .rr--svg,
+.rr--group.rr--focus-reset {
+  outline: 4px solid --alpha(var(--color-sky-300) / 70%);
+  border-radius: 0.5rem;
 }

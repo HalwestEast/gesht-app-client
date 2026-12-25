@@ -160,11 +160,11 @@ function TagsForm({
 
       <DialogFooter>
         <Button
-          className="h-11"
+          className="h-11 min-w-28"
           onClick={() => onSave(tags)}
           disabled={isPending}
         >
-          {isPending ? 'Saving...' : 'Save'}
+          {isPending ? 'Saving…' : 'Save'}
         </Button>
       </DialogFooter>
     </>

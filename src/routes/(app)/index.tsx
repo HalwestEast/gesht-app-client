@@ -133,7 +133,11 @@ function NoTrips() {
             onClick={openCreateTrip}
             className="mt-6"
           >
-            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2.5} />
+            <HugeiconsIcon
+              icon={PlusSignIcon}
+              strokeWidth={2.5}
+              className="motion-safe:group-hover/button:rotate-90"
+            />
             New trip
           </Button>
         </div>

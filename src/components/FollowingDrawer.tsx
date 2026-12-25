@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import type { ReactNode } from 'react'
 import type { UserSearchResult } from '@/hooks/api/useUserSearch'
 import { AnimatedList } from '@/components/motion/AnimatedList'
+import { Placeholder } from '@/components/motion/Arrival'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -153,7 +154,7 @@ function SearchResultRow({
 function SearchSkeleton() {
   return (
     // It waits a moment, so it doesn't flash by when the results are quick
-    <ul
+    <Placeholder
       aria-hidden="true"
       className={cn(
         LIST,
@@ -161,7 +162,7 @@ function SearchSkeleton() {
       )}
     >
       {['w-32', 'w-24'].map((width) => (
-        <li key={width} className={ROW}>
+        <div key={width} className={ROW}>
           <Skeleton className="size-10 shrink-0 rounded-full bg-ink/10 motion-reduce:animate-none" />
           <div className="flex-1 space-y-1.5">
             <Skeleton
@@ -172,9 +173,9 @@ function SearchSkeleton() {
             />
             <Skeleton className="h-3 w-20 bg-ink/10 motion-reduce:animate-none" />
           </div>
-        </li>
+        </div>
       ))}
-    </ul>
+    </Placeholder>
   )
 }
 

@@ -186,15 +186,16 @@ function RouteComponent() {
             className="size-5 motion-safe:group-hover/button:-translate-x-0.5 rtl:rotate-180"
           />
         </Button>
-        {/* On Details, the trip's name is in the header card */}
-        {tab !== 'details' && (
-          <h1
-            dir="auto"
-            className="min-w-0 flex-1 animate-in truncate text-center text-lg font-black text-ink duration-300 fade-in"
-          >
-            {trip.title}
-          </h1>
-        )}
+        {/* Not on Details: there, the trip's name is in the header card */}
+        <h1
+          dir="auto"
+          className={cn(
+            'min-w-0 flex-1 truncate text-center text-lg font-black text-ink transition-[opacity,visibility] duration-300',
+            tab === 'details' && 'invisible opacity-0',
+          )}
+        >
+          {trip.title}
+        </h1>
         {isTripCreator && !isInDiary && (
           <EditTripDetails trip={trip} tags={tags || []} />
         )}
@@ -370,13 +371,13 @@ export function TripMenu({
           icon: <BookX className="size-6" />,
           title: 'Remove from diary?',
           description: "You'll lose access to this trip.",
-          action: isLoading ? 'Removing...' : 'Remove',
+          action: isLoading ? 'Removing…' : 'Remove',
         }
       : {
           icon: <LogOut className="size-6" />,
           title: 'Leave trip?',
           description: "You'll lose access to this trip.",
-          action: isLoading ? 'Leaving...' : 'Leave',
+          action: isLoading ? 'Leaving…' : 'Leave',
         }
 
   return (
@@ -554,11 +555,11 @@ function DiaryForm({
           Cancel
         </Button>
         <Button
-          className="h-11"
+          className="h-11 min-w-28"
           onClick={() => onSubmit(rating)}
           disabled={isLoading || rating === 0}
         >
-          {isLoading ? 'Adding...' : 'Add'}
+          {isLoading ? 'Adding…' : 'Add'}
         </Button>
       </DialogFooter>
     </>

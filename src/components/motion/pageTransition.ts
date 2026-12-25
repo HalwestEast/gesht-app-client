@@ -3,9 +3,9 @@ import { createContext, use, useRef } from 'react'
 import type { RefObject } from 'react'
 
 import {
+  DURATION,
   EASE,
   gsap,
-  onlyOnScreen,
   prefersReducedMotion,
   useGSAP,
 } from '@/lib/motion'
@@ -67,54 +67,32 @@ export function usePageTransition() {
 }
 
 /**
- * For content that takes the place of a loading skeleton: its elements come in
- * one after another. When the whole page or tab is just opening (we already had
- * the data), this does nothing, because that has a transition of its own.
- *
- * `getTargets` picks the elements, in order. Without it, the element with the
- * ref comes in as one piece.
+ * Fades in content that takes the place of a loading skeleton (see Arrival.tsx).
+ * When the whole page or tab is just opening (we already had the data), this
+ * does nothing, because that has a transition of its own.
  */
-export function useArrival<T extends HTMLElement>(
-  getTargets?: (container: T) => ArrayLike<Element>,
-) {
+export function useArrival<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const page = usePage()
   const shownPage = use(ShownPageContext)
   const shownPanel = use(ShownPanelContext)
 
   useGSAP(() => {
-    const container = ref.current
     // React runs this before the effects of the page and the tab around it, so
     // when they are opening right now they aren't marked as shown yet
-    if (!container || shownPage.current !== page || !shownPanel.current) return
+    if (shownPage.current !== page || !shownPanel.current) return
 
-    const targets = onlyOnScreen(getTargets?.(container) ?? [container])
-    if (targets.length === 0) return
     gsap.fromTo(
-      targets,
-      { opacity: 0, y: prefersReducedMotion() ? 0 : 16 },
+      ref.current,
+      { opacity: 0, willChange: 'opacity' },
       {
         opacity: 1,
-        y: 0,
-        duration: 0.45,
+        duration: DURATION.base,
         ease: EASE.out,
-        // A big screen shows many: don't make the last ones wait long
-        stagger: (index: number) => Math.min(index, 7) * 0.05,
-        clearProps: 'opacity,transform',
-        data: ARRIVAL,
+        clearProps: 'opacity,willChange',
       },
     )
   }, [])
 
   return ref
-}
-
-/** Marks the animations of useArrival, so finishArrival can find them */
-const ARRIVAL = 'arrival'
-
-/** Puts elements that are still coming in at their place, before moving them. */
-export function finishArrival(elements: ArrayLike<Element>) {
-  for (const tween of gsap.getTweensOf(Array.from(elements))) {
-    if (tween.data === ARRIVAL) tween.progress(1)
-  }
 }

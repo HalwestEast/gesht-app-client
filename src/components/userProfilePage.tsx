@@ -9,7 +9,7 @@ import {
 import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import type { ReactNode } from 'react'
-import { Arrival } from '@/components/motion/Arrival'
+import { Arrival, Placeholder } from '@/components/motion/Arrival'
 import { Pattern } from '@/components/pop/Pattern'
 import { Sticker } from '@/components/pop/Sticker'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -89,7 +89,7 @@ const SKELETON_BAR = 'bg-ink/10 motion-reduce:animate-none'
 // ── skeleton ───────────────────────────────────────────────────────────────
 function ProfileSkeleton({ username }: { username: string }) {
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <Placeholder className="mx-auto w-full max-w-2xl">
       <ProfileCard username={username}>
         {/* Same spot as the real avatar, overlapping the banner */}
         <div className="relative -mt-12 size-24 rounded-full border-2 border-ink bg-white p-1 shadow-pop">
@@ -102,7 +102,7 @@ function ProfileSkeleton({ username }: { username: string }) {
           <Skeleton className={cn('h-6 w-20 rounded-full', SKELETON_BAR)} />
         </div>
       </ProfileCard>
-    </div>
+    </Placeholder>
   )
 }
 
@@ -189,19 +189,11 @@ export function UserProfilePage() {
   }
 
   return (
-    // The banner is there from the start (see ProfileSkeleton), so only what
-    // was loading comes in
-    <Arrival
-      items="[data-arrives]"
-      className="mx-auto flex w-full max-w-2xl flex-col gap-5"
-    >
+    <Arrival className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <ProfileCard username={username}>
         {/* The avatar is pulled up (-mt-12) so it overlaps the banner's
             bottom edge; the follow button lines up with its bottom */}
-        <div
-          data-arrives
-          className="relative -mt-12 flex items-end justify-between gap-3"
-        >
+        <div className="relative -mt-12 flex items-end justify-between gap-3">
           <Avatar className="size-24 border-2 border-ink shadow-pop">
             <AvatarImage src={profile.image ?? ''} alt={profile.name} />
             {/* Same soft colour as this person's avatar in search results */}
@@ -239,17 +231,15 @@ export function UserProfilePage() {
 
         {/* Name. The inner dir="auto" lets Arabic and Kurdish names read
             right-to-left while the heading stays lined up with the avatar. */}
-        <div data-arrives>
-          <h1 className="mt-4 text-3xl leading-tight font-black wrap-break-word text-ink sm:text-4xl">
-            <span dir="auto">{profile.name}</span>
-          </h1>
-          <p className="mt-0.5 text-sm font-bold text-ink/60">
-            @{profile.username}
-          </p>
-        </div>
+        <h1 className="mt-4 text-3xl leading-tight font-black wrap-break-word text-ink sm:text-4xl">
+          <span dir="auto">{profile.name}</span>
+        </h1>
+        <p className="mt-0.5 text-sm font-bold text-ink/60">
+          @{profile.username}
+        </p>
 
         {/* Location and stats as stickers */}
-        <div data-arrives className="mt-5 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
           {profile.isOwnProfile && (
             <Sticker tone="lime" tilt="right">
               You
@@ -281,10 +271,7 @@ export function UserProfilePage() {
 
       {/* Bio */}
       {profile.bio && (
-        <section
-          data-arrives
-          className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6"
-        >
+        <section className="rounded-3xl border-2 border-ink bg-white p-5 shadow-pop sm:p-6">
           <h2 className="text-[11px] font-extrabold text-ink/60 uppercase">
             About
           </h2>

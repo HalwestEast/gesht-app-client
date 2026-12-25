@@ -39,9 +39,7 @@ type Filter = (typeof FILTERS)[number]['value']
 /** The status filters and the trip cards on the home page. */
 export function TripList({ trips }: { trips: Array<Trip> }) {
   const [filter, setFilter] = useState<Filter>('all')
-  const listRef = useArrival<HTMLDivElement>((list) =>
-    list.querySelectorAll('li'),
-  )
+  const listRef = useArrival<HTMLDivElement>()
   const rememberCards = useFilterAnimation(listRef, filter)
 
   const cards = statusOrder.flatMap((status) =>

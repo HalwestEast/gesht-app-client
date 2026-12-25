@@ -12,7 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Comment01Icon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner'
 import { AnimatedList } from '@/components/motion/AnimatedList'
-import { Arrival } from '@/components/motion/Arrival'
+import { Arrival, Placeholder } from '@/components/motion/Arrival'
 import { SmoothHeight } from '@/components/motion/SmoothHeight'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -63,7 +63,7 @@ const SKELETON_BUBBLES = [
  */
 function CommentsSkeleton() {
   return (
-    <div aria-busy="true" className="space-y-4">
+    <Placeholder aria-busy="true" className="space-y-4 pt-5">
       <p role="status" className="sr-only">
         Loading comments
       </p>
@@ -91,7 +91,7 @@ function CommentsSkeleton() {
           </div>
         </div>
       ))}
-    </div>
+    </Placeholder>
   )
 }
 
@@ -253,11 +253,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
       </SmoothHeight>
 
       {/* Placeholder bubbles while the comments load */}
-      {isPending && (
-        <div className="pt-5">
-          <CommentsSkeleton />
-        </div>
-      )}
+      {isPending && <CommentsSkeleton />}
 
       {/* Empty state: a pale panel in the trip's colours. Not while your first
           comment is on its way. */}
@@ -296,7 +292,7 @@ const CommentsSection = ({ tripId, currentUserId }: Props) => {
 
       {/* The chat */}
       {!isPending && (
-        <Arrival items="li">
+        <Arrival>
           <AnimatedList className={cn('space-y-4', !isEmpty && 'pt-5')}>
             {comments.map((comment) => {
               const isOwn = comment.authorId === currentUserId

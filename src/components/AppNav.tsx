@@ -317,7 +317,7 @@ export function MobileTabBar() {
 }
 
 /** The open page's icon is filled in, and grows a little into place */
-const FILLED_ICON = 'animate-pop-in [--pop-in-from:0.75]'
+const FILLED_ICON = 'animate-pop-in [--pop-in-from:0.8] [--pop-in-opacity:1]'
 
 /**
  * One tab: an icon (or avatar). The yellow sticker slides behind it while its
@@ -386,7 +386,8 @@ function CreateTripTab() {
       >
         <span
           className={cn(
-            'flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition',
+            // z-10: above the yellow sticker, when that slides by
+            'relative z-10 flex size-10 items-center justify-center rounded-full border-2 border-ink shadow-pop-sm transition',
             'group-active:shadow-none motion-safe:group-active:translate-y-0.5',
             'group-focus-visible:ring-4 group-focus-visible:ring-sky-300/70',
             // Yellow like the other active tabs while the modal is open

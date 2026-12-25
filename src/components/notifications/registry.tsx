@@ -223,7 +223,7 @@ function InviteAnswer({
       <div className="pt-3">
         {status === 'pending' && (
           // Buttons share the row on phones (bigger tap targets)
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               className="h-10 flex-1 sm:flex-none"
               onClick={onAccept}
@@ -246,7 +246,12 @@ function InviteAnswer({
 
         {status === 'accepted' && (
           // You're on this trip now: show the way to it
-          <div className="flex flex-wrap items-center gap-3">
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-3',
+              popIn && 'animate-in duration-300 fade-in',
+            )}
+          >
             <Sticker tone="lime" className={cn(popIn)}>
               <LuCircleCheck
                 aria-hidden="true"

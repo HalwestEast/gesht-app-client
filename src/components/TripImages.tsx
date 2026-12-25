@@ -96,7 +96,7 @@ export function TripImages({
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Plus className="motion-safe:group-hover/button:rotate-90" />
-                {isUploading ? 'Uploading...' : 'Add photos'}
+                {isUploading ? 'Uploading…' : 'Add photos'}
               </Button>
             </>
           )}
@@ -188,7 +188,7 @@ export function TripImages({
                               className="group/menu grid size-10 place-items-center rounded-full outline-none"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <span className="grid size-8 place-items-center rounded-full border border-ink/15 bg-white/90 text-ink transition-colors group-hover/menu:bg-yellow-200 group-focus-visible/menu:ring-4 group-focus-visible/menu:ring-sky-300/70">
+                              <span className="grid size-8 place-items-center rounded-full border border-ink/15 bg-white/90 text-ink transition-[background-color,scale] group-hover/menu:bg-yellow-200 group-focus-visible/menu:ring-4 group-focus-visible/menu:ring-sky-300/70 motion-safe:group-active/menu:scale-90">
                                 <MoreVertical className="size-4" />
                               </span>
                             </button>

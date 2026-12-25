@@ -1,3 +1,4 @@
+import { Placeholder } from '@/components/motion/Arrival'
 import { PageHero } from '@/components/pop/PageHero'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -30,7 +31,7 @@ export function ActivitySkeleton() {
         />
       </PageHero>
 
-      <div aria-busy="true">
+      <Placeholder aria-busy="true">
         <p role="status" className="sr-only">
           Loading activity
         </p>
@@ -52,7 +53,7 @@ export function ActivitySkeleton() {
             </div>
           ))}
         </div>
-      </div>
+      </Placeholder>
     </>
   )
 }
